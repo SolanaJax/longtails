@@ -1,0 +1,706 @@
+// Things a player buys with treats and keeps in the habitat, in price order, then the sundial,
+// won by clearing the second month ladder, and the mailbox, won with ten postcards from friends.
+// Drawn in the pets' hand: a dark line of their own colour, lit from the top left, on the same
+// grid as the pets (a pet is about 28 to 40 of these pixels wide). Fixed colours, like the pets,
+// so they read on the grass in the light and the dark theme. No JSX: HabitatThing.js draws them.
+
+// One character per pixel, '.' is empty.
+export const THING_TONES = {
+  w: '#fff1d6',
+  c: '#f0d3a8',
+  k: '#2b1a1f',
+  h: '#ffffff',
+  p: '#ff8fa0',
+  m: '#9c2f48',
+  T: '#7cc4ff',
+  u: '#d8f0ff',
+  R: '#e8463f',
+  r: '#ff8a76',
+  x: '#b42d3c',
+  X: '#5c1a2a',
+  G: '#ffd23f',
+  g: '#fff3a8',
+  y: '#e3a21f',
+  Y: '#7a4512',
+  B: '#4f9be8',
+  n: '#a6d6ff',
+  N: '#2f6ec4',
+  L: '#1c2e5c',
+  I: '#737a94',
+  i: '#aab1c6',
+  j: '#4c5169',
+  J: '#24263a',
+  P: '#fbf7ee',
+  q: '#d9d0bf',
+  v: '#8f8574',
+  a: '#e8a868',
+  D: '#965a2a',
+  E: '#45250f',
+  O: '#b07a48',
+  U: '#7d5230',
+  e: '#9ad866',
+  f: '#5cb043',
+  d: '#3b8a3a',
+  l: '#1f4d2a',
+  s: '#ffa94d',
+  S: '#e07b2a',
+  V: '#b48cf2'
+}
+
+// A beach ball in red, white and blue with a gold band.
+const BALL = [
+  '..kkkk..',
+  '.kRhPBk.',
+  'kRRPPBBk',
+  'kRRPPBBk',
+  'kxRPqBNk',
+  'kxxqqNNk',
+  '.kGGyyk.',
+  '..kkkk..'
+]
+
+// A patch of flowers: pink, white and blue, on stems of three heights with leaves.
+const FLOWERS = [
+  '.......vvv..........',
+  '..mmm.vPPPv.........',
+  '.mpppmvPGPv....LLL..',
+  '.mpGpmvPPPv...LnnnL.',
+  '.mpppm.vvv....LnGnL.',
+  '..mmm...f.....LnnnL.',
+  '...f....f..mmm.LLL..',
+  '...f...lf.mpppm.f...',
+  '..lfe..lf.mpGpm.f...',
+  '...fe...f.mpppm.fe..',
+  '...f...lf..mmm..fl..',
+  '...f....f...f...f...',
+  '.lflfllflflfllflfl..',
+  'lefeflefelflefelfel.'
+]
+
+// A puddle in a muddy rim: a shine on the water, a leaf afloat and two drops splashing up.
+const PUDDLE = [
+  '..L..............L..',
+  '.LuL............LnL.',
+  '..L..EEEEEEEEEE..L..',
+  '...EEaaaaaaaaaaEE...',
+  '..EaaaLLLLLLLLaaaE..',
+  '.EaaLLnnhhnnnnLLaDE.',
+  'EaaLnnhhnnnnBBBBLDDE',
+  'EaDLnnnnnBBBBNefLDDE',
+  '.EDDLLLLLLLLLLLDDDE.',
+  '...EEEEEEEEEEEEEE...'
+]
+
+// Two red toadstools with white spots, a big one and a small one, in a tuft of grass.
+const MUSHROOMS = [
+  '....XXXXXX......',
+  '..XXrrRRRRXX....',
+  '.XrhwwRRRwwRX...',
+  '.XrwwRRRRwwRxX..',
+  'XrRRRRwwRRRRxX..',
+  'XRRRRRwwRRRxxxX.',
+  'XxRRRRRRRRxxxxX.',
+  '.XXXXXXXXXXXXX..',
+  '....EwwwcE.XXXX.',
+  '....EwhwcEXrwRxX',
+  '....EwwwcEXRRxxX',
+  '....EwwwcE.XXXX.',
+  '....EwwwcE..EcE.',
+  '...EwwwwccE.EcE.',
+  '..lEEEEEEEEfEEEl',
+  '.lfelffelfefffel'
+]
+
+// A round leafy tree on a short trunk.
+const TREE = [
+  '........................',
+  '..........llll..........',
+  '.........leeeel.........',
+  '.....lllleeeeefllll.....',
+  '....leeeeeeeeffffffl....',
+  '...leeeeeeeeffffffffl...',
+  '...leeeeeeeffeffffffl...',
+  '..leeeeeeeffffdffffffl..',
+  '..leeeeeedffffffffffdl..',
+  '.leeeeeefffffffffffdddl.',
+  '.leeeeefffffefffffddddl.',
+  'leeeeefefffffdfffddddddl',
+  '.leeefffdffffffeddddddl.',
+  '.leefffffffffffdddddddl.',
+  '..lfffffffefffdddddddl..',
+  '..lffffffffdfddddddddl..',
+  '...lffffffffddddddddl...',
+  '...lfffffffdddddddddl...',
+  '....lfffffdddddddddl....',
+  '.....llllddddddllll.....',
+  '.........lddddl.........',
+  '.........EllllE.........',
+  '.........EaOOUE.........',
+  '.........EOOUUE.........',
+  '.........EOUUUE.........',
+  '.........EUUUUE.........',
+  '.........EUUUUE.........',
+  '.........EUUUUE.........',
+  '.........EUUUUE.........',
+  '.........EUUUUE.........',
+  '........EUUUUUUE........',
+  '.........EEEEEE.........'
+]
+
+// A wooden swing frame with a red seat on two ropes.
+const SWING = [
+  '.EEEEEEEEEEEEEEEEEEEE.',
+  'EaaaaaaaaaaaaaaaaaaaaE',
+  'EOOOOOOOOOOOOOOOOOOOOE',
+  '.EOUEEEEEEEEEEEEEEOUE.',
+  '.EOUE..j......j..EOUE.',
+  '.EOUE..j......j..EOUE.',
+  '.EOUE..j......j..EOUE.',
+  '.EOUE..j......j..EOUE.',
+  '.EOUE..j......j..EOUE.',
+  '.EOUE..j......j..EOUE.',
+  '.EOUE..j......j..EOUE.',
+  '.EOUE..j......j..EOUE.',
+  '.EOUE..j......j..EOUE.',
+  '.EOUE..j......j..EOUE.',
+  '.EOUE..j......j..EOUE.',
+  '.EOUE.XXXXXXXXXX.EOUE.',
+  '.EOUE.XrRRRRRRxX.EOUE.',
+  '.EOUE.XXXXXXXXXX.EOUE.',
+  '.EOUE............EOUE.',
+  '.EOUE............EOUE.',
+  '.EOUE............EOUE.',
+  '.EOUE............EOUE.',
+  '.EOUE............EOUE.',
+  '..EE..............EE..'
+]
+
+// A campfire on three log ends. Three frames: the flame flickers.
+const CAMPFIRE = [
+  [
+    '..............',
+    '......X.......',
+    '.....XRX......',
+    '.....XRX.X....',
+    '....XRyRXRX...',
+    '....XRyRRRX...',
+    '...XRyGGyRX...',
+    '...XRyGgGyRX..',
+    '..XRyGggGyRX..',
+    '.EEEEEEEEEEEE.',
+    'EEEOOOEEOOOEEE',
+    'EaOEUEaOEUEaOE',
+    'EOUEEEOUEEEOUE',
+    '.EE...EE...EE.'
+  ],
+  [
+    '..............',
+    '.......X......',
+    '......XRX.....',
+    '....X.XRX.....',
+    '...XRXRyRX....',
+    '...XRRRyRX....',
+    '...XRyGGyRX...',
+    '..XRyGgGyRX...',
+    '..XRyGggGyRX..',
+    '.EEEEEEEEEEEE.',
+    'EEEOOOEEOOOEEE',
+    'EaOEUEaOEUEaOE',
+    'EOUEEEOUEEEOUE',
+    '.EE...EE...EE.'
+  ],
+  [
+    '..............',
+    '..............',
+    '......XX......',
+    '.....XRRX.....',
+    '....XRyRRX....',
+    '...XRRyyRX....',
+    '...XRyGGyRXX..',
+    '..XRyGgGGyRX..',
+    '..XRyGggGyRX..',
+    '.EEEEEEEEEEEE.',
+    'EEEOOOEEOOOEEE',
+    'EaOEUEaOEUEaOE',
+    'EOUEEEOUEEEOUE',
+    '.EE...EE...EE.'
+  ]
+]
+
+// An orange tent with its door tied open.
+const TENT = [
+  '............EE............',
+  '............YY............',
+  '...........YsSY...........',
+  '...........YsSY...........',
+  '..........YsgsSY..........',
+  '.........YssgsSSY.........',
+  '........YssggssSSY........',
+  '........YsgggsssSY........',
+  '.......YsgggwwsssSY.......',
+  '......YssgggwEsssSSY......',
+  '......YsgggwwEEsssSY......',
+  '.....YsggggwwEEssssSY.....',
+  '....YssggggwEEEssssSSY....',
+  '...YssggggwwEEEEssssSSY...',
+  '...YsgggggwEEEEEsssssSY...',
+  '..YsgggggwwEEEEEEsssssSY..',
+  '.YssgggggwwEEEEEEsssssSSY.',
+  'YssgggggwwEEEEEEEEsssssSSY',
+  '.YYYYYYYYYYYYYYYYYYYYYYYY.',
+  '..........................'
+]
+
+// A slide: a red ladder up to a blue chute.
+const SLIDE = [
+  '............................',
+  '............................',
+  '............................',
+  '.XXXXXXXXL..................',
+  'XrrrrrrrLnL.................',
+  'XRRRRRRRLBnL................',
+  '.XRXXXxXLBBnL...............',
+  '.XRXXXxXLNBBnL..............',
+  '.XRrrrxX.LNBBnL.............',
+  '.XRXXXxX..LNBBnL............',
+  '.XRXXXxX...LNBBL............',
+  '.XRrrrxX....LNBnL...........',
+  '.XRXXXxX.....LNBnL..........',
+  '.XRXXXxX......LBBnL.........',
+  '.XRrrrxX......LNBBnL........',
+  '.XRXXXxX.......LNBBnL.......',
+  '.XRXXXxX.......XLNBBnLLLLLL.',
+  '.XRrrrxX.......XxLNBBnnnnnnL',
+  '.XRXXXxX.......XxXLNBBBBBBBL',
+  '.XRXXXxX.......XxX.LNBBBBBBL',
+  '.XRrrrxX.......XxX..LNNNNNNL',
+  '.XRXXXxX.......XxX...LLLLLL.',
+  '.XRX.XxX.......XxX..........',
+  '..X...X.........X...........'
+]
+
+// A tiered stone fountain: water springs from a gold bud into the top bowl and falls from its lips
+// into a wide basin, round a column with a gold ring. Three frames: the water runs and ripples.
+const FOUNTAIN = [
+  [
+    '.....................hn.....................',
+    '..................BuhuuhuB..................',
+    '.................Bn.JJJJ.nB.................',
+    '................Nh..JJJJ..hN................',
+    '...............Bu..JGGgyJ..uB...............',
+    '...............Bn..JGyyYJ..nB...............',
+    '..............Nh....JYYJ....hN..............',
+    '..............Bu....JIjJ....uB..............',
+    '..............Bn....JIjJ....nB..............',
+    '..............JJJJJJJIjJJJJJJJ..............',
+    '...........JJJnnnnBBBBBBBBBBBBJJJ...........',
+    '........Nh..JJJJJJJJJJJJJJJJJJJJ..hN........',
+    '.......Bu.....JJiiiIIIIIIIIjJJ.....uB.......',
+    '......Bn........JiiIIIIIIIIJ........nB......',
+    '......Nh.........JJJJJJJJJJ.........hN......',
+    '.....Bu..........JiiiIIIjjJ..........uB.....',
+    '.....Bn..........JiiiIIIjjJ..........nB.....',
+    '.....Nh..........YYYYYYYYYY..........hN.....',
+    '....Bu...........GGgGGyyyyy...........uB....',
+    '....Bn...........YYYYYYYYYY...........nB....',
+    '....Nh...........JiiiIIIjjJ...........hN....',
+    '....Buu..........JiiiIIIjjJ..........uuB....',
+    '....un....JJJJJJJJiiiIIIjjJJJJJJJJ....nu....',
+    '.....JJJJJBBBBBBBJiiiIIIjjJNNNNNNNJJJJJ.....',
+    '..JJJnnnnuunBBBhuBBBBBBBBBBBBBBBBuuBBBBJJJ..',
+    '.JiinnnnnnnnBBBBBBBBBBBBBBBBBBBBBBBBBBBBIIJ.',
+    '.JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ.',
+    '.JiiiiiiJiiiiiIIJIIIIIIIJIIIIIIIJjjjjjjJjjJ.',
+    '.JiiiiiiJiiiiiIIJIIIIIIIJIIIIIIIJjjjjjjJjjJ.',
+    '.JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ.',
+    '.JJiJiiiiiiiJiIIIIIIJIIIIIIIJIIIjjjjJjjjjJJ.',
+    '...JJiiiiiiiJiIIIIIIJIIIIIIIJIIIjjjjJjjjJ...',
+    '....JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ....',
+    '............................................'
+  ],
+  [
+    '.....................hn.....................',
+    '..................BnuuuunB..................',
+    '.................Nh.JJJJ.hN.................',
+    '................Bu..JJJJ..uB................',
+    '...............Bn..JGGgyJ..nB...............',
+    '...............Nh..JGyyYJ..hN...............',
+    '..............Bu....JYYJ....uB..............',
+    '..............Bn....JIjJ....nB..............',
+    '..............Nh....JIjJ....hN..............',
+    '..............JJJJJJJIjJJJJJJJ..............',
+    '...........JJJnnnnBBBBBBBBBBBBJJJ...........',
+    '........Bu..JJJJJJJJJJJJJJJJJJJJ..uB........',
+    '.......Bn.....JJiiiIIIIIIIIjJJ.....nB.......',
+    '......Nh........JiiIIIIIIIIJ........hN......',
+    '......Bu.........JJJJJJJJJJ.........uB......',
+    '.....Bn..........JiiiIIIjjJ..........nB.....',
+    '.....Nh..........JiiiIIIjjJ..........hN.....',
+    '.....Bu..........YYYYYYYYYY..........uB.....',
+    '....Bn...........GGgGGyyyyy...........nB....',
+    '....Nh...........YYYYYYYYYY...........hN....',
+    '....Bu...........JiiiIIIjjJ...........uB....',
+    '....un...........JiiiIIIjjJ...........nu....',
+    '....Nh.u..JJJJJJJJiiiIIIjjJJJJJJJJ..u.hN....',
+    '.....JJJJJBBBBBBBJiiiIIIjjJNNNNNNNJJJJJ.....',
+    '..JJJnnnnnnnBBBhuBBBBBBBBBBBBBBBBBBBBBBJJJ..',
+    '.JiinnnnnnnuuBBBBBBBBBBBBBBBBBBuuBBBBBBBIIJ.',
+    '.JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ.',
+    '.JiiiiiiJiiiiiIIJIIIIIIIJIIIIIIIJjjjjjjJjjJ.',
+    '.JiiiiiiJiiiiiIIJIIIIIIIJIIIIIIIJjjjjjjJjjJ.',
+    '.JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ.',
+    '.JJiJiiiiiiiJiIIIIIIJIIIIIIIJIIIjjjjJjjjjJJ.',
+    '...JJiiiiiiiJiIIIIIIJIIIIIIIJIIIjjjjJjjjJ...',
+    '....JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ....',
+    '............................................'
+  ],
+  [
+    '.....................hn.....................',
+    '..................NhnuunhN..................',
+    '.................Bu.JJJJ.uB.................',
+    '................Bn..JJJJ..nB................',
+    '...............Nh..JGGgyJ..hN...............',
+    '...............Bu..JGyyYJ..uB...............',
+    '..............Bn....JYYJ....nB..............',
+    '..............Nh....JIjJ....hN..............',
+    '..............Bu....JIjJ....uB..............',
+    '..............JJJJJJJIjJJJJJJJ..............',
+    '...........JJJnnnnBBBBBBBBBBBBJJJ...........',
+    '........Bn..JJJJJJJJJJJJJJJJJJJJ..nB........',
+    '.......Nh.....JJiiiIIIIIIIIjJJ.....hN.......',
+    '......Bu........JiiIIIIIIIIJ........uB......',
+    '......Bn.........JJJJJJJJJJ.........nB......',
+    '.....Nh..........JiiiIIIjjJ..........hN.....',
+    '.....Bu..........JiiiIIIjjJ..........uB.....',
+    '.....Bn..........YYYYYYYYYY..........nB.....',
+    '....Nh...........GGgGGyyyyy...........hN....',
+    '....Bu...........YYYYYYYYYY...........uB....',
+    '....Bn...........JiiiIIIjjJ...........nB....',
+    '....Nh...........JiiiIIIjjJ...........hN....',
+    '...uBuu...JJJJJJJJiiiIIIjjJJJJJJJJ...uuBu...',
+    '.....JJJJJBBBBBBBJiiiIIIjjJNNNNNNNJJJJJ.....',
+    '..JJJnnnnnnnBBBhuBBBBBBBBBBBBBBBBBBBBBBJJJ..',
+    '.JiinnnuunnnBBBBBBBBBBBBBBBBBBBBBBBuuBBBIIJ.',
+    '.JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ.',
+    '.JiiiiiiJiiiiiIIJIIIIIIIJIIIIIIIJjjjjjjJjjJ.',
+    '.JiiiiiiJiiiiiIIJIIIIIIIJIIIIIIIJjjjjjjJjjJ.',
+    '.JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ.',
+    '.JJiJiiiiiiiJiIIIIIIJIIIIIIIJIIIjjjjJjjjjJJ.',
+    '...JJiiiiiiiJiIIIIIIJIIIIIIIJIIIjjjjJjjjJ...',
+    '....JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ....',
+    '............................................'
+  ]
+]
+
+// A wooden house with a red roof and a flag, up in a big leafy tree: a window with red shutters
+// and a flower box, a round door, a railed deck and a ladder up the trunk.
+const TREEHOUSE = [
+  '................llllGllll...............',
+  '..............lleeeejXXXXll.............',
+  '.............leeeeeejrRRRXel............',
+  '............leeeeeeejxRRXfefl...........',
+  '............leeeefffjXXeffffl...........',
+  '...........leeeeeeeejeeeeefffl..........',
+  '........llleeeeeeeeejeeeeefffflll.......',
+  '.......leeeeeeeeeeeejeeffffffffffl......',
+  '......leeeeeefffeeeXXeffffffffffffl.....',
+  '.....leeeeeeeeeeeeXXXXfffffffffffdfl....',
+  '.....leeeeeeeeeeXXrrxxXXfffffffddddl....',
+  '.....leeeeeeeeeXXxrxRxxXXfffffffdddl....',
+  '....leeeeeeeeXXrrRRRRRRxxXXffddffdddl...',
+  '.....leeeeeeXXrrRRRRRRRRxxXXfffddddl....',
+  '.....leeeeXXxrxRxRxRxRxRxRxxXXdfdddl....',
+  '....leeeeXXrrRRRRRRRRRRRRRRxxXXfddddl...',
+  '...leeeXXrrRRRRRRRRRRRRRRRRRRxxXXddddl..',
+  '..leeeXXxxxxxxxxxxxxxxxxxxxxxxxxXXddddl.',
+  '.leeeXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXdddl',
+  '.leeeeeeeeEEEEEEEEEEEEEEEEEEEEdddddddddl',
+  '.leeeeeeeeUUUUUUUUUUUUUUUUUUUUdddddddddl',
+  '.leeeeeeeeEOXUUUUUUUUXUUUUUUUEdddddddddl',
+  'leeeeeeeefEaREEEEEEEEROOOOOOUEdddddddddl',
+  '.leeeeeeeeEaxEEEEEEEExOOEEEOUEdddddddddl',
+  '.leeeeeefeEOREDYYYYYERUEaDDEUEdddddddddl',
+  '.leeefffefEaxEYYYYYYExOEDDDEUEdddffddddl',
+  '.leeeeefffEaREYYYYYYEROEDDDEUEddlddddddl',
+  '..lfeeefffEOxpEfEmpfExUEDDDEUEddddddddl.',
+  '...lffefffEaEpmfpmfpmEOEDGDEUEdddddddl..',
+  '....lEEEEEEaODDDDDDDDOOEDDDEUEEEEEEll...',
+  '.....EaaaEEOEEEEEEEEEEUEDDDEUEEOOOE.....',
+  '.....E.E.EEaOOOOOOOOOOOEDDDEUEE.E.E.....',
+  '.....EEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.....',
+  '....EaaaaEaEEDEaaaaaOOOOOOOOOOOOOOOE....',
+  '.....EEEEEaEEDEEEEEEEEEEEEEEEEEEEEE.....',
+  '.........EaaODEEOOOUUUEEE..DE...........',
+  '.........EaEEDEEOOOUUUEEE.DE............',
+  '.........Ea..DEEOOOUUUEEEDE.............',
+  '.........EaaODEEOOOEUUEEDE..............',
+  '.........EaEEDEEOOOUEUEEE...............',
+  '.........Ea..DEEOOOUUUEEE...............',
+  '.........EaaODEEOOOUUUEEE...............',
+  '.........EaEEDEEOOOEUUEEE...............',
+  '.........Ea..DEEOOOUEUEEE...............',
+  '.........EaaODEEOOOUUUEEE...............',
+  '.........EaEEDEEOOOUUUEEE...............',
+  '.........Ea..DEEOOOEUUEEE...............',
+  '.........EaaODEEOOOUEUEEE...............',
+  '.........EaEEDEEOOOUUUEEE...............',
+  '.........Ea..DEOOOUUUUEEEE..............',
+  '.........EaaODEOOOUUUUUEEEE.............',
+  '.........EaEEDEOOUUUUUUEEEEE............',
+  '......p..EaEODEOOUUUUUUUEEEEE..n.p......',
+  '.....lfdflfelfdlfflfeddflfdlffefdlf.....'
+]
+
+// The dearest thing: a red and white hot-air balloon with a gold band, its burner lit over a
+// wicker basket that floats a little above the grass, tied to two pegs. Two frames: the flame.
+const BALLOON = [
+  [
+    '............XXXXXXXXX.............',
+    '..........XXrrRhhhRRxXX...........',
+    '........XXhrrRRhhhRRRxqXX.........',
+    '.......XhhrrrRhhhhhRRxxqqX........',
+    '......XhhhrrrRhhhhhRRRxqqqX.......',
+    '.....XhhhrrrRRhhhhhRRRxxqqqX......',
+    '....XhhhhrrrRRhhhhhRRRRxqqqqX.....',
+    '...XrhhhrrrrRRhhhhhRRRRxxqqqxX....',
+    '...XhhhhrrrrRhhhhhhhRRRxxqqqqX....',
+    '..XrhhhhrrrrRhhhhhhhRRRRxqqqqxX...',
+    '..XhhhhrrrrRRhhhhhhhRRRRxxqqqqX...',
+    '..XhhhhrrrrRRhhhhhhhRRRRxxqqqqX...',
+    '..XhhhhrrrrRRhhhhhhhRRRRxxqqqqX...',
+    '.XrhhhhrrrrRRhhhhhhhRRRRxxqqqqxX..',
+    '.XrhhhhrrrrRRhhhhhhhRRRRxxqqqqxX..',
+    '.XrhhhhrrrrRRhhhhhhhRRRRxxqqqqxX..',
+    '.XrhhhhrrrrRRhhhhhhhRRRRxxqqqqxX..',
+    '.XrhhhhrrrrRRhhhhhhhRRRRxxqqqqxX..',
+    '.XrhhhhrrrrRRhhhhhhhRRRRxxqqqqxX..',
+    '.XGGGGGGGGGGGGGGGGGGGGGyyyyyyyyX..',
+    '..XXYYYYYYYYYYYYYYYYYYYYYYYYYXX...',
+    '....XhhhRRRRRRhhhhhRRRRxxqqqX.....',
+    '.....XhhhRRRRRhhhhhRRRxxqqqX......',
+    '......XhhhRRRRhhhhhRRRxqqqX.......',
+    '.......XhhhRRRhhhhhRRxqqqX........',
+    '........XqqxxxxqqqxxxxqqX.........',
+    '.........XqqxxxqqqxxxqqX..........',
+    '..........XqqxxqqqxxqqX...........',
+    '...........XqxxqqqxxqX............',
+    '............XqxqqqxqX.............',
+    '............XXXXXXXXX.............',
+    '............XXXXXXXXXX............',
+    '............j...G....j............',
+    '............j..sGs...j............',
+    '............j..SgS...j............',
+    '............j..jIj...j............',
+    '............j..j..j..j............',
+    '............jj......jj............',
+    '..........EEEEEEEEEEEEEE..........',
+    '..........EaaaaaaOOOOOOE..........',
+    '..........EOaOaDODODDUDEjE........',
+    '..........EaOaOODODOUDUEEcv.......',
+    '..........EOaOaDODODDUDEEcv.......',
+    '..........EDDDDDDDDDUUUEEE........',
+    '..........EOaOaDODODDUDE..........',
+    '..........EaOaOODODOUDUE..........',
+    '..........EOaOaDODODDUDE..........',
+    '...........EEEEEEEEEEEE...........',
+    '..........j............j..........',
+    '.........j..............j.........',
+    '........j................j........',
+    '.......j..................j.......',
+    '......j....................j......',
+    '..EaEj......................jEaE..',
+    '..E.E........................E.E..',
+    '.lfdflfl..................lfelfdl.'
+  ],
+  [
+    '............XXXXXXXXX.............',
+    '..........XXrrRhhhRRxXX...........',
+    '........XXhrrRRhhhRRRxqXX.........',
+    '.......XhhrrrRhhhhhRRxxqqX........',
+    '......XhhhrrrRhhhhhRRRxqqqX.......',
+    '.....XhhhrrrRRhhhhhRRRxxqqqX......',
+    '....XhhhhrrrRRhhhhhRRRRxqqqqX.....',
+    '...XrhhhrrrrRRhhhhhRRRRxxqqqxX....',
+    '...XhhhhrrrrRhhhhhhhRRRxxqqqqX....',
+    '..XrhhhhrrrrRhhhhhhhRRRRxqqqqxX...',
+    '..XhhhhrrrrRRhhhhhhhRRRRxxqqqqX...',
+    '..XhhhhrrrrRRhhhhhhhRRRRxxqqqqX...',
+    '..XhhhhrrrrRRhhhhhhhRRRRxxqqqqX...',
+    '.XrhhhhrrrrRRhhhhhhhRRRRxxqqqqxX..',
+    '.XrhhhhrrrrRRhhhhhhhRRRRxxqqqqxX..',
+    '.XrhhhhrrrrRRhhhhhhhRRRRxxqqqqxX..',
+    '.XrhhhhrrrrRRhhhhhhhRRRRxxqqqqxX..',
+    '.XrhhhhrrrrRRhhhhhhhRRRRxxqqqqxX..',
+    '.XrhhhhrrrrRRhhhhhhhRRRRxxqqqqxX..',
+    '.XGGGGGGGGGGGGGGGGGGGGGyyyyyyyyX..',
+    '..XXYYYYYYYYYYYYYYYYYYYYYYYYYXX...',
+    '....XhhhRRRRRRhhhhhRRRRxxqqqX.....',
+    '.....XhhhRRRRRhhhhhRRRxxqqqX......',
+    '......XhhhRRRRhhhhhRRRxqqqX.......',
+    '.......XhhhRRRhhhhhRRxqqqX........',
+    '........XqqxxxxqqqxxxxqqX.........',
+    '.........XqqxxxqqqxxxqqX..........',
+    '..........XqqxxqqqxxqqX...........',
+    '...........XqxxqqqxxqX............',
+    '............XqxqqqxqX.............',
+    '............XXXXXXXXX.............',
+    '............XXXXXXXXXX............',
+    '............j........j............',
+    '............j...s....j............',
+    '............j..sGS...j............',
+    '............j..jIj...j............',
+    '............j..j..j..j............',
+    '............jj......jj............',
+    '..........EEEEEEEEEEEEEE..........',
+    '..........EaaaaaaOOOOOOE..........',
+    '..........EOaOaDODODDUDEjE........',
+    '..........EaOaOODODOUDUEEcv.......',
+    '..........EOaOaDODODDUDEEcv.......',
+    '..........EDDDDDDDDDUUUEEE........',
+    '..........EOaOaDODODDUDE..........',
+    '..........EaOaOODODOUDUE..........',
+    '..........EOaOaDODODDUDE..........',
+    '...........EEEEEEEEEEEE...........',
+    '..........j............j..........',
+    '.........j..............j.........',
+    '........j................j........',
+    '.......j..................j.......',
+    '......j....................j......',
+    '..EaEj......................jEaE..',
+    '..E.E........................E.E..',
+    '.lfdflfl..................lfelfdl.'
+  ]
+]
+
+// A soft rainbow for the sky, its feet fading out.
+const RAINBOW = [
+  '............................................................',
+  '......................rrrrrrrrrrrrrrrr......................',
+  '...................rrrrrrrrrrrrrrrrrrrrrr...................',
+  '.................rrrrrrssssssssssssssrrrrrr.................',
+  '...............rrrrrssssssssssssssssssssrrrrr...............',
+  '..............rrrrsssssGGGGGGGGGGGGGGsssssrrrr..............',
+  '............rrrrssssGGGGGGGGGGGGGGGGGGGGssssrrrr............',
+  '...........rrrssssGGGGGeeeeeeeeeeeeeeGGGGGssssrrr...........',
+  '..........rrrsssGGGGGeeeeeeeeeeeeeeeeeeGGGGGsssrrr..........',
+  '.........rrrsssGGGGeeeeeTTTTTTTTTTTTeeeeeGGGGsssrrr.........',
+  '........rrrsssGGGeeeeTTTTTTTTTTTTTTTTTTeeeeGGGsssrrr........',
+  '.......rrrssGGGGeeeTTTTTVVVVVVVVVVVVTTTTTeeeGGGGssrrr.......',
+  '......rrrssGGGeeeeTTTVVVVVVVVVVVVVVVVVVTTTeeeeGGGssrrr......',
+  '......rrsssGGeeeTTTTVVVV............VVVVTTTTeeeGGsssrr......',
+  '.....rrsssGGeeeTTTVVVV................VVVVTTTeeeGGsssrr.....',
+  '....rrrssGGGeeTTTVVV....................VVVTTTeeGGGssrrr....',
+  '....rrssGGGeeTTTVVV......................VVVTTTeeGGGssrr....',
+  '...rrrssGGeeeTTVVV........................VVVTTeeeGGssrrr...',
+  '...r.s.G.G.e.T.V...........................V.V.T.e.G.s.r....',
+  '..r.r.s.G.e.T.V.............................V.T.T.e.G.s.r...',
+  '...r.s.G.e.T.V...............................V.T.e.G.G.s.r..',
+  '............................................................',
+  '............................................................',
+  '............................................................'
+]
+
+// Won, not bought: a stone sundial, its gold pointer casting a dark shadow line across the
+// dial.
+const SUNDIAL = [
+  '...........Y............',
+  '...........YY...........',
+  '.......JJJJYgYJJJ.......',
+  '...JJJJiiiiYgGYiiJJJJ...',
+  '.JJiiiPPPPPYgGGYPPIIIJJ.',
+  'JiiPvPPPPPPYgGGyYPPvPPIJ',
+  'JiPPPPkkkkkYYYYYYPPPPqIJ',
+  '.JIkkkkkPPPPPPPPPPvqqIJ.',
+  '...JJIIqqqqqqqqqqIIJJ...',
+  '.......JJJJJJJJJJ.......',
+  '........JiIIIIjJ........',
+  '........JiIIIIjJ........',
+  '........JiIIIIjJ........',
+  '.......JiiIIIIjjJ.......',
+  '....JJiiiIIIIIIjjjJJ....',
+  '....JJJJJJJJJJJJJJJJ....'
+]
+
+// Won, not bought: a red mailbox on a wooden post, its door on the left with a gold knob, its
+// gold flag up and a letter sticking out of it.
+const MAILBOX = [
+  '................YYYYYYY.',
+  '...kkkkkk.......YggGGGY.',
+  '...kPPPvk.......YGGGGyY.',
+  '...kqqPPk.......YYYYYYY.',
+  '...XXXXXXXXXXXXXYyX.....',
+  '..XrrrrrrrrrrrrrYyRX....',
+  '.XrRRXRRRRRRRRRRYyRxX...',
+  '.XrRRXRRRRRRRRRRYyRxX...',
+  '.XrGRXRRRRRRRRRRYyRxX...',
+  '.XryRXRRRRRRRRRRYYRxX...',
+  '.XrRRXRRRRRRRRRRRRRxX...',
+  '.XxxxXxxxxxxxxxxxxxxX...',
+  '.XXXXXXXXXXXXXXXXXXXX...',
+  '.........EaOUE..........',
+  '.........EaOUE..........',
+  '.........EaOUE..........',
+  '.........EaOUE..........',
+  '.........EaOUE..........',
+  '......f..EaOUE..f.......',
+  '.......fdEaOUEdf........',
+  '.......EEEEEEEEE........'
+]
+
+// Seconds each frame shows, for the things that move.
+const TEMPO = {
+  campfire: 0.2,
+  fountain: 0.3,
+  balloon: 0.4
+}
+
+// `place`: on the ground or up in the sky. `spot`: where it looks best, `back` behind the pets
+// along the horizon, `front` low in the front corners, `sky` above everything.
+const THINGS = {
+  ball: { place: 'ground', spot: 'front', frames: [BALL] },
+  flowers: { place: 'ground', spot: 'front', frames: [FLOWERS] },
+  puddle: { place: 'ground', spot: 'front', frames: [PUDDLE] },
+  mushrooms: { place: 'ground', spot: 'front', frames: [MUSHROOMS] },
+  tree: { place: 'ground', spot: 'back', frames: [TREE] },
+  swing: { place: 'ground', spot: 'back', frames: [SWING] },
+  campfire: { place: 'ground', spot: 'front', frames: CAMPFIRE },
+  tent: { place: 'ground', spot: 'back', frames: [TENT] },
+  slide: { place: 'ground', spot: 'back', frames: [SLIDE] },
+  rainbow: { place: 'sky', spot: 'sky', frames: [RAINBOW] },
+  treehouse: { place: 'ground', spot: 'back', frames: [TREEHOUSE] },
+  fountain: { place: 'ground', spot: 'back', frames: FOUNTAIN },
+  balloon: { place: 'ground', spot: 'back', frames: BALLOON },
+  sundial: { place: 'ground', spot: 'back', frames: [SUNDIAL] },
+  mailbox: { place: 'ground', spot: 'back', frames: [MAILBOX] }
+}
+
+export const HABITAT_THING_KEYS = Object.keys(THINGS)
+
+const thingOf = ([key, { frames, ...thing }]) => {
+  const [rows] = frames
+
+  return [key, {
+    ...thing,
+    rows,
+    frames,
+    width: rows[0].length,
+    height: rows.length,
+    tempo: TEMPO[key] ?? null
+  }]
+}
+
+/**
+ * Every habitat thing: `rows` (its first frame), `frames` (one or more, all the same size),
+ * `width` and `height` in grid pixels, `place` ('ground' or 'sky'), `spot` ('back', 'front' or
+ * 'sky') and `tempo` (seconds a frame shows, null when it stays still).
+ */
+export const HABITAT_THINGS = Object.fromEntries(Object.entries(THINGS).map(thingOf))
+
+/**
+ * A thing's pixels in their colours, for a canvas or any other renderer.
+ * @param {string[]} rows One frame
+ * @returns {Array<[number, number, string]>} x, y and the colour, top left first
+ */
+export const thingPixelsOf = (rows) => rows.flatMap((row, y) => [...row]
+  .map((tone, x) => [x, y, THING_TONES[tone]])
+  .filter(([, , fill]) => fill))

@@ -1,0 +1,55 @@
+{
+  "_note": "Shape copied from the docs.coingecko.com example for this endpoint, values changed to Solana. Not a live response.",
+  "data": {
+    "id": "x",
+    "type": "token_holders_snapshot",
+    "attributes": {
+      "token_holders_list": [
+        [
+          "2026-11-26T00:00:00.000Z",
+          1000000
+        ],
+        [
+          "2026-11-27T00:00:00.000Z",
+          1002000
+        ],
+        [
+          "2026-11-28T00:00:00.000Z",
+          1004000
+        ],
+        [
+          "2026-11-29T00:00:00.000Z",
+          1006000
+        ],
+        [
+          "2026-11-30T00:00:00.000Z",
+          1008000
+        ],
+        [
+          "2026-12-01T00:00:00.000Z",
+          1011000
+        ],
+        [
+          "2026-12-02T00:00:00.000Z",
+          1012000
+        ],
+        [
+          "2026-12-03T00:00:00.000Z",
+          1013000
+        ],
+        [
+          "2026-12-04T00:00:00.000Z",
+          1014000
+        ]
+      ]
+    }
+  },
+  "meta": {
+    "token": {
+      "name": "Bonk",
+      "symbol": "Bonk",
+      "coingecko_coin_id": "bonk",
+      "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+    }
+  }
+}

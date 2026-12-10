@@ -1,0 +1,1044 @@
+{
+ "data": [
+  {
+   "id": "solana_5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
+   "type": "pool",
+   "attributes": {
+    "address": "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
+    "name": "Bonk / SOL",
+    "pool_created_at": "2026-05-01T00:00:04Z",
+    "reserve_in_usd": "186766.1284",
+    "price_change_percentage": {
+     "m5": "-0.06",
+     "m15": "0.063",
+     "m30": "-0.117",
+     "h1": "-0.48",
+     "h6": "-0.61",
+     "h24": "-0.79"
+    },
+    "volume_usd": {
+     "h1": "12238.0765726645",
+     "h24": "417697.862388975"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 178,
+      "sells": 193,
+      "buyers": 67,
+      "sellers": 99,
+      "unique_traders": 144
+     },
+     "h24": {
+      "buys": 6220,
+      "sells": 6540,
+      "buyers": 1808,
+      "sellers": 1967,
+      "unique_traders": 2847
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_31p1hptjhFo6ZD8oBqkfutNXQKGGPyi7YcEAfsyKW777",
+   "type": "pool",
+   "attributes": {
+    "address": "31p1hptjhFo6ZD8oBqkfutNXQKGGPyi7YcEAfsyKW777",
+    "name": "Bonk / USDC",
+    "pool_created_at": "2026-05-01T01:08:20Z",
+    "reserve_in_usd": "185625.6287",
+    "price_change_percentage": {
+     "m5": "0",
+     "m15": "0",
+     "m30": "0",
+     "h1": "0",
+     "h6": "-0.88",
+     "h24": "-0.87"
+    },
+    "volume_usd": {
+     "h1": "1011.9623080359",
+     "h24": "234630.275419627"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 1,
+      "sells": 1,
+      "buyers": 1,
+      "sellers": 1,
+      "unique_traders": 2
+     },
+     "h24": {
+      "buys": 1222,
+      "sells": 1288,
+      "buyers": 423,
+      "sellers": 454,
+      "unique_traders": 578
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_5Dp922oSaj9rdLHTxZzq1B7QV7KmwY7U7K1JNCRhc45J",
+   "type": "pool",
+   "attributes": {
+    "address": "5Dp922oSaj9rdLHTxZzq1B7QV7KmwY7U7K1JNCRhc45J",
+    "name": "Bonk / USDC",
+    "pool_created_at": "2026-06-16T19:28:58Z",
+    "reserve_in_usd": "61944.1132",
+    "price_change_percentage": {
+     "m5": "0",
+     "m15": "0",
+     "m30": "0",
+     "h1": "0",
+     "h6": "0",
+     "h24": "-0.34"
+    },
+    "volume_usd": {
+     "h1": "0.0",
+     "h24": "87363.7632427917"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 0,
+      "sells": 0,
+      "buyers": 0,
+      "sellers": 0,
+      "unique_traders": 0
+     },
+     "h24": {
+      "buys": 448,
+      "sells": 465,
+      "buyers": 97,
+      "sellers": 44,
+      "unique_traders": 134
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_3ne4mWqdYuNiYrYZC9TrA3FcfuFdErghH97vNPbjicr1",
+   "type": "pool",
+   "attributes": {
+    "address": "3ne4mWqdYuNiYrYZC9TrA3FcfuFdErghH97vNPbjicr1",
+    "name": "Bonk / SOL",
+    "pool_created_at": "2023-07-05T14:33:04Z",
+    "reserve_in_usd": "48021.4429",
+    "price_change_percentage": {
+     "m5": "0",
+     "m15": "0.027",
+     "m30": "-0.236",
+     "h1": "-0.14",
+     "h6": "-0.49",
+     "h24": "-1.04"
+    },
+    "volume_usd": {
+     "h1": "348.3749723554",
+     "h24": "5629.1073629044"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 22,
+      "sells": 4,
+      "buyers": 14,
+      "sellers": 4,
+      "unique_traders": 16
+     },
+     "h24": {
+      "buys": 328,
+      "sells": 275,
+      "buyers": 121,
+      "sellers": 117,
+      "unique_traders": 207
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_AtcGozT6i1GR3wJAjVwRwmt7qbHqZrBUqKs2DcMAKoVe",
+   "type": "pool",
+   "attributes": {
+    "address": "AtcGozT6i1GR3wJAjVwRwmt7qbHqZrBUqKs2DcMAKoVe",
+    "name": "Bonk / SOL",
+    "pool_created_at": "2024-03-19T03:11:43Z",
+    "reserve_in_usd": "30821.8602",
+    "price_change_percentage": {
+     "m5": "0",
+     "m15": "0",
+     "m30": "0",
+     "h1": "-0.7",
+     "h6": "-0.49",
+     "h24": "-0.26"
+    },
+    "volume_usd": {
+     "h1": "788.3791838387",
+     "h24": "7533.2233873224"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 3,
+      "sells": 2,
+      "buyers": 3,
+      "sellers": 1,
+      "unique_traders": 3
+     },
+     "h24": {
+      "buys": 45,
+      "sells": 41,
+      "buyers": 23,
+      "sellers": 19,
+      "unique_traders": 37
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_CSDgj6yHJAouWr3diA2bLwUMzxZp1xyYL18WqDdGunHU",
+   "type": "pool",
+   "attributes": {
+    "address": "CSDgj6yHJAouWr3diA2bLwUMzxZp1xyYL18WqDdGunHU",
+    "name": "Bonk / FSG",
+    "pool_created_at": "2026-12-07T16:10:28Z",
+    "reserve_in_usd": "2698.5492",
+    "price_change_percentage": {
+     "m5": "0",
+     "m15": "0",
+     "m30": "0.156",
+     "h1": "0.16",
+     "h6": "-0.84",
+     "h24": "-1.31"
+    },
+    "volume_usd": {
+     "h1": "0.4448169603",
+     "h24": "55565.7892248374"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 2,
+      "sells": 0,
+      "buyers": 2,
+      "sellers": 0,
+      "unique_traders": 2
+     },
+     "h24": {
+      "buys": 868,
+      "sells": 1049,
+      "buyers": 488,
+      "sellers": 433,
+      "unique_traders": 549
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_GDcdtEnBEBqrMpMwpYXUtWfvEn28wCUF6BFUrrXgbonk",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_GtKKKs3yaPdHbQd2aZS4SfWhy8zQ988BJGnKNndLxYsN",
+   "type": "pool",
+   "attributes": {
+    "address": "GtKKKs3yaPdHbQd2aZS4SfWhy8zQ988BJGnKNndLxYsN",
+    "name": "Bonk / SOL 0.25%",
+    "pool_created_at": "2024-02-08T02:04:35Z",
+    "reserve_in_usd": "19217.0179",
+    "price_change_percentage": {
+     "m5": "0",
+     "m15": "0",
+     "m30": "-0.293",
+     "h1": "-0.17",
+     "h6": "-0.58",
+     "h24": "-1.02"
+    },
+    "volume_usd": {
+     "h1": "47.3113359079",
+     "h24": "2690.4552277759"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 20,
+      "sells": 3,
+      "buyers": 11,
+      "sellers": 2,
+      "unique_traders": 12
+     },
+     "h24": {
+      "buys": 274,
+      "sells": 204,
+      "buyers": 124,
+      "sellers": 116,
+      "unique_traders": 213
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_BqnpCdDLPV2pFdAaLnVidmn3G93RP2p5oRdGEY2sJGez",
+   "type": "pool",
+   "attributes": {
+    "address": "BqnpCdDLPV2pFdAaLnVidmn3G93RP2p5oRdGEY2sJGez",
+    "name": "Bonk / SOL",
+    "pool_created_at": "2023-07-05T14:39:01Z",
+    "reserve_in_usd": "80185.4452",
+    "price_change_percentage": {
+     "m5": "0",
+     "m15": "0",
+     "m30": "0",
+     "h1": "0",
+     "h6": "-0.78",
+     "h24": "-2.78"
+    },
+    "volume_usd": {
+     "h1": "0.0",
+     "h24": "449.5442876596"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 0,
+      "sells": 0,
+      "buyers": 0,
+      "sellers": 0,
+      "unique_traders": 0
+     },
+     "h24": {
+      "buys": 89,
+      "sells": 28,
+      "buyers": 53,
+      "sellers": 19,
+      "unique_traders": 66
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_G7mw1d83ismcQJKkzt62Ug4noXCjVhu3eV7U5EMgge6Z",
+   "type": "pool",
+   "attributes": {
+    "address": "G7mw1d83ismcQJKkzt62Ug4noXCjVhu3eV7U5EMgge6Z",
+    "name": "Bonk / USDC",
+    "pool_created_at": "2023-01-05T08:16:55Z",
+    "reserve_in_usd": "19215.0407",
+    "price_change_percentage": {
+     "m5": "-0.06",
+     "m15": "-0.059",
+     "m30": "-1.244",
+     "h1": "-0.29",
+     "h6": "-0.48",
+     "h24": "-0.83"
+    },
+    "volume_usd": {
+     "h1": "23.2217962769",
+     "h24": "1866.9706077123"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 10,
+      "sells": 10,
+      "buyers": 10,
+      "sellers": 9,
+      "unique_traders": 19
+     },
+     "h24": {
+      "buys": 321,
+      "sells": 309,
+      "buyers": 160,
+      "sellers": 162,
+      "unique_traders": 291
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_Fk26gBrd1RvtYMmcRiYaXt4P7aYejzGFohGBxb5Stufy",
+   "type": "pool",
+   "attributes": {
+    "address": "Fk26gBrd1RvtYMmcRiYaXt4P7aYejzGFohGBxb5Stufy",
+    "name": "BELIEVE / Bonk",
+    "pool_created_at": "2026-12-07T17:01:40Z",
+    "reserve_in_usd": "2139.3462",
+    "price_change_percentage": {
+     "m5": "0",
+     "m15": "0",
+     "m30": "0",
+     "h1": "0",
+     "h6": "-0.05",
+     "h24": "0.96"
+    },
+    "volume_usd": {
+     "h1": "0.0",
+     "h24": "15570.4954471184"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 0,
+      "sells": 0,
+      "buyers": 0,
+      "sellers": 0,
+      "unique_traders": 0
+     },
+     "h24": {
+      "buys": 225,
+      "sells": 246,
+      "buyers": 162,
+      "sellers": 161,
+      "unique_traders": 164
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_Cem4qWRNN9qSJfuRhZVsp1n1m7R9Ab6dxtSVMMuSbonk",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_5Syw7DJt4gzD32d8YMDVNXrL9U9KQiHHgMEFi6rffA73",
+   "type": "pool",
+   "attributes": {
+    "address": "5Syw7DJt4gzD32d8YMDVNXrL9U9KQiHHgMEFi6rffA73",
+    "name": "ORANG / Bonk",
+    "pool_created_at": "2026-12-07T17:10:25Z",
+    "reserve_in_usd": "2369.6007",
+    "price_change_percentage": {
+     "m5": "0",
+     "m15": "0",
+     "m30": "0",
+     "h1": "0",
+     "h6": "0",
+     "h24": "0.15"
+    },
+    "volume_usd": {
+     "h1": "0.0",
+     "h24": "13576.9761734177"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 0,
+      "sells": 0,
+      "buyers": 0,
+      "sellers": 0,
+      "unique_traders": 0
+     },
+     "h24": {
+      "buys": 166,
+      "sells": 213,
+      "buyers": 124,
+      "sellers": 120,
+      "unique_traders": 125
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_HzjtsCqaxBxPDAFAhhQ3WKGLcjQDjZtdepxay7hbbonk",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_8QaXeHBrShJTdtN1rWCccBxpSVvKksQ2PCu5nufb2zbk",
+   "type": "pool",
+   "attributes": {
+    "address": "8QaXeHBrShJTdtN1rWCccBxpSVvKksQ2PCu5nufb2zbk",
+    "name": "Bonk / USDC",
+    "pool_created_at": "2023-07-05T14:33:05Z",
+    "reserve_in_usd": "29988.4663",
+    "price_change_percentage": {
+     "m5": "0",
+     "m15": "0",
+     "m30": "0",
+     "h1": "-0.29",
+     "h6": "-0.47",
+     "h24": "-0.23"
+    },
+    "volume_usd": {
+     "h1": "8.939211681",
+     "h24": "872.8250126236"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 3,
+      "sells": 4,
+      "buyers": 3,
+      "sellers": 4,
+      "unique_traders": 6
+     },
+     "h24": {
+      "buys": 177,
+      "sells": 214,
+      "buyers": 101,
+      "sellers": 119,
+      "unique_traders": 196
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_DGAADhU2WhGwBr75SJyp4wnXmNYBp7e12qKE6QA8PXnc",
+   "type": "pool",
+   "attributes": {
+    "address": "DGAADhU2WhGwBr75SJyp4wnXmNYBp7e12qKE6QA8PXnc",
+    "name": "相信 / Bonk",
+    "pool_created_at": "2026-12-08T07:40:31Z",
+    "reserve_in_usd": "2505.506",
+    "price_change_percentage": {
+     "m5": "0",
+     "m15": "0",
+     "m30": "0",
+     "h1": "0",
+     "h6": "-0.48",
+     "h24": "-0.48"
+    },
+    "volume_usd": {
+     "h1": "0.0",
+     "h24": "6170.4159587406"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 0,
+      "sells": 0,
+      "buyers": 0,
+      "sellers": 0,
+      "unique_traders": 0
+     },
+     "h24": {
+      "buys": 71,
+      "sells": 88,
+      "buyers": 66,
+      "sellers": 60,
+      "unique_traders": 66
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_7ZAe9fyZJ45nBtdKVXuyMVQQycAxsCb3ZFy39UVDbonk",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_HVNwzt7Pxfu76KHCMQPTLuTCLTm6WnQ1esLv4eizseSv",
+   "type": "pool",
+   "attributes": {
+    "address": "HVNwzt7Pxfu76KHCMQPTLuTCLTm6WnQ1esLv4eizseSv",
+    "name": "Bonk / SOL",
+    "pool_created_at": "2023-01-05T08:27:43Z",
+    "reserve_in_usd": "10927.2804",
+    "price_change_percentage": {
+     "m5": "0",
+     "m15": "0",
+     "m30": "-0.287",
+     "h1": "-0.41",
+     "h6": "-0.57",
+     "h24": "-1.01"
+    },
+    "volume_usd": {
+     "h1": "29.3581553679",
+     "h24": "1018.7565505904"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 22,
+      "sells": 6,
+      "buyers": 15,
+      "sellers": 6,
+      "unique_traders": 20
+     },
+     "h24": {
+      "buys": 267,
+      "sells": 189,
+      "buyers": 170,
+      "sellers": 142,
+      "unique_traders": 283
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_6oFWm7KPLfxnwMb3z5xwBoXNSPP3JJyirAPqPSiVcnsp",
+   "type": "pool",
+   "attributes": {
+    "address": "6oFWm7KPLfxnwMb3z5xwBoXNSPP3JJyirAPqPSiVcnsp",
+    "name": "Bonk / SOL",
+    "pool_created_at": "2024-05-10T09:34:00Z",
+    "reserve_in_usd": "3982.4898",
+    "price_change_percentage": {
+     "m5": "-0.02",
+     "m15": "-0.261",
+     "m30": "-0.092",
+     "h1": "-0.64",
+     "h6": "-0.75",
+     "h24": "-0.46"
+    },
+    "volume_usd": {
+     "h1": "501.8188501745",
+     "h24": "2647.5245075291"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 42,
+      "sells": 21,
+      "buyers": 32,
+      "sellers": 17,
+      "unique_traders": 42
+     },
+     "h24": {
+      "buys": 574,
+      "sells": 522,
+      "buyers": 295,
+      "sellers": 244,
+      "unique_traders": 480
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_7eexH14UjhNxJe6zTT3f1Vb1E8iACsBMVaWheDEmxdT2",
+   "type": "pool",
+   "attributes": {
+    "address": "7eexH14UjhNxJe6zTT3f1Vb1E8iACsBMVaWheDEmxdT2",
+    "name": "Bonk / SOL",
+    "pool_created_at": "2024-03-19T03:11:43Z",
+    "reserve_in_usd": "4884.9293",
+    "price_change_percentage": {
+     "m5": "0",
+     "m15": "0",
+     "m30": "0.097",
+     "h1": "-0.44",
+     "h6": "-0.37",
+     "h24": "-0.3"
+    },
+    "volume_usd": {
+     "h1": "35.2661891421",
+     "h24": "1671.097182609"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 5,
+      "sells": 0,
+      "buyers": 5,
+      "sellers": 0,
+      "unique_traders": 5
+     },
+     "h24": {
+      "buys": 88,
+      "sells": 60,
+      "buyers": 53,
+      "sellers": 39,
+      "unique_traders": 79
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_278P6iwdEeX5tUFMGxmi2tii3EAho4iHzfiroKLKCQKj",
+   "type": "pool",
+   "attributes": {
+    "address": "278P6iwdEeX5tUFMGxmi2tii3EAho4iHzfiroKLKCQKj",
+    "name": "Bonk / SOL",
+    "pool_created_at": "2024-03-20T03:23:17Z",
+    "reserve_in_usd": "12560.5303",
+    "price_change_percentage": {
+     "m5": "0",
+     "m15": "-0.039",
+     "m30": "0.347",
+     "h1": "0.25",
+     "h6": "-0.36",
+     "h24": "-0.26"
+    },
+    "volume_usd": {
+     "h1": "30.5386475672",
+     "h24": "521.8628605261"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 13,
+      "sells": 4,
+      "buyers": 12,
+      "sellers": 4,
+      "unique_traders": 16
+     },
+     "h24": {
+      "buys": 193,
+      "sells": 164,
+      "buyers": 98,
+      "sellers": 105,
+      "unique_traders": 186
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_2Sra9Xw28W25LecbFhHzV4nP2BoWx7G1mqyMJPnJHFF5",
+   "type": "pool",
+   "attributes": {
+    "address": "2Sra9Xw28W25LecbFhHzV4nP2BoWx7G1mqyMJPnJHFF5",
+    "name": "BOP / Bonk",
+    "pool_created_at": "2026-09-22T05:28:12Z",
+    "reserve_in_usd": "11502.2879",
+    "price_change_percentage": {
+     "m5": "0",
+     "m15": "0",
+     "m30": "0",
+     "h1": "0",
+     "h6": "-0.05",
+     "h24": "-0.72"
+    },
+    "volume_usd": {
+     "h1": "20.9017510065",
+     "h24": "484.4949870412"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 0,
+      "sells": 1,
+      "buyers": 0,
+      "sellers": 1,
+      "unique_traders": 1
+     },
+     "h24": {
+      "buys": 8,
+      "sells": 5,
+      "buyers": 6,
+      "sellers": 5,
+      "unique_traders": 10
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_527PdUTGwcFxVEMXt8tyRJA1nYbVedgSiSfh4s2LWTWz",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_taAcEZfZpeB7pLwfFh4GojLUaWCXsVXxMReLmgxSUpN",
+   "type": "pool",
+   "attributes": {
+    "address": "taAcEZfZpeB7pLwfFh4GojLUaWCXsVXxMReLmgxSUpN",
+    "name": "BONKer / Bonk",
+    "pool_created_at": "2026-12-08T12:12:19Z",
+    "reserve_in_usd": "2155.0188",
+    "price_change_percentage": {
+     "m5": "0",
+     "m15": "0",
+     "m30": "0",
+     "h1": "0",
+     "h6": "-0.09",
+     "h24": "-0.09"
+    },
+    "volume_usd": {
+     "h1": "0.0",
+     "h24": "1880.7775784992"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 0,
+      "sells": 0,
+      "buyers": 0,
+      "sellers": 0,
+      "unique_traders": 0
+     },
+     "h24": {
+      "buys": 14,
+      "sells": 12,
+      "buyers": 12,
+      "sellers": 11,
+      "unique_traders": 12
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_9AGpARsZpSgKdkaNdYuTEeRiz6nQPm7YnnCyn3UZbonk",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_8WQ4SF5U8ARXHoxLBCQjFH4GybBdMjdFSW2F53mkrSea",
+   "type": "pool",
+   "attributes": {
+    "address": "8WQ4SF5U8ARXHoxLBCQjFH4GybBdMjdFSW2F53mkrSea",
+    "name": "FSG / Bonk",
+    "pool_created_at": "2026-12-07T16:16:41Z",
+    "reserve_in_usd": "1993.5695",
+    "price_change_percentage": {
+     "m5": "0",
+     "m15": "0",
+     "m30": "0",
+     "h1": "0",
+     "h6": "0",
+     "h24": "-0.15"
+    },
+    "volume_usd": {
+     "h1": "0.0",
+     "h24": "2014.2401926104"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 0,
+      "sells": 0,
+      "buyers": 0,
+      "sellers": 0,
+      "unique_traders": 0
+     },
+     "h24": {
+      "buys": 23,
+      "sells": 18,
+      "buyers": 17,
+      "sellers": 15,
+      "unique_traders": 17
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_5Dzha6n9CFswDKyRitLeB2CDP5it2fHhJHiaTivobonk",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token"
+     }
+    }
+   }
+  }
+ ]
+}

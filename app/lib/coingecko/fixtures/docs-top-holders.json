@@ -1,0 +1,111 @@
+{
+  "_note": "Shape copied from the docs.coingecko.com example for this endpoint, values changed to Solana. Not a live response.",
+  "data": {
+    "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+    "type": "top_holder",
+    "attributes": {
+      "last_updated_at": "2026-12-04T18:00:00Z",
+      "holders": [
+        {
+          "rank": 1,
+          "address": "Holder0",
+          "label": null,
+          "amount": "1",
+          "percentage": "20.5",
+          "value": "1",
+          "explorer_url": ""
+        },
+        {
+          "rank": 2,
+          "address": "Holder1",
+          "label": null,
+          "amount": "1",
+          "percentage": "10",
+          "value": "1",
+          "explorer_url": ""
+        },
+        {
+          "rank": 3,
+          "address": "Holder2",
+          "label": null,
+          "amount": "1",
+          "percentage": "5",
+          "value": "1",
+          "explorer_url": ""
+        },
+        {
+          "rank": 4,
+          "address": "Holder3",
+          "label": null,
+          "amount": "1",
+          "percentage": "4",
+          "value": "1",
+          "explorer_url": ""
+        },
+        {
+          "rank": 5,
+          "address": "Holder4",
+          "label": null,
+          "amount": "1",
+          "percentage": "3",
+          "value": "1",
+          "explorer_url": ""
+        },
+        {
+          "rank": 6,
+          "address": "Holder5",
+          "label": null,
+          "amount": "1",
+          "percentage": "2",
+          "value": "1",
+          "explorer_url": ""
+        },
+        {
+          "rank": 7,
+          "address": "Holder6",
+          "label": null,
+          "amount": "1",
+          "percentage": "1",
+          "value": "1",
+          "explorer_url": ""
+        },
+        {
+          "rank": 8,
+          "address": "Holder7",
+          "label": null,
+          "amount": "1",
+          "percentage": "1",
+          "value": "1",
+          "explorer_url": ""
+        },
+        {
+          "rank": 9,
+          "address": "Holder8",
+          "label": null,
+          "amount": "1",
+          "percentage": "1",
+          "value": "1",
+          "explorer_url": ""
+        },
+        {
+          "rank": 10,
+          "address": "Holder9",
+          "label": null,
+          "amount": "1",
+          "percentage": "0.5",
+          "value": "1",
+          "explorer_url": ""
+        },
+        {
+          "rank": 11,
+          "address": "Holder10",
+          "label": null,
+          "amount": "1",
+          "percentage": "0.5",
+          "value": "1",
+          "explorer_url": ""
+        }
+      ]
+    }
+  }
+}

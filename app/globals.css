@@ -1,0 +1,556 @@
+@import 'tailwindcss';
+
+:root {
+  --bg: #f8f1e4;
+  --paper: #fffaf1;
+  --paper-2: #f3e9d8;
+  --ink: #2b2233;
+  --ink-soft: #5d5368;
+  --muted: #7d7389;
+  --line: #e6d9c4;
+  --edge: #2b2233;
+  --accent: #7142cf;
+  --accent-soft: #ece4fb;
+  --on-accent: #ffffff;
+  --good: #23804c;
+  --good-soft: #dcf2e3;
+  --watch: #9a6512;
+  --watch-soft: #fbeccd;
+  --bad: #c03a45;
+  --bad-soft: #fbe0e0;
+  --unknown: #776e83;
+  --unknown-soft: #ece8f1;
+  --bubble: #ffffff;
+  --bubble-ink: #2b2233;
+  --heart: #ff6b8b;
+  --silhouette: brightness(0) opacity(0.3);
+  --on-bad: #ffffff;
+  --grass: #a9d774;
+  --grass-deep: #8ec45c;
+  --grass-edge: #6fa443;
+  --grave: #d8d1c4;
+  --grave-deep: #bfb6a6;
+  --stone: #eee8de;
+  --sky-sunny-top: #8fd3ff;
+  --sky-sunny-bottom: #fff0c4;
+  --sky-clear-top: #a9dcff;
+  --sky-clear-bottom: #eaf6ff;
+  --sky-cloudy-top: #c2ceda;
+  --sky-cloudy-bottom: #eef1f4;
+  --sky-rainy-top: #94a4b8;
+  --sky-rainy-bottom: #d3dbe4;
+  --sky-stormy-top: #6c778c;
+  --sky-stormy-bottom: #aeb7c6;
+  --sun: #ffd35a;
+  --cloud: #ffffff;
+  --rain: #6d87b3;
+  --shadow: rgba(43, 34, 51, 0.16);
+  --scrim: rgba(28, 22, 36, 0.45);
+  --pixel-edge: #2b2233;
+  --grave-line: #bfb6a6;
+  --bubble-calm: #7142cf;
+  --bubble-trouble: #c03a45;
+  --ask-bg: #ffffff;
+  --ask-edge: #2b2233;
+  --ask-ink: #2b2233;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16131c;
+    --paper: #221d2a;
+    --paper-2: #2b2534;
+    --ink: #f2edf8;
+    --ink-soft: #cbc2d8;
+    --muted: #a198b0;
+    --line: #3a3246;
+    --edge: #0c0a10;
+    --accent: #a98bff;
+    --accent-soft: #352a52;
+    --on-accent: #16131c;
+    --good: #6fd39a;
+    --good-soft: #1f3a2b;
+    --watch: #f0b85a;
+    --watch-soft: #3d3020;
+    --bad: #ff8189;
+    --bad-soft: #43242a;
+    --unknown: #a69db4;
+    --unknown-soft: #2e2938;
+    --bubble: #f8f4ec;
+    --bubble-ink: #2b2233;
+    --heart: #ff6b8b;
+    --silhouette: brightness(0) invert(1) opacity(0.22);
+    --on-bad: #16131c;
+    --grass: #3f6a3a;
+    --grass-deep: #345a30;
+    --grass-edge: #284824;
+    --grave: #3a3541;
+    --grave-deep: #2d2934;
+    --stone: #5a5462;
+    --sky-sunny-top: #2f3f78;
+    --sky-sunny-bottom: #8a6f9e;
+    --sky-clear-top: #1f2d55;
+    --sky-clear-bottom: #3e5079;
+    --sky-cloudy-top: #2c3343;
+    --sky-cloudy-bottom: #4b5466;
+    --sky-rainy-top: #222937;
+    --sky-rainy-bottom: #3a4353;
+    --sky-stormy-top: #181b25;
+    --sky-stormy-bottom: #2c3241;
+    --sun: #f3e6b0;
+    --cloud: #c9cfdc;
+    --rain: #8aa3cf;
+    --shadow: rgba(0, 0, 0, 0.4);
+    --scrim: rgba(5, 3, 9, 0.62);
+    --pixel-edge: #7d7092;
+    --grave-line: #6a6374;
+    --bubble-calm: #8466ee;
+    --bubble-trouble: #e0505c;
+    --ask-bg: #2c2537;
+    --ask-edge: #4f4560;
+    --ask-ink: #f2edf8;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display-face);
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body), ui-rounded, system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display-face), ui-rounded, system-ui, sans-serif;
+}
+
+.toy-card {
+  background: var(--paper);
+  border: 2.5px solid var(--edge);
+  border-radius: 24px;
+  box-shadow: 0 4px 0 var(--edge);
+}
+
+.toy-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 2.5px solid var(--edge);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 800;
+  box-shadow: 0 3px 0 var(--edge);
+  transition: transform 80ms ease, box-shadow 80ms ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toy-button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--edge);
+}
+
+.toy-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.toy-button:focus-visible,
+.toy-input:focus-visible,
+.toy-link:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.toy-button-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.toy-button-danger {
+  background: var(--bad);
+  color: var(--on-bad);
+}
+
+.toy-input {
+  min-height: 52px;
+  padding: 0 1rem;
+  border: 2.5px solid var(--edge);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.toy-input::placeholder {
+  color: var(--muted);
+}
+
+.toy-link {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* A box with stepped pixel corners and a hard border one grid pixel thick, for speech bubbles and
+   name tags in a pixel scene. --px is the scene's grid pixel. The border is drawn outside the
+   box, so the margin keeps room for it. */
+.pixel-box {
+  --pb-px: var(--px, 3px);
+  margin: var(--pb-px);
+  background:
+    linear-gradient(var(--pb-edge) 0 0) top left / var(--pb-px) var(--pb-px) no-repeat,
+    linear-gradient(var(--pb-edge) 0 0) top right / var(--pb-px) var(--pb-px) no-repeat,
+    linear-gradient(var(--pb-edge) 0 0) bottom left / var(--pb-px) var(--pb-px) no-repeat,
+    linear-gradient(var(--pb-edge) 0 0) bottom right / var(--pb-px) var(--pb-px) no-repeat,
+    var(--pb-bg);
+  box-shadow:
+    0 calc(var(--pb-px) * -2) 0 calc(var(--pb-px) * -1) var(--pb-edge),
+    0 calc(var(--pb-px) * 2) 0 calc(var(--pb-px) * -1) var(--pb-edge),
+    calc(var(--pb-px) * -2) 0 0 calc(var(--pb-px) * -1) var(--pb-edge),
+    calc(var(--pb-px) * 2) 0 0 calc(var(--pb-px) * -1) var(--pb-edge);
+}
+
+.pixel-key {
+  box-shadow:
+    0 calc(var(--pb-px) * -2) 0 calc(var(--pb-px) * -1) var(--pb-edge),
+    0 calc(var(--pb-px) * 2) 0 calc(var(--pb-px) * -1) var(--pb-edge),
+    calc(var(--pb-px) * -2) 0 0 calc(var(--pb-px) * -1) var(--pb-edge),
+    calc(var(--pb-px) * 2) 0 0 calc(var(--pb-px) * -1) var(--pb-edge),
+    0 calc(var(--pb-px) * 3) 0 calc(var(--pb-px) * -1) var(--pb-edge);
+}
+
+button.pixel-box {
+  cursor: pointer;
+}
+
+button.pixel-box:active {
+  transform: translateY(var(--pb-px));
+}
+
+.pet-spot:focus-visible {
+  outline: none;
+}
+
+/* Name tags sit over a pet out on a visit (z-index 5, HabitatThings.js), so every tag stays
+   readable and a tap on it opens its own pet. */
+.pet-tag {
+  position: relative;
+  z-index: 6;
+}
+
+/* A pet out on a visit takes the taps on it, so a tap on what you see opens that pet, not the
+   one whose spot is under it. Only the picture's own box: the art inside re-renders on a tap,
+   and a click on a node that went away is dropped. */
+.pet-art[data-visiting] {
+  pointer-events: auto;
+}
+
+.pet-art[data-visiting] * {
+  pointer-events: none;
+}
+
+/* Keyboard focus lights the name tag. After a mouse or touch close the sheet hands focus back
+   quietly (data-quiet-focus, see Sheet.js), so nothing stays lit. */
+.pet-spot:focus-visible:not([data-quiet-focus]) .pet-tag {
+  --pb-edge: var(--accent) !important;
+  --pb-bg: var(--accent-soft) !important;
+}
+
+[data-quiet-focus]:focus-visible {
+  outline: none;
+}
+
+/* Hover: the pet hops up one grid pixel and its tag edge lights. Press: both sink one grid
+   pixel. Only on devices that really hover, so a tap leaves nothing behind. */
+@media (hover: hover) {
+  .pet-spot:hover .pet-art {
+    transform: translateY(calc(var(--px, 3px) * -1));
+  }
+
+  .pet-spot:hover .pet-tag {
+    --pb-edge: var(--accent) !important;
+  }
+}
+
+.pet-spot:active .pet-art,
+.pet-spot:active .pet-tag {
+  transform: translateY(var(--px, 3px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-spot:hover .pet-art,
+  .pet-spot:active .pet-art,
+  .pet-spot:active .pet-tag {
+    transform: none;
+  }
+}
+
+.pixel-box:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: calc(var(--pb-px) * 2);
+}
+
+@keyframes pixel-drift {
+  0% { transform: translateX(0) }
+  100% { transform: translateX(var(--drift)) }
+}
+
+@keyframes pixel-rain {
+  0% { transform: translateY(0) }
+  100% { transform: translateY(var(--tile)) }
+}
+
+@keyframes pixel-bob {
+  0%, 100% { transform: translateY(0) }
+  50% { transform: translateY(calc(var(--px, 2px) * -1)) }
+}
+
+@keyframes pixel-blink {
+  0% { opacity: 1 }
+  60% { opacity: 0 }
+}
+
+@keyframes pixel-rise {
+  0% { transform: translateY(0); opacity: 0 }
+  10%, 70% { opacity: 1 }
+  100% { transform: translateY(calc(var(--px, 3px) * -24)); opacity: 0 }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.9); opacity: 0.9 }
+  100% { transform: scale(1.6); opacity: 0 }
+}
+
+@keyframes sheet-up {
+  0% { transform: translateY(40px); opacity: 0 }
+  100% { transform: translateY(0); opacity: 1 }
+}
+
+@keyframes sheet-pop {
+  0% { transform: translateY(12px) scale(0.98); opacity: 0 }
+  100% { transform: translateY(0) scale(1); opacity: 1 }
+}
+
+@keyframes grow {
+  0% { transform: scale(0.8); opacity: 0.4 }
+  60% { transform: scale(1.08); opacity: 1 }
+  100% { transform: scale(1) }
+}
+
+@keyframes hop-a {
+  0%, 55%, 85%, 100% { transform: translateY(0) }
+  12%, 42% { transform: translateY(calc(var(--px, 3px) * -2)) }
+  24% { transform: translateY(calc(var(--px, 3px) * -4)) }
+  68% { transform: translateY(calc(var(--px, 3px) * -1)) }
+}
+
+@keyframes hop-b {
+  0%, 55%, 85%, 100% { transform: translateY(0) }
+  12%, 42% { transform: translateY(calc(var(--px, 3px) * -2)) }
+  24% { transform: translateY(calc(var(--px, 3px) * -4)) }
+  68% { transform: translateY(calc(var(--px, 3px) * -1)) }
+}
+
+@keyframes rise {
+  0% { transform: translateY(0) scale(0.6); opacity: 0 }
+  15% { opacity: 1 }
+  100% { transform: translateY(-120px) scale(1.1); opacity: 0 }
+}
+
+@keyframes fade-in {
+  0% { opacity: 0 }
+  100% { opacity: 1 }
+}
+
+/* Clouds step one grid pixel at a time: 480 steps for 480 grid pixels of travel. */
+.animate-pixel-drift { animation: pixel-drift 100s steps(480, end) infinite }
+.animate-pixel-rain { animation: pixel-rain 0.8s steps(10, end) infinite }
+.animate-pixel-bob { animation: pixel-bob 2.4s steps(2, jump-none) infinite }
+.animate-pixel-blink { animation: pixel-blink 1.6s step-end infinite }
+.animate-pixel-rise { opacity: 0; animation: pixel-rise 1.3s steps(24, end) forwards }
+.animate-sheet { animation: sheet-up 240ms cubic-bezier(0.2, 0.8, 0.2, 1) }
+.animate-sheet-out { animation: sheet-up 160ms ease-in reverse forwards }
+.animate-fade { animation: fade-in 200ms ease-out }
+.animate-fade-out { animation: fade-in 160ms ease-in reverse forwards }
+
+@media (min-width: 640px) {
+  .animate-sheet { animation-name: sheet-pop }
+  .animate-sheet-out { animation-name: sheet-pop }
+}
+.animate-grow { display: inline-block; animation: grow 600ms ease-out }
+.animate-rise { opacity: 0; animation: rise 1.3s ease-out forwards }
+.hop { animation-duration: 700ms; animation-timing-function: step-end }
+@keyframes bob {
+  0%, 100% { transform: translateY(0) }
+  50% { transform: translateY(-3px) }
+}
+
+.animate-bob { animation: bob 2.4s steps(2, jump-none) infinite }
+
+/* Free play. A counter bumps when a gain lands, a key the player should try pulses twice, the
+   treat jar shakes and pops, a level-up banner drops in and goes. */
+@keyframes bump {
+  0% { transform: scale(1) }
+  35% { transform: scale(1.35) }
+  100% { transform: scale(1) }
+}
+
+@keyframes nudge {
+  0%, 100% { transform: scale(1) }
+  25%, 75% { transform: scale(1.12) }
+  50% { transform: scale(1) }
+}
+
+@keyframes shake {
+  0%, 100% { transform: rotate(0) }
+  20%, 60% { transform: rotate(-8deg) }
+  40%, 80% { transform: rotate(8deg) }
+}
+
+@keyframes pop {
+  0% { transform: scale(1) }
+  40% { transform: scale(1.5); opacity: 1 }
+  100% { transform: scale(0.2); opacity: 0 }
+}
+
+@keyframes banner {
+  0% { transform: translateY(-16px) scale(0.9); opacity: 0 }
+  12%, 85% { transform: translateY(0) scale(1); opacity: 1 }
+  100% { transform: translateY(-6px); opacity: 0 }
+}
+
+/* The happy hop when a new look lands: two jumps, the first one high. */
+@keyframes level-hop {
+  0%, 40%, 70%, 100% { transform: translateY(0) }
+  18% { transform: translateY(calc(var(--px, 3px) * -7)) }
+  55% { transform: translateY(calc(var(--px, 3px) * -3)) }
+}
+
+/* The school. A wrong answer gets a puzzled head tilt, never a sad face. The answer panel slides
+   up from the bottom, and the next lesson on the path breathes. */
+@keyframes tilt {
+  0%, 100% { transform: rotate(0) }
+  30% { transform: rotate(-9deg) }
+  65% { transform: rotate(5deg) }
+}
+
+@keyframes slide-up {
+  0% { transform: translateY(100%) }
+  100% { transform: translateY(0) }
+}
+
+@keyframes arrive {
+  0% { transform: scale(0.6); opacity: 0 }
+  60% { transform: scale(1.08); opacity: 1 }
+  100% { transform: scale(1); opacity: 1 }
+}
+
+@keyframes hat-drop {
+  0% { transform: translateY(-80px); opacity: 0 }
+  30% { opacity: 1 }
+  100% { transform: translateY(0); opacity: 1 }
+}
+
+@keyframes confetti {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1 }
+  25% { transform: translate(calc(var(--drift) * 0.4), -60px) rotate(var(--spin)) }
+  100% {
+    transform: translate(var(--drift), 320px) rotate(calc(var(--spin) * 3));
+    opacity: 0
+  }
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1) }
+  50% { transform: scale(1.07) }
+}
+
+@keyframes combo {
+  0% { transform: scale(1.5) }
+  100% { transform: scale(1) }
+}
+
+.animate-bump { animation: bump 320ms ease-out }
+.animate-nudge { animation: nudge 900ms ease-in-out 2 }
+.animate-shake { animation: shake 520ms ease-in-out }
+.animate-pop { animation: pop 420ms ease-in forwards }
+.animate-banner { animation: banner 2600ms ease-out forwards }
+.animate-combo { animation: combo 160ms ease-out }
+.animate-level-hop { animation: level-hop 900ms steps(9, end) }
+.animate-tilt { animation: tilt 600ms ease-in-out }
+.animate-slide-up { animation: slide-up 180ms ease-out }
+.animate-breathe { animation: breathe 1.8s ease-in-out infinite }
+.animate-arrive { animation: arrive 360ms ease-out both }
+.animate-hat-drop { animation: hat-drop 380ms cubic-bezier(0.5, 0, 1, 1) both }
+.animate-confetti { animation: confetti 1.6s ease-out both }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bump,
+  .animate-nudge,
+  .animate-shake,
+  .animate-combo,
+  .animate-level-hop,
+  .animate-tilt,
+  .animate-slide-up,
+  .animate-breathe,
+  .animate-arrive,
+  .animate-hat-drop {
+    animation: none;
+  }
+
+  .animate-confetti {
+    display: none;
+  }
+
+  .animate-pop,
+  .animate-banner {
+    animation: fade-in 2600ms ease-in reverse forwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bob,
+  .animate-pixel-drift,
+  .animate-pixel-rain,
+  .animate-pixel-bob,
+  .animate-pixel-blink,
+  .animate-sheet,
+  .animate-sheet-out,
+  .animate-fade,
+  .animate-fade-out,
+  .animate-grow,
+  .hop {
+    animation: none;
+  }
+
+  .animate-rise,
+  .animate-pixel-rise {
+    animation: fade-in 300ms ease-out reverse forwards;
+  }
+}

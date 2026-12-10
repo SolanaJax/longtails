@@ -1,0 +1,48 @@
+[
+  {
+    "id": "tether",
+    "symbol": "usdt",
+    "name": "Tether",
+    "current_price": 0.998874,
+    "market_cap": 172483615115,
+    "price_change_percentage_24h": 0.01563,
+    "price_change_percentage_1h_in_currency": 0.0045,
+    "last_updated": "2026-12-05T08:55:49.000Z"
+  },
+  {
+    "id": "usd-coin",
+    "symbol": "usdc",
+    "name": "USDC",
+    "current_price": 0.999436,
+    "market_cap": 68857463359,
+    "price_change_percentage_24h": 0.03216,
+    "price_change_percentage_1h_in_currency": -0.0033,
+    "last_updated": "2026-12-05T08:55:49.000Z"
+  },
+  {
+    "id": "solana",
+    "symbol": "sol",
+    "name": "Solana",
+    "current_price": 57.68,
+    "market_cap": 34206411434,
+    "price_change_percentage_24h": -13.30753,
+    "price_change_percentage_1h_in_currency": 0.2367,
+    "last_updated": "2026-12-05T08:55:49.000Z",
+    "total_volume": 4644524008,
+    "ath_date": "2025-01-19T11:15:27.957Z",
+    "atl_date": "2020-05-11T19:35:23.449Z"
+  },
+  {
+    "id": "bonk",
+    "symbol": "bonk",
+    "name": "Bonk",
+    "current_price": 0.00000188,
+    "market_cap": 165423926,
+    "total_volume": 24013281,
+    "price_change_percentage_24h": 8.03899,
+    "price_change_percentage_1h_in_currency": 0.011,
+    "ath_date": "2024-11-19T20:01:06.000Z",
+    "atl_date": "2022-12-29T14:48:46.000Z",
+    "last_updated": "2026-12-06T20:44:51.000Z"
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "title": "Bonk burns more tokens",
+    "url": "https://example.com/bonk-burn",
+    "image": null,
+    "author": "Editorial Team",
+    "posted_at": "2026-12-04T12:00:00Z",
+    "type": "news",
+    "source_name": "Example News",
+    "related_coin_ids": [
+      "bonk"
+    ]
+  },
+  {
+    "title": "Older Bonk story",
+    "url": "https://example.com/old",
+    "image": null,
+    "author": "x",
+    "posted_at": "2026-11-01T12:00:00Z",
+    "type": "news",
+    "source_name": "Example News",
+    "related_coin_ids": [
+      "bonk"
+    ]
+  },
+  {
+    "title": "Bonk weekly recap",
+    "url": "https://example.com/recap",
+    "image": null,
+    "author": "x",
+    "posted_at": "2026-12-03T09:00:00Z",
+    "type": "news",
+    "source_name": null,
+    "related_coin_ids": [
+      "bonk"
+    ]
+  }
+]

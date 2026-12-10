@@ -1,0 +1,146 @@
+{
+  "_note": "Shape copied from the docs.coingecko.com example for this endpoint, values changed to Solana. Not a live response.",
+  "data": [
+    {
+      "id": "solana_2026-12-04T18:05:00Z",
+      "type": "trade",
+      "attributes": {
+        "pool_address": "Pool1",
+        "pool_dex": "raydium",
+        "block_number": 1,
+        "tx_hash": "h2026-12-04T18:05:00Z",
+        "tx_from_address": "SellerA",
+        "from_token_amount": "1",
+        "to_token_amount": "1",
+        "price_from_in_currency_token": "1",
+        "price_to_in_currency_token": "1",
+        "price_from_in_usd": "1",
+        "price_to_in_usd": "1",
+        "block_timestamp": "2026-12-04T18:05:00Z",
+        "kind": "sell",
+        "volume_in_usd": "5000",
+        "from_token_address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "to_token_address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "is_anomalous": false
+      }
+    },
+    {
+      "id": "solana_2026-12-04T18:00:00Z",
+      "type": "trade",
+      "attributes": {
+        "pool_address": "Pool1",
+        "pool_dex": "raydium",
+        "block_number": 1,
+        "tx_hash": "h2026-12-04T18:00:00Z",
+        "tx_from_address": "SellerB",
+        "from_token_amount": "1",
+        "to_token_amount": "1",
+        "price_from_in_currency_token": "1",
+        "price_to_in_currency_token": "1",
+        "price_from_in_usd": "1",
+        "price_to_in_usd": "1",
+        "block_timestamp": "2026-12-04T18:00:00Z",
+        "kind": "sell",
+        "volume_in_usd": "3000",
+        "from_token_address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "is_anomalous": false
+      }
+    },
+    {
+      "id": "solana_2026-12-04T17:50:00Z",
+      "type": "trade",
+      "attributes": {
+        "pool_address": "Pool1",
+        "pool_dex": "raydium",
+        "block_number": 1,
+        "tx_hash": "h2026-12-04T17:50:00Z",
+        "tx_from_address": "BuyerA",
+        "from_token_amount": "1",
+        "to_token_amount": "1",
+        "price_from_in_currency_token": "1",
+        "price_to_in_currency_token": "1",
+        "price_from_in_usd": "1",
+        "price_to_in_usd": "1",
+        "block_timestamp": "2026-12-04T17:50:00Z",
+        "kind": "buy",
+        "volume_in_usd": "1000",
+        "from_token_address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "to_token_address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "is_anomalous": false
+      }
+    },
+    {
+      "id": "solana_2026-12-04T17:40:00Z",
+      "type": "trade",
+      "attributes": {
+        "pool_address": "Pool1",
+        "pool_dex": "raydium",
+        "block_number": 1,
+        "tx_hash": "h2026-12-04T17:40:00Z",
+        "tx_from_address": "SellerC",
+        "from_token_amount": "1",
+        "to_token_amount": "1",
+        "price_from_in_currency_token": "1",
+        "price_to_in_currency_token": "1",
+        "price_from_in_usd": "1",
+        "price_to_in_usd": "1",
+        "block_timestamp": "2026-12-04T17:40:00Z",
+        "kind": "sell",
+        "volume_in_usd": "1000",
+        "from_token_address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "to_token_address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "is_anomalous": false
+      }
+    },
+    {
+      "id": "solana_2026-12-04T17:30:00Z",
+      "type": "trade",
+      "attributes": {
+        "pool_address": "Pool1",
+        "pool_dex": "raydium",
+        "block_number": 1,
+        "tx_hash": "h2026-12-04T17:30:00Z",
+        "tx_from_address": "SellerD",
+        "from_token_amount": "1",
+        "to_token_amount": "1",
+        "price_from_in_currency_token": "1",
+        "price_to_in_currency_token": "1",
+        "price_from_in_usd": "1",
+        "price_to_in_usd": "1",
+        "block_timestamp": "2026-12-04T17:30:00Z",
+        "kind": "sell",
+        "volume_in_usd": "1000",
+        "from_token_address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "to_token_address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "is_anomalous": false
+      }
+    },
+    {
+      "id": "solana_2026-12-04T16:00:00Z",
+      "type": "trade",
+      "attributes": {
+        "pool_address": "Pool1",
+        "pool_dex": "raydium",
+        "block_number": 1,
+        "tx_hash": "h2026-12-04T16:00:00Z",
+        "tx_from_address": "OldSeller",
+        "from_token_amount": "1",
+        "to_token_amount": "1",
+        "price_from_in_currency_token": "1",
+        "price_to_in_currency_token": "1",
+        "price_from_in_usd": "1",
+        "price_to_in_usd": "1",
+        "block_timestamp": "2026-12-04T16:00:00Z",
+        "kind": "sell",
+        "volume_in_usd": "99999",
+        "from_token_address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "to_token_address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "is_anomalous": false
+      }
+    }
+  ],
+  "meta": {
+    "next_cursor": null
+  }
+}

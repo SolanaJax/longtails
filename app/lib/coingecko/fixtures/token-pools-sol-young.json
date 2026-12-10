@@ -1,0 +1,744 @@
+{
+ "data": [
+  {
+   "id": "solana_8VRxtBjtdA4t4WxqWVHqpoQTGLSLSPcGWtLw2P2XX7kj",
+   "type": "pool",
+   "attributes": {
+    "address": "8VRxtBjtdA4t4WxqWVHqpoQTGLSLSPcGWtLw2P2XX7kj",
+    "name": "MONERO / SOL",
+    "pool_created_at": "2026-12-07T19:03:15Z",
+    "reserve_in_usd": "1763263408.8498",
+    "volume_usd": {
+     "h1": "86.1755731894",
+     "h24": "3934584.41381717"
+    },
+    "transactions": {
+     "h24": {
+      "buys": 52,
+      "sells": 171,
+      "buyers": 10,
+      "sellers": 120,
+      "unique_traders": 123
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_Asm6dQnMUyqiA9jptAWmVzp8E9tL5kTttt7AHMdHrDZp",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_HWwd82pM8UbLybbBMfCnBKJNikThREAF8nHTh9Jp9g8c",
+   "type": "pool",
+   "attributes": {
+    "address": "HWwd82pM8UbLybbBMfCnBKJNikThREAF8nHTh9Jp9g8c",
+    "name": "MONERO / SOL",
+    "pool_created_at": "2026-12-05T21:51:01Z",
+    "reserve_in_usd": "1920489804.8128",
+    "volume_usd": {
+     "h1": "127.5334253447",
+     "h24": "3330228.51407645"
+    },
+    "transactions": {
+     "h24": {
+      "buys": 59,
+      "sells": 208,
+      "buyers": 9,
+      "sellers": 157,
+      "unique_traders": 160
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_2HeAfXbSTiEhbW4ENtScdwYonXzf1CMt3NJQv4ZVtUg7",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_8fs3ZBWNetJYwjccPkJUHWcNAKBxJvVW4rvHPGdyqws7",
+   "type": "pool",
+   "attributes": {
+    "address": "8fs3ZBWNetJYwjccPkJUHWcNAKBxJvVW4rvHPGdyqws7",
+    "name": "MONERO / SOL",
+    "pool_created_at": "2026-12-07T16:06:00Z",
+    "reserve_in_usd": "1765314944.6766",
+    "volume_usd": {
+     "h1": "0.0",
+     "h24": "3426587.07802832"
+    },
+    "transactions": {
+     "h24": {
+      "buys": 25,
+      "sells": 137,
+      "buyers": 9,
+      "sellers": 119,
+      "unique_traders": 122
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_AWY23GaBrWHS2DaTgpQNKHiMJc8b7dz7czbGHo1homMp",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_E7g5wowF7tcqNgsdtBkrYxaR4vCKL1WpqUYtkskPRGya",
+   "type": "pool",
+   "attributes": {
+    "address": "E7g5wowF7tcqNgsdtBkrYxaR4vCKL1WpqUYtkskPRGya",
+    "name": "MONERO / SOL",
+    "pool_created_at": "2026-12-08T07:21:22Z",
+    "reserve_in_usd": "955197337.6808",
+    "volume_usd": {
+     "h1": "5.6916033939",
+     "h24": "3842704.21131306"
+    },
+    "transactions": {
+     "h24": {
+      "buys": 24,
+      "sells": 466,
+      "buyers": 8,
+      "sellers": 316,
+      "unique_traders": 318
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_5rMsN4ndKBjfpid5cd3K5UMZWPNFq8wYras5bKua51Yk",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_DqCeMoJtnJn9g4St9TiQy4qiRzqLBshF61WojNwZSJWg",
+   "type": "pool",
+   "attributes": {
+    "address": "DqCeMoJtnJn9g4St9TiQy4qiRzqLBshF61WojNwZSJWg",
+    "name": "MONERO / SOL",
+    "pool_created_at": "2026-12-08T11:16:08Z",
+    "reserve_in_usd": "954703796.5424",
+    "volume_usd": {
+     "h1": "0.0",
+     "h24": "3496347.61403042"
+    },
+    "transactions": {
+     "h24": {
+      "buys": 13,
+      "sells": 125,
+      "buyers": 3,
+      "sellers": 111,
+      "unique_traders": 113
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_4kHFyxj9zXRVz3wNVVBnFvYLpfJEpZEAUwrSAm214RW2",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_Hoa2tCQvUKQQHyPEtopNZw8ME62fBDkekXwwbWvYQTC",
+   "type": "pool",
+   "attributes": {
+    "address": "Hoa2tCQvUKQQHyPEtopNZw8ME62fBDkekXwwbWvYQTC",
+    "name": "MONERO / SOL",
+    "pool_created_at": "2026-12-05T18:53:12Z",
+    "reserve_in_usd": "1764016954.3728",
+    "volume_usd": {
+     "h1": "98.386251095",
+     "h24": "631699.903983643"
+    },
+    "transactions": {
+     "h24": {
+      "buys": 41,
+      "sells": 41,
+      "buyers": 5,
+      "sellers": 7,
+      "unique_traders": 8
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_FcpfwbybvnB9eofCdcJtpQBK82FBDxGcAXFUVZGMvvCy",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+   "type": "pool",
+   "attributes": {
+    "address": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+    "name": "SOL / USDC",
+    "pool_created_at": "2026-05-01T00:00:06Z",
+    "reserve_in_usd": "14389680.9666",
+    "volume_usd": {
+     "h1": "2223011.14732758",
+     "h24": "75499714.1357785"
+    },
+    "transactions": {
+     "h24": {
+      "buys": 36982,
+      "sells": 40784,
+      "buyers": 3533,
+      "sellers": 4703,
+      "unique_traders": 7239
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_9yHGU79kpoPjjtWhrbdtNNyyDj2nzBQYsVezh4q4G1Si",
+   "type": "pool",
+   "attributes": {
+    "address": "9yHGU79kpoPjjtWhrbdtNNyyDj2nzBQYsVezh4q4G1Si",
+    "name": "MONERO / SOL",
+    "pool_created_at": "2026-12-06T22:39:32Z",
+    "reserve_in_usd": "1918368292.8321",
+    "volume_usd": {
+     "h1": "0.0",
+     "h24": "286483.845070564"
+    },
+    "transactions": {
+     "h24": {
+      "buys": 16,
+      "sells": 16,
+      "buyers": 9,
+      "sellers": 8,
+      "unique_traders": 12
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_9scp5PpPmCiJyRPxwv8to8DfPDrkvPfJ92JVum9AozHq",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_7Qj9j1n9bdtQKABzXQg9p3LLnrVHjPXjk3FhK3tjD1v2",
+   "type": "pool",
+   "attributes": {
+    "address": "7Qj9j1n9bdtQKABzXQg9p3LLnrVHjPXjk3FhK3tjD1v2",
+    "name": "USOV / SOL",
+    "pool_created_at": "2026-12-07T16:16:50Z",
+    "reserve_in_usd": "126566353.7608",
+    "volume_usd": {
+     "h1": "0.0",
+     "h24": "1314049.44584284"
+    },
+    "transactions": {
+     "h24": {
+      "buys": 12,
+      "sells": 18,
+      "buyers": 3,
+      "sellers": 5,
+      "unique_traders": 7
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_GJAphdhp2xTLdU2kKqSQ5GxGwtb1LQgcseWZbYXzi7Up",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_GG3iuvhXdSSCvY29hpY2jfsM8vnCwQynW6KTwPpqb4jN",
+   "type": "pool",
+   "attributes": {
+    "address": "GG3iuvhXdSSCvY29hpY2jfsM8vnCwQynW6KTwPpqb4jN",
+    "name": "QBTC / SOL",
+    "pool_created_at": "2026-12-07T15:29:32Z",
+    "reserve_in_usd": "126540801.4902",
+    "volume_usd": {
+     "h1": "1.9662536721",
+     "h24": "1099920.44830459"
+    },
+    "transactions": {
+     "h24": {
+      "buys": 11,
+      "sells": 14,
+      "buyers": 5,
+      "sellers": 7,
+      "unique_traders": 9
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_7LshySYuCjKhHtKxHXn4owXqqqVbMKDr2zequ7gUPKie",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6",
+   "type": "pool",
+   "attributes": {
+    "address": "5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6",
+    "name": "SOL / USDC",
+    "pool_created_at": "2026-05-01T00:00:06Z",
+    "reserve_in_usd": "3695706.3543",
+    "volume_usd": {
+     "h1": "735622.584167702",
+     "h24": "34516667.46928"
+    },
+    "transactions": {
+     "h24": {
+      "buys": 9424,
+      "sells": 10160,
+      "buyers": 845,
+      "sellers": 1246,
+      "unique_traders": 1797
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_Cm5Nae4cWh3xcrsEQcvRRkWvs4K8hZ6Lk3sAYzu5jQdW",
+   "type": "pool",
+   "attributes": {
+    "address": "Cm5Nae4cWh3xcrsEQcvRRkWvs4K8hZ6Lk3sAYzu5jQdW",
+    "name": "USOV / SOL",
+    "pool_created_at": "2026-12-08T04:20:30Z",
+    "reserve_in_usd": "126569220.9773",
+    "volume_usd": {
+     "h1": "0.0",
+     "h24": "665494.074476457"
+    },
+    "transactions": {
+     "h24": {
+      "buys": 3,
+      "sells": 117,
+      "buyers": 1,
+      "sellers": 113,
+      "unique_traders": 113
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_8FG1Z7kCJceMkjZuCpGVSn1y9zkSJuwaFqndPn68Aopm",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv",
+   "type": "pool",
+   "attributes": {
+    "address": "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv",
+    "name": "SOL / USDC",
+    "pool_created_at": "2026-05-01T00:00:00Z",
+    "reserve_in_usd": "5116954.2472",
+    "volume_usd": {
+     "h1": "475974.70267495",
+     "h24": "16340872.4834308"
+    },
+    "transactions": {
+     "h24": {
+      "buys": 29491,
+      "sells": 27797,
+      "buyers": 1958,
+      "sellers": 3305,
+      "unique_traders": 4528
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+   "type": "pool",
+   "attributes": {
+    "address": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+    "name": "WETH / SOL",
+    "pool_created_at": "2026-05-01T00:00:04Z",
+    "reserve_in_usd": "3500536.6674",
+    "volume_usd": {
+     "h1": "342039.067581194",
+     "h24": "10857125.2740075"
+    },
+    "transactions": {
+     "h24": {
+      "buys": 11454,
+      "sells": 13416,
+      "buyers": 1272,
+      "sellers": 1147,
+      "unique_traders": 2070
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
+   "type": "pool",
+   "attributes": {
+    "address": "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
+    "name": "ZEC / SOL",
+    "pool_created_at": "2026-05-09T02:35:31Z",
+    "reserve_in_usd": "2845290.6974",
+    "volume_usd": {
+     "h1": "339149.218622756",
+     "h24": "9981369.61897806"
+    },
+    "transactions": {
+     "h24": {
+      "buys": 12010,
+      "sells": 12497,
+      "buyers": 1583,
+      "sellers": 1317,
+      "unique_traders": 2183
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
+   "type": "pool",
+   "attributes": {
+    "address": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
+    "name": "SOL / USDC",
+    "pool_created_at": "2026-05-01T00:00:00Z",
+    "reserve_in_usd": "9712242.3818",
+    "volume_usd": {
+     "h1": "47796.5499029013",
+     "h24": "2132578.48884913"
+    },
+    "transactions": {
+     "h24": {
+      "buys": 17302,
+      "sells": 16244,
+      "buyers": 4203,
+      "sellers": 2994,
+      "unique_traders": 5915
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_CeaZcxBNLpJWtxzt58qQmfMBtJY8pQLvursXTJYGQpbN",
+   "type": "pool",
+   "attributes": {
+    "address": "CeaZcxBNLpJWtxzt58qQmfMBtJY8pQLvursXTJYGQpbN",
+    "name": "cbBTC / SOL",
+    "pool_created_at": "2026-05-01T00:00:39Z",
+    "reserve_in_usd": "3897009.6137",
+    "volume_usd": {
+     "h1": "157932.040750337",
+     "h24": "4392420.93386981"
+    },
+    "transactions": {
+     "h24": {
+      "buys": 2357,
+      "sells": 2865,
+      "buyers": 194,
+      "sellers": 279,
+      "unique_traders": 405
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_GTP4qcAMXoWzxC7rE7rmSHw5jW5hYpQxvoLjhYegqizd",
+   "type": "pool",
+   "attributes": {
+    "address": "GTP4qcAMXoWzxC7rE7rmSHw5jW5hYpQxvoLjhYegqizd",
+    "name": "NIGHT / SOL",
+    "pool_created_at": "2026-12-05T13:29:23Z",
+    "reserve_in_usd": "12314108.4931",
+    "volume_usd": {
+     "h1": "0.0",
+     "h24": "1061478.62462473"
+    },
+    "transactions": {
+     "h24": {
+      "buys": 25,
+      "sells": 25,
+      "buyers": 4,
+      "sellers": 3,
+      "unique_traders": 4
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_GBBvCj3j3G9EknyZ2dmySd6EuawZWoCvfb96XvZKPS6T",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_CXLbHMCgPz3UAe9WV64N1yGxQpxpFeZjQMVaqS14XBph",
+   "type": "pool",
+   "attributes": {
+    "address": "CXLbHMCgPz3UAe9WV64N1yGxQpxpFeZjQMVaqS14XBph",
+    "name": "KAS / SOL",
+    "pool_created_at": "2026-12-07T21:51:29Z",
+    "reserve_in_usd": "14715802.5069",
+    "volume_usd": {
+     "h1": "0.0",
+     "h24": "837207.237034774"
+    },
+    "transactions": {
+     "h24": {
+      "buys": 22,
+      "sells": 136,
+      "buyers": 5,
+      "sellers": 117,
+      "unique_traders": 118
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_CjRzo3H4roaw8s8ZukKKbT4DWSiFk7PsJNiqQ1K1UpkC",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  },
+  {
+   "id": "solana_6tmQzT4v71jzvjLAgSt5qTvYsy9kqcBj9zHuWpKCAyC7",
+   "type": "pool",
+   "attributes": {
+    "address": "6tmQzT4v71jzvjLAgSt5qTvYsy9kqcBj9zHuWpKCAyC7",
+    "name": "IOTA / SOL",
+    "pool_created_at": "2026-12-08T12:28:51Z",
+    "reserve_in_usd": "12314152.4921",
+    "volume_usd": {
+     "h1": "922753.730485562",
+     "h24": "922753.730485562"
+    },
+    "transactions": {
+     "h24": {
+      "buys": 3,
+      "sells": 30,
+      "buyers": 1,
+      "sellers": 26,
+      "unique_traders": 26
+     }
+    }
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_CX1wiwnfoYKMx1HVxV2tVsYbRMHMXR19r2rkCEZnogoY",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+  "_note": "Shape copied from the docs.coingecko.com example for this endpoint, values changed to Solana. Not a live response.",
+  "data": [
+    {
+      "id": "solana_1_a_in",
+      "type": "transfer",
+      "attributes": {
+        "block_number": 400000000,
+        "tx_hash": "sigA",
+        "direction": "in",
+        "token_address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "amount_raw": "100000",
+        "amount": "1.0",
+        "block_timestamp": "2026-10-02T10:00:00Z",
+        "from_address": "Other1111111111111111111111111111111111111",
+        "to_address": "86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY",
+        "name": "Bonk",
+        "symbol": "Bonk",
+        "decimals": 5
+      }
+    },
+    {
+      "id": "solana_1_b_in",
+      "type": "transfer",
+      "attributes": {
+        "block_number": 399000000,
+        "tx_hash": "sigB",
+        "direction": "in",
+        "token_address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "amount_raw": "100000",
+        "amount": "1.0",
+        "block_timestamp": "2026-09-28T08:30:00Z",
+        "from_address": "Other1111111111111111111111111111111111111",
+        "to_address": "86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY",
+        "name": "Bonk",
+        "symbol": "Bonk",
+        "decimals": 5
+      }
+    }
+  ],
+  "meta": {
+    "next_cursor": null
+  }
+}

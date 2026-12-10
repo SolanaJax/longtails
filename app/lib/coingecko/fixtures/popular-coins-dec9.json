@@ -1,0 +1,140 @@
+{
+  "note": "Recorded 2026-12-09T08:57:45.073Z from /coins/{id} (platforms.solana, detail_platforms.solana.decimal_place) and /onchain/networks/solana/tokens/multi (coingecko_coin_id), with the coin price then for each popular coin.",
+  "coins": [
+    {
+      "coinId": "wrapped-solana",
+      "symbol": "wsol",
+      "coinPlatformMint": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "onchainCoinId": "wrapped-solana",
+      "onchainSymbol": "SOL",
+      "priceUsd": 60.44
+    },
+    {
+      "coinId": "usd-coin",
+      "symbol": "usdc",
+      "coinPlatformMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "decimals": 6,
+      "onchainCoinId": "usd-coin",
+      "onchainSymbol": "USDC",
+      "priceUsd": 0.999759
+    },
+    {
+      "coinId": "jito-staked-sol",
+      "symbol": "jitosol",
+      "coinPlatformMint": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+      "decimals": 9,
+      "onchainCoinId": "jito-staked-sol",
+      "onchainSymbol": "JitoSOL",
+      "priceUsd": 79.44
+    },
+    {
+      "coinId": "jupiter-exchange-solana",
+      "symbol": "jup",
+      "coinPlatformMint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+      "decimals": 6,
+      "onchainCoinId": "jupiter-exchange-solana",
+      "onchainSymbol": "JUP",
+      "priceUsd": 0.199505
+    },
+    {
+      "coinId": "jito-governance-token",
+      "symbol": "jto",
+      "coinPlatformMint": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+      "decimals": 9,
+      "onchainCoinId": "jito-governance-token",
+      "onchainSymbol": "JTO",
+      "priceUsd": 0.154768
+    },
+    {
+      "coinId": "pyth-network",
+      "symbol": "pyth",
+      "coinPlatformMint": "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3",
+      "decimals": 6,
+      "onchainCoinId": "pyth-network",
+      "onchainSymbol": "PYTH",
+      "priceUsd": 0.04104505
+    },
+    {
+      "coinId": "raydium",
+      "symbol": "ray",
+      "coinPlatformMint": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+      "decimals": 6,
+      "onchainCoinId": "raydium",
+      "onchainSymbol": "RAY",
+      "priceUsd": 1.19
+    },
+    {
+      "coinId": "orca",
+      "symbol": "orca",
+      "coinPlatformMint": "orcaEKTdK7LKz57vaAYr9QeNsVEPfiu6QeMU1kektZE",
+      "decimals": 6,
+      "onchainCoinId": "orca",
+      "onchainSymbol": "ORCA",
+      "priceUsd": 1.05
+    },
+    {
+      "coinId": "bonk",
+      "symbol": "bonk",
+      "coinPlatformMint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "decimals": 5,
+      "onchainCoinId": "bonk",
+      "onchainSymbol": "Bonk",
+      "priceUsd": 1.89e-06
+    },
+    {
+      "coinId": "dogwifcoin",
+      "symbol": "wif",
+      "coinPlatformMint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+      "decimals": 6,
+      "onchainCoinId": "dogwifcoin",
+      "onchainSymbol": "$WIF",
+      "priceUsd": 0.117266
+    },
+    {
+      "coinId": "official-trump",
+      "symbol": "trump",
+      "coinPlatformMint": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+      "decimals": 6,
+      "onchainCoinId": "official-trump",
+      "onchainSymbol": "TRUMP",
+      "priceUsd": 0.739518
+    },
+    {
+      "coinId": "pudgy-penguins",
+      "symbol": "pengu",
+      "coinPlatformMint": "2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv",
+      "decimals": 6,
+      "onchainCoinId": "pudgy-penguins",
+      "onchainSymbol": "PENGU",
+      "priceUsd": 0.00336007
+    },
+    {
+      "coinId": "fartcoin",
+      "symbol": "fartcoin",
+      "coinPlatformMint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+      "decimals": 6,
+      "onchainCoinId": "fartcoin",
+      "onchainSymbol": "Fartcoin",
+      "priceUsd": 0.058204
+    },
+    {
+      "coinId": "popcat",
+      "symbol": "popcat",
+      "coinPlatformMint": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+      "decimals": 9,
+      "onchainCoinId": "popcat",
+      "onchainSymbol": "POPCAT",
+      "priceUsd": 0.02489563
+    },
+    {
+      "coinId": "pump-fun",
+      "symbol": "pump",
+      "coinPlatformMint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+      "decimals": 6,
+      "onchainCoinId": "pump-fun",
+      "onchainSymbol": "PUMP",
+      "priceUsd": 0.00237582
+    }
+  ]
+}
