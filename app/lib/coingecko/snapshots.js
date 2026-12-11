@@ -39,6 +39,7 @@ import {
   usualVolumeFromChart
 } from '@/app/lib/coingecko/parse'
 import { PRIORITY } from '@/app/lib/coingecko/queue'
+import { rwaOf } from '@/app/lib/coingecko/rwa'
 import {
   SOL_ITSELF,
   isSolItself,
@@ -61,6 +62,7 @@ const emptySnapshot = (address, now) => ({
   logoPixels: null,
   coinId: null,
   asset: null,
+  rwa: null,
   description: null,
   categories: null,
   priceUsd: null,
@@ -684,11 +686,23 @@ const asSolItself = (snapshot) => {
   snapshot.coinId = SOL_ITSELF.coinId
 }
 
+// What a tokenized stock, fund or commodity tracks and who issues it (coingecko/rwa.js).
+const applyRwa = (snapshot) => {
+  const rwa = rwaOf(snapshot.address)
+  if (!rwa) return
+
+  const { source, ...facts } = rwa
+
+  snapshot.rwa = facts
+  snapshot.sources.rwa = source
+}
+
 const finish = (snapshot) => {
   asSolItself(snapshot)
   snapshot.name = plainNameOf(snapshot.name, snapshot.symbol)
   snapshot.isStablecoin = isStablecoin(snapshot.address, snapshot.coinId)
   snapshot.asset = shownAssetOf(snapshot.address, snapshot.coinId)
+  applyRwa(snapshot)
 
   return snapshot
 }

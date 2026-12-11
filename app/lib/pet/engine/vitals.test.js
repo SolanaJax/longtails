@@ -901,6 +901,93 @@ describe('market cap', () => {
   })
 })
 
+describe('a tokenized asset Coingecko knows', () => {
+  const tesla = { issuer: 'xStocks', name: 'Tesla', symbol: 'TSLA', type: 'stock' }
+  const source = { endpoint: ENDPOINTS.rwaAsset, fetchedAt: now }
+
+  const stock = (rwa = tesla) => ({
+    overrides: {
+      symbol: 'TSLAx',
+      coinId: 'tesla-xstock',
+      rwa,
+      hasMintAuthority: true,
+      hasFreezeAuthority: true,
+      sources: { rwa: source }
+    }
+  })
+
+  it('says first what it tracks and who issues it, with the call it came from', () => {
+    const [first] = vitalsFor(stock())
+
+    expect(first).toEqual({
+      key: 'tracks',
+      label: 'What it tracks',
+      value: 'Tesla (TSLA)',
+      display: 'Tesla (TSLA)',
+      verdict: 'info',
+      explanation: 'TSLAx is a tokenized stock from xStocks, meant to follow the price of Tesla ' +
+        '(TSLA). Holding it is not holding the real asset: you count on xStocks to back each one.',
+      source
+    })
+  })
+
+  it('has no such row for any other token', () => {
+    expect(vitalOf('tracks')).toBeUndefined()
+    expect(vitalOf('tracks', { overrides: { coinId: 'tesla-xstock' } })).toBeUndefined()
+  })
+
+  it.each([
+    ['etf', 'a tokenized fund'],
+    ['commodity', 'a tokenized commodity'],
+    [null, 'a tokenized asset']
+  ])('calls type %s %s', (type, words) => {
+    const vital = vitalOf('tracks', stock({ ...tesla, type }))
+
+    expect(vital.explanation).toContain(`TSLAx is ${ words } from xStocks`)
+  })
+
+  it('says only what it knows about a token with an issuer and no asset yet', () => {
+    const ondo = { issuer: 'Ondo Finance', name: null, symbol: null, type: null }
+    const vital = vitalOf('tracks', stock(ondo))
+
+    expect(vital.value).toBeNull()
+    expect(vital.display).toBe('A real-world asset')
+    expect(vital.explanation).toBe('TSLAx is a tokenized asset from Ondo Finance, meant to follow ' +
+      'the price of a real-world asset. Holding it is not holding the real asset: you count on ' +
+      'Ondo Finance to back each one.')
+  })
+
+  it('names the asset and the issuer in the other rows too', () => {
+    expect(vitalOf('marketCap', stock()).explanation).toBe('It is a tokenized stock, meant to ' +
+      'track the price of Tesla (TSLA), so its own market cap says little about its risk.')
+
+    expect(vitalOf('mintAuthority', stock()).explanation).toBe('More can be made, as usual for a ' +
+      'tokenized stock: new ones are made when someone buys the real asset through it, so you ' +
+      'count on xStocks to back each one.')
+
+    expect(vitalOf('freezeAuthority', stock()).explanation).toBe('xStocks can freeze coins in ' +
+      'any wallet and stop them being sold: usual for a tokenized stock, so it costs no health.')
+  })
+
+  it('costs a stock from any issuer no health for its size, its holders or its keys', () => {
+    const small = {
+      ...stock({ issuer: 'Backpack Securities', name: 'Nvidia', symbol: 'NVDA', type: 'stock' })
+    }
+
+    small.overrides = {
+      ...small.overrides,
+      coinId: 'nvidia-backpack-securities',
+      marketCapUsd: 2_800_000,
+      holders: { top10Percent: 56 }
+    }
+
+    const costly = ['marketCap', 'topHolders', 'mintAuthority', 'freezeAuthority']
+    const verdicts = costly.map((key) => vitalOf(key, small).verdict)
+
+    expect(verdicts).toEqual(['info', 'good', 'info', 'info'])
+  })
+})
+
 describe('backed tokens', () => {
   it.each([
     ['socean-staked-sol', 'a staking token: new ones are made when people stake'],

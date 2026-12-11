@@ -1,7 +1,9 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { EXAMPLE_WALLET } from '@/app/lib/site'
 import { isSolanaAddress } from '@/app/lib/solana/address'
 
 const EMPTY = 'Paste a wallet address first.'
@@ -20,10 +22,10 @@ const PRIMARY_SUBMIT_CLASS = `${ SUBMIT_CLASS } toy-button-primary`
 
 export const problemOf =(text) => PROBLEMS.find((row) => row.isMatch(text))?.problem ?? null
 
-// One field and one button. On the start page it only shows after a click, so the field takes
-// the cursor; a page that shows it from the start passes `focus={ false }`. `onBack` adds a way
-// back to where it was opened from. `quiet` makes the button plain, for a page whose main
-// button is another one.
+// One field and one button, and under them a way in for someone with no address to paste. On
+// the start page it only shows after a click, so the field takes the cursor; a page that shows
+// it from the start passes `focus={ false }`. `onBack` adds a way back to where it was opened
+// from. `quiet` makes the button plain, for a page whose main button is another one.
 export const StartForm = ({ onBack, focus = true, quiet = false }) => {
   const router = useRouter()
   const [text, setText] = useState('')
@@ -71,6 +73,10 @@ export const StartForm = ({ onBack, focus = true, quiet = false }) => {
           {problem}
         </p>
       )}
+      <p className='text-sm font-bold' style={{ color: 'var(--ink-soft)' }}>
+        No wallet yet?{' '}
+        <Link href={`/w/${ EXAMPLE_WALLET }`} className='toy-link'>See an example wallet</Link>
+      </p>
     </form>
   )
 }

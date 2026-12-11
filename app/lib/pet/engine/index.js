@@ -90,6 +90,7 @@ const buildPet = ({ snapshot, holding, history, now, firstSeenAt }) => {
     stage: death ? STAGE.GHOST : stageOf({ holding, firstSeenAt, now }),
     isStablecoin: signals.isStablecoin,
     backing: signals.backing ?? null,
+    rwa: signals.rwa ?? null,
     priceUsd: signals.priceUsd,
     dailyPrices: snapshot?.dailyPrices ?? null,
     sampleMonth: snapshot?.sampleMonth ?? null,

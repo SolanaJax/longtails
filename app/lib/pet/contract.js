@@ -65,6 +65,8 @@ export const APPETITES = ['hungry', 'peckish', 'full', 'sick', 'none']
  * @property {string|null} coinId Coingecko coin id when the token is listed
  * @property {{ coinId: string, symbol: string }|null} asset The coin a wrapped or bridged token
  *   stands for, whose price, changes, volume and news it takes: wrapped SOL is SOL, cbBTC is BTC
+ * @property {Rwa|null} rwa What a tokenized stock, fund or commodity tracks and who issues it,
+ *   null for any other token (coingecko/rwa.js)
  * @property {string|null} description From token info, cut to about 400 characters
  * @property {string[]|null} categories From token info. Null until token info has answered
  * @property {number|null} priceUsd
@@ -156,6 +158,16 @@ export const APPETITES = ['hungry', 'peckish', 'full', 'sick', 'none']
  */
 
 /**
+ * A tokenized stock, fund or commodity, from Coingecko's real world asset data.
+ * @typedef {Object} Rwa
+ * @property {string|null} issuer Who issues the token, for example 'xStocks'
+ * @property {string|null} name The real asset, for example 'Tesla'. Null for a token made after
+ *   the bundled list was built
+ * @property {string|null} symbol The real asset's ticker, for example 'TSLA'
+ * @property {'stock'|'etf'|'commodity'|null} type
+ */
+
+/**
  * @typedef {Object} NewsItem
  * @property {string} title
  * @property {string} url
@@ -240,6 +252,7 @@ export const APPETITES = ['hungry', 'peckish', 'full', 'sick', 'none']
  * @property {boolean} isStablecoin
  * @property {'stablecoin'|'bridged'|'wrapped'|'staking'|'tokenized'|null} backing What backs the
  *   token (pet/engine/backing.js), null for one backed by nothing but demand
+ * @property {Rwa|null} rwa The snapshot's `rwa`: what a tokenized asset tracks and who issues it
  * @property {number|null} priceUsd The price now, for the school's sums
  * @property {{ t: number, close: number }[]|null} dailyPrices The snapshot's daily prices of the
  *   last 30 days, for the lessons' real past days (school/pastDays.js)

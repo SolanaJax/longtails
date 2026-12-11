@@ -29,7 +29,9 @@ Want to see a full wallet? Paste this one:
 G5G4hUkfhThtQ99jHjap6anQcfyEpo9R4GSRn4QfdgGc
 ```
 
-It holds well-known coins as pets: BONK, WIF, JUP, POPCAT, PYTH and SOL. Most of them can be fed, so it is a good one for the basket. The screenshots and the demo video use it.
+It holds well-known coins as pets (BONK, WIF, JUP, POPCAT, PYTH and SOL) next to small ones (USELESS, MEW, arc). Most of them can be fed, so it is a good one for the basket. The screenshots and the demo video use it. On the site, "No wallet yet? See an example wallet" under the address field opens the same one.
+
+Want to see a stock as a pet? Open https://longtails-five.vercel.app/t/XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB. It is Tesla's stock as a token (TSLAx), with no wallet needed.
 
 Want to see a graveyard? Paste this one:
 
@@ -64,6 +66,7 @@ The pets:
 - The 20 most valuable tokens you can sell become pets in one scene. The rest are counted. Happy pets dance, worried pets frown, crashing pets cry under a rain cloud.
 - Each pet tells you the one thing that matters most right now, in plain words with a number. For example "Liquidity is down 59% since yesterday".
 - Tap a pet for its check-up: up to 15 real numbers, each with a verdict and a one-line explanation. "Show the data" shows which CoinGecko call each number came from and when, and marks the numbers the app worked out itself. At most three pets ask for a check-up each day, and each of them says so in its own speech bubble.
+- **Stocks are pets too.** A tokenized stock, fund or gold token is a pet like any coin: Tesla, Nvidia, an S&P 500 fund, gold. CoinGecko lists 1,433 of them on Solana, from 14 issuers. The pet's sheet says "Tokenized stock", and its check-up starts with what it tracks and who issues it: "TSLAx is a tokenized stock from xStocks, meant to follow the price of Tesla (TSLA). Holding it is not holding the real asset: you count on xStocks to back each one." It is judged as what it is: that the issuer can make more of it or freeze it is said plainly and costs no health, while thin pools still do.
 - Pets grow with how long you have held the token: egg, baby, kid, adult, elder.
 - Dead tokens become ghosts in a graveyard. Copycats ("Not the real SOL. Same name, different coin.") and bags bigger than their pools go in a pen, out of the wallet's total. Coins nobody traded in the last 24 hours are counted apart too ("plus 10 nobody traded today"). A ghost asks for nothing: no treats, no meals, no questions, and its bag says "Can't be sold".
 - **Market mood.** A weather frog in a jar stands in the habitat's sky and climbs its ladder to CoinGecko's real Fear and Greed index. Tap it for its last 30 days and one question a day: over the last year, was one of your coins cheaper to feed on the frog's 30 lowest days or its 30 highest? The answer shows the real average prices, next to every day, and a right answer earns a treat. Next offers the question once a day.
@@ -190,6 +193,7 @@ CoinGecko data decides how every pet looks and acts. Mood, energy, health and mo
 | How it was bought: in how many buys and at what average price the wallet bought the coin, next to the price now | `/onchain/wallets/{address}/pnl` | Analyst |
 | Market mood: the weather frog in the habitat's sky shows the Fear and Greed index for the whole market | `/global` | All |
 | The frog's last 30 days, and its question of the day on a year of the index and a coin's daily prices | `/global/fear_and_greed_chart` and `/coins/{id}/market_chart` | Analyst |
+| Tokenized stocks, funds and commodities: which tokens they are, what each one tracks and who issues it. Shown as the "Tokenized stock" chip and the first row of the check-up, and used by the health rules | `/rwas/list` and `/rwas/{id}?tokens=true` for the list that ships with the app (1,433 tokens on Solana, built on 11 Dec 2026 by `scripts/rwa-bundle.mjs`), then `/rwas/issuers/list` and `/rwas/issuers/{id}` once a day for tokens made since | The list: all. The daily refresh: demo and paid |
 | The daily month: the same real 30 days of one popular coin for everyone each day, name hidden until the round ends (`GET /api/daily?day=YYYY-MM-DD`) | `/coins/{id}/market_chart?vs_currency=usd&days={n}&interval=daily` | Demo and paid. The first 60 months are bundled, so it works with no key and offline |
 
 How the calls are made:

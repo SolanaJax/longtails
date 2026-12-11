@@ -47,6 +47,7 @@ const PET_FIELDS = [
   'energyText',
   'isStablecoin',
   'backing',
+  'rwa',
   'priceUsd',
   'dailyPrices',
   'sampleMonth',

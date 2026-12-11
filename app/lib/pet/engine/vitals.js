@@ -626,7 +626,7 @@ const gtScoreVital = ({ snapshot, judgements }) => {
 const heldByWords = (signals) => {
   if (signals.isStablecoin) return 'mostly exchanges and apps, as usual for a stablecoin'
   if (signals.backing) {
-    return `mostly pools, apps and custodians, as usual for ${ NORMAL_FOR[signals.backing] }`
+    return `mostly pools, apps and custodians, as usual for ${ normalForWords(signals) }`
   }
 
   return 'mostly exchanges and funds, as usual for a big coin'
@@ -669,7 +669,18 @@ const NORMAL_FOR = {
   [BACKING.tokenized]: 'a tokenized asset'
 }
 
+// What kind of real asset a tokenized token tracks (`rwa.type`). A token only the live issuer
+// lists know has no type yet, and one read from its coin id has no `rwa` at all.
+const TOKENIZED_KINDS = {
+  stock: 'a tokenized stock',
+  etf: 'a tokenized fund',
+  commodity: 'a tokenized commodity'
+}
+
+const tokenizedKindOf = (rwa) => TOKENIZED_KINDS[rwa?.type] ?? NORMAL_FOR[BACKING.tokenized]
+
 const normalForWords = (signals) => {
+  if (signals.backing === BACKING.tokenized) return tokenizedKindOf(signals.rwa)
   if (signals.backing) return NORMAL_FOR[signals.backing]
 
   return signals.isStablecoin
@@ -677,14 +688,20 @@ const normalForWords = (signals) => {
     : 'a big coin'
 }
 
-// Who holds the keys of a token whose authorities are not judged.
+// Who holds the keys of a token whose authorities are not judged: the issuer by name when
+// Coingecko's real world asset data gives one.
 const whoRunsIt = (signals) => {
+  if (signals.rwa?.issuer) return signals.rwa.issuer
+
   return signals.isStablecoin || signals.backing === BACKING.stablecoin
     ? 'the company behind it'
     : 'whoever runs it'
 }
 
 const capitalized = (text) => `${ text[0].toUpperCase() }${ text.slice(1) }`
+
+// At the start of a sentence. An issuer's name keeps its own letters: 'xStocks'.
+const whoRunsItFirst = (signals) => signals.rwa?.issuer ?? capitalized(whoRunsIt(signals))
 
 // How new ones of a backed token come to be, so a mint authority makes sense.
 const MINTED_WHEN = {
@@ -745,7 +762,7 @@ const freezeVital = ({ snapshot, signals, judgements }) => {
     [VERDICT.GOOD]: 'Nobody can freeze this token in any wallet.',
     [VERDICT.WATCH]: 'Someone can freeze it in any wallet, which would stop it being sold.',
     [VERDICT.UNKNOWN]: 'Couldn\'t check if it can be frozen.',
-    skipped: `${ capitalized(whoRunsIt(signals)) } can freeze coins in any wallet and stop them ` +
+    skipped: `${ whoRunsItFirst(signals) } can freeze coins in any wallet and stop them ` +
       `being sold: usual for ${ normalFor }, so it costs no health.`
   }
 
@@ -758,18 +775,57 @@ const freezeVital = ({ snapshot, signals, judgements }) => {
   })
 }
 
+// The real asset by name and ticker, 'Tesla (TSLA)', or null when it is not known.
+const trackedOf = (rwa) => {
+  if (!rwa?.name) return null
+
+  return rwa.symbol
+    ? `${ rwa.name } (${ rwa.symbol })`
+    : rwa.name
+}
+
+const tokenizedWords = (rwa) => {
+  const tracked = trackedOf(rwa) ?? 'a real-world asset'
+
+  return `It is ${ tokenizedKindOf(rwa) }, meant to track the price of ${ tracked }`
+}
+
 const BACKED_BY = {
   [BACKING.stablecoin]: () => 'It is a stablecoin, meant to stay at $1',
   [BACKING.bridged]: (asset) => `It is a bridged copy of ${ asset ?? 'a coin from another chain' }`,
   [BACKING.wrapped]: (asset) => `It is a wrapped copy of ${ asset ?? 'another coin' }`,
   [BACKING.staking]: () => 'It is a staking token, meant to track the value of staked SOL',
-  [BACKING.tokenized]: () => 'It is a tokenized asset, meant to track the price of a real-world asset'
+  [BACKING.tokenized]: (asset, rwa) => tokenizedWords(rwa)
+}
+
+// What a tokenized stock, fund or commodity tracks and who issues it, from Coingecko's real
+// world asset data. Only for a token that data knows. It says what the token aims for and who
+// stands behind it, never that it is backed: we do not check that.
+const tracksVital = ({ snapshot, signals }) => {
+  const { rwa } = signals
+  if (!rwa) return null
+
+  const tracked = trackedOf(rwa)
+  const from = rwa.issuer ? ` from ${ rwa.issuer }` : ''
+  const issuer = rwa.issuer ?? 'its issuer'
+
+  return {
+    key: 'tracks',
+    label: 'What it tracks',
+    value: tracked,
+    display: tracked ?? 'A real-world asset',
+    verdict: VERDICT.INFO,
+    explanation: `${ snapshot.symbol } is ${ tokenizedKindOf(rwa) }${ from }, meant to follow ` +
+      `the price of ${ tracked ?? 'a real-world asset' }. Holding it is not holding the real ` +
+      `asset: you count on ${ issuer } to back each one.`,
+    source: sourceOf(snapshot, 'rwa')
+  }
 }
 
 const marketCapVital = ({ snapshot, signals, judgements }) => {
   const judgement = judgementOf(judgements, 'marketCap')
   const display = formatUsd(judgement.value)
-  const backedBy = BACKED_BY[signals.backing]?.(snapshot?.asset?.symbol ?? null)
+  const backedBy = BACKED_BY[signals.backing]?.(snapshot?.asset?.symbol ?? null, signals.rwa)
 
   const band = sizeOf(judgement.value)
   const sized = band ? `It is worth ${ display } in all, ${ band.words }, ${ band.means }.` : null
@@ -911,6 +967,7 @@ const priceVital = (context) => {
 
 // The order the check-up sheet lists them in.
 const VITAL_BUILDERS = [
+  tracksVital,
   priceVital,
   hourChangeVital,
   liquidityVital,

@@ -9,7 +9,12 @@ import { pixelVars, tightSizeOf } from '@/app/components/world/pixels'
 import { appetiteLevelOf, isGhost, skyOf } from '@/app/lib/attention'
 import { formatDuration } from '@/app/lib/format'
 import { moodLabelOf } from '@/app/lib/pet/engine/mood'
-import { APPETITE_WORDS, STAGE_WORDS } from '@/app/lib/words'
+import {
+  APPETITE_WORDS,
+  STAGE_WORDS,
+  TOKENIZED_WORD,
+  TOKENIZED_WORDS
+} from '@/app/lib/words'
 
 // The hero's grid pixel. A pet at 7 fills the whole scene and looks blocky; a step or two
 // smaller leaves room for the world around it.
@@ -122,6 +127,14 @@ const AppetiteChip = ({ state }) => {
   return <Chip tone={tone}>{APPETITE_WORDS[level]}</Chip>
 }
 
+// A tokenized stock, fund or commodity says so next to its name: it is a different kind of
+// thing to hold than a coin.
+const TokenizedChip = ({ state }) => {
+  if (state.backing !== 'tokenized') return null
+
+  return <Chip>{TOKENIZED_WORDS[state.rwa?.type] ?? TOKENIZED_WORD}</Chip>
+}
+
 /**
  * The big pet on its patch of grass, then its name, chips and one headline line. `meal` plays
  * the eating animation once per new key, see Pet. `wear` is the look it has on, `levelUp` a
@@ -199,6 +212,7 @@ export const PetHero = ({
         <div className='flex flex-wrap items-center gap-2'>
           <h2 className='font-display mr-1 text-3xl font-bold leading-tight'>{state.name}</h2>
           {state.symbol !== state.name && <Chip>{state.symbol}</Chip>}
+          <TokenizedChip state={state} />
           <Chip tone='var(--accent-soft)'>{STAGE_WORDS[state.stage]}</Chip>
           {!ghost && <Chip>{moodLabelOf(state)}</Chip>}
           <AppetiteChip state={state} />

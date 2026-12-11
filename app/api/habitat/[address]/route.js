@@ -1,6 +1,7 @@
 import { LIMITS, TOO_FAST, createLimiter, visitorOf } from '@/app/lib/api/limit'
 import { jsonError, streamLines } from '@/app/lib/api/respond'
 import { cleanAddress } from '@/app/lib/api/validate'
+import { refreshRwaTokens } from '@/app/lib/coingecko/rwa'
 import { buildHabitat } from '@/app/lib/habitat'
 import { stopWhenGone } from '@/app/lib/habitat/stream'
 import { readHoldings } from '@/app/lib/holdings'
@@ -61,6 +62,8 @@ export const GET = async (request, { params }) => {
     : await walletInput(address, fresh)
 
   if (input.error) return input.error
+
+  refreshRwaTokens()
 
   const lastOnly = query.get('poll') === '1'
 

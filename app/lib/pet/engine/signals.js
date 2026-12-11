@@ -251,6 +251,7 @@ export const readSignals = ({ snapshot, holding, history, now }) => {
     sizeUsd: positiveOrNull(marketCap) ?? positiveOrNull(snapshot?.fdvUsd),
     bigCoin,
     backing,
+    rwa: snapshot?.rwa ?? null,
     liquidity,
     volume24,
     trades24: trades24Of(snapshot),

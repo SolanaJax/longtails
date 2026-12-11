@@ -152,6 +152,24 @@ export const fetchWalletTransfers = (address, { token, from, to, direction, curs
   })
 }
 
+// Tokenized stocks, funds and commodities (coingecko/rwa.js): who issues them, the tokens of one
+// issuer, the real assets, and one real asset with its tokens. They change rarely and are asked
+// for in the background.
+const RWA_TTL_MS = 86_400_000
+const RWA_CALL = { priority: PRIORITY.background, ttlMs: RWA_TTL_MS }
+
+export const fetchRwaIssuers = () => cachedCall(ENDPOINTS.rwaIssuers, RWA_CALL)
+
+export const fetchRwaIssuer = (id) => {
+  return cachedCall(ENDPOINTS.rwaIssuer, { ...RWA_CALL, params: { id } })
+}
+
+export const fetchRwaList = () => cachedCall(ENDPOINTS.rwaList, RWA_CALL)
+
+export const fetchRwaAsset = (id) => {
+  return cachedCall(ENDPOINTS.rwaAsset, { ...RWA_CALL, params: { id }, query: { tokens: true } })
+}
+
 // Analyst, beta.
 export const fetchHoldersChart = (address, call = DETAIL_CALL) => {
   return cachedCall(ENDPOINTS.holdersChart, {

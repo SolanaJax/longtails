@@ -109,7 +109,11 @@ export const ENDPOINTS = {
   global: '/global',
   fearGreedChart: '/global/fear_and_greed_chart',
   walletPnl: '/onchain/wallets/{address}/pnl',
-  liquidityEvents: `${ NETWORK_PATH }/pools/{pool}/liquidity_events`
+  liquidityEvents: `${ NETWORK_PATH }/pools/{pool}/liquidity_events`,
+  rwaIssuers: '/rwas/issuers/list',
+  rwaIssuer: '/rwas/issuers/{id}',
+  rwaList: '/rwas/list',
+  rwaAsset: '/rwas/{id}'
 }
 
 // Coingecko's own coin API answers this one call without a key, with its own limit apart

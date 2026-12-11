@@ -6,6 +6,9 @@
 // Read from the Coingecko coin id and the GeckoTerminal categories, never from the name, which
 // anyone can pick: a memecoin called 'Staked Doge' is still a memecoin. Token info categories
 // were empty for INF, cbBTC, JitoSOL and USDC on 2026-12-06, so the coin id does most of it.
+// A tokenized stock, fund or commodity is read from Coingecko's real world asset data
+// (`rwa` on the snapshot, see coingecko/rwa.js), which knows every issuer's tokens: by coin id
+// alone, SpaceX xStock ('spacex-xstocks') and every Backpack or Ondo stock were missed.
 
 export const BACKING = {
   stablecoin: 'stablecoin',
@@ -37,7 +40,8 @@ const isStaking = (token) => {
 }
 
 const isTokenized = (token) => {
-  return TOKENIZED_COINS.has(token.coinId) ||
+  return Boolean(token.rwa) ||
+    TOKENIZED_COINS.has(token.coinId) ||
     coinIdMatches(/-xstock$/)(token) ||
     categoryMatches(/tokenized/i)(token)
 }

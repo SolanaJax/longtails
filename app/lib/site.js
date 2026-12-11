@@ -1,3 +1,7 @@
+// A public wallet with a full set of pets, for someone with no address to paste. The README's
+// "Try it" names the same one.
+export const EXAMPLE_WALLET = 'G5G4hUkfhThtQ99jHjap6anQcfyEpo9R4GSRn4QfdgGc'
+
 const WEB_PROTOCOLS = ['http:', 'https:']
 
 const urlOrNull = (text) => {

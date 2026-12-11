@@ -7,9 +7,10 @@ import { isMainThread } from 'node:worker_threads'
 const ROOT = new URL('../', import.meta.url)
 const EMPTY_MODULE = 'data:text/javascript,export {}'
 
-// '@/app/lib/coingecko' is a folder with an index.js, '@/app/lib/format' is a file.
+// '@/app/lib/coingecko' is a folder with an index.js, '@/app/lib/format' is a file, and a
+// path that ends in .js or .json is taken as it is.
 const fileOf = (path) => {
-  if (/\.[cm]?js$/.test(path)) return path
+  if (/\.([cm]?js|json)$/.test(path)) return path
 
   const asFile = `${ path }.js`
 

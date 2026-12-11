@@ -74,6 +74,16 @@ export const VERDICT_WORDS = {
   info: ''
 }
 
+// The chip of a tokenized asset, by what it tracks (`rwa.type`). TOKENIZED_WORD is for one whose
+// type is not known.
+export const TOKENIZED_WORDS = {
+  stock: 'Tokenized stock',
+  etf: 'Tokenized fund',
+  commodity: 'Tokenized commodity'
+}
+
+export const TOKENIZED_WORD = 'Tokenized asset'
+
 export const APPETITE_WORDS = {
   hungry: 'Hungry',
   peckish: 'Peckish',
