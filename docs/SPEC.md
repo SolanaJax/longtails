@@ -538,7 +538,7 @@ Things learned from the live API:
 - Wallet contents: `getTokenAccountsByOwner` for both token programs, always. Native SOL is listed as one holding. NFTs (0 decimals) are left out.
 - Purchase date, on every plan: the oldest transaction on the token account, from the Solana RPC. On Analyst the CoinGecko transfers stand in when the RPC cannot answer. For a very busy account that is only a lower bound, and when it cannot be trusted the age is shown as not known.
 - Wallet connection through Wallet Standard, with Mobile Wallet Adapter registered so it works in Chrome on Android. It needs HTTPS or localhost.
-- `SOLANA_RPC_URL` sets the RPC. The default is the public one.
+- `HELIUS_RPC_KEY` is a Helius API key for the RPC. Without one the public RPC is used.
 
 ### 5.4 History
 

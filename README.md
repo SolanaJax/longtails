@@ -138,7 +138,7 @@ No wallet? Paste the address from "Try it" at the top of this page.
 |---|---|---|
 | `COINGECKO_API_KEY` | For real use | Your CoinGecko API key. Stays on the server. |
 | `COINGECKO_API_PLAN` | With a key | `pro` or `demo`. |
-| `SOLANA_RPC_URL` | No | A Solana RPC. Defaults to the public one. A private one is faster. |
+| `HELIUS_RPC_KEY` | No | A Helius API key for the Solana RPC. Without one the public RPC is used, which is slower. |
 | `JUPITER_API_KEY` | No | Raises Jupiter's rate limit for sell quotes. |
 | `SITE_URL` | No | The public address of the site, like `https://example.com`. Used for the links in share previews. |
 | `LONGTAILS_CACHE_DIR` | No | Folder for the two small cache files. Defaults to `.cache`. |

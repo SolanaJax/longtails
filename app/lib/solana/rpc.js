@@ -1,6 +1,6 @@
 import { createDefaultRpcTransport, createSolanaRpcFromTransport } from '@solana/kit'
+import { rpcUrl } from '@/app/lib/solana/endpoint'
 
-const DEFAULT_RPC_URL = 'https://api.mainnet-beta.solana.com'
 const MAX_ATTEMPTS = 5
 const FIRST_WAIT_MS = 500
 
@@ -23,9 +23,6 @@ const withRetryOn429 = (transport) => async (config) => {
     }
   }
 }
-
-// The URL may hold a private API key, so it is read here on the server and never returned.
-const rpcUrl = () => process.env.SOLANA_RPC_URL || DEFAULT_RPC_URL
 
 let cached = null
 

@@ -4,8 +4,8 @@
 //   node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/data-alias.mjs \
 //     scripts/solana-verify.mjs
 //
-// Uses SOLANA_RPC_URL when set, otherwise the public mainnet RPC (slow, rate limited). Calls
-// go one at a time on purpose where they hit the public RPC or Jupiter's keyless limit.
+// Uses Helius when HELIUS_RPC_KEY is set, otherwise the public mainnet RPC (slow, rate limited).
+// Calls go one at a time on purpose where they hit the public RPC or Jupiter's keyless limit.
 
 import { address } from '@solana/kit'
 import { associatedTokenAddress, tokenAccountOf } from '@/app/lib/solana/accounts'

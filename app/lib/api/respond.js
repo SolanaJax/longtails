@@ -7,10 +7,30 @@ export const GENERIC_ERROR = 'Something went wrong on our side. Please try again
 
 const NO_STORE = { 'cache-control': 'no-store' }
 
+const URL_TEXT = /https?:\/\/\S+/g
+
+const withoutUrls = (text) => String(text ?? '').replace(URL_TEXT, '[url]')
+
+// The visitor only sees the generic line, so the server log is the one place that says what
+// failed. Addresses are cut out of the text first, since the RPC URL can hold a key.
+const logFailure = (error) => {
+  const { name, code, cause, context } = error ?? {}
+
+  console.error('upstream failure', {
+    name,
+    code: code ?? context?.__code,
+    status: context?.statusCode,
+    message: withoutUrls(error?.message),
+    cause: withoutUrls(cause?.code ?? cause?.message)
+  })
+}
+
 export const plainMessageOf = (error, fallback = GENERIC_ERROR) => {
-  return isPlainError(error)
-    ? error.message
-    : fallback
+  if (isPlainError(error)) return error.message
+
+  logFailure(error)
+
+  return fallback
 }
 
 export const jsonOk = (body) => Response.json(body, { headers: NO_STORE })

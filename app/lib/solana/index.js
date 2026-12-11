@@ -2,7 +2,7 @@
  * Solana for Longtails: server-side transaction builders. The browser only signs and sends.
  *
  * Server (route handlers only). This file imports 'server-only', so a client component that
- * imports it fails the build. That keeps SOLANA_RPC_URL and JUPITER_API_KEY off the browser.
+ * imports it fails the build. That keeps HELIUS_RPC_KEY and JUPITER_API_KEY off the browser.
  *
  *   // app/api/sell/route.js
  *   import { buildSellTransaction, isPlainError } from '@/app/lib/solana'

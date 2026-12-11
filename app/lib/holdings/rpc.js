@@ -1,6 +1,6 @@
 import { PRIORITY, createQueue, retryDelayMs, sendWithRetries } from '@/app/lib/coingecko/queue'
+import { rpcUrl } from '@/app/lib/solana/endpoint'
 
-const DEFAULT_RPC_URL = 'https://api.mainnet-beta.solana.com'
 const MAX_RETRIES = 3
 const TIMEOUT_MS = 20_000
 
@@ -13,8 +13,6 @@ let queue = createQueue({ gapMs: RPC_GAP_MS })
 export const resetRpc = ({ gapMs = RPC_GAP_MS } = {}) => {
   queue = createQueue({ gapMs })
 }
-
-const rpcUrl = () => process.env.SOLANA_RPC_URL || DEFAULT_RPC_URL
 
 const post = async (body) => {
   try {
