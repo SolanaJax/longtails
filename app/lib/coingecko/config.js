@@ -113,7 +113,9 @@ export const ENDPOINTS = {
   rwaIssuers: '/rwas/issuers/list',
   rwaIssuer: '/rwas/issuers/{id}',
   rwaList: '/rwas/list',
-  rwaAsset: '/rwas/{id}'
+  rwaAsset: '/rwas/{id}',
+  megafilter: '/coins/megafilter',
+  coin: '/coins/{id}'
 }
 
 // Coingecko's own coin API answers this one call without a key, with its own limit apart
@@ -138,7 +140,8 @@ export const ANALYST_ONLY = new Set([
   ENDPOINTS.news,
   ENDPOINTS.fearGreedChart,
   ENDPOINTS.walletPnl,
-  ENDPOINTS.liquidityEvents
+  ENDPOINTS.liquidityEvents,
+  ENDPOINTS.megafilter
 ])
 
 export const readKey = () => (process.env.COINGECKO_API_KEY ?? '').trim()

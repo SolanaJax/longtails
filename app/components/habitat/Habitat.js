@@ -52,8 +52,10 @@ import { Sky, skyBackground } from '@/app/components/habitat/Sky'
 import { Intro, useIntro } from '@/app/components/habitat/Intro'
 import { useFirstVisit } from '@/app/components/habitat/useFirstVisit'
 import { useShown } from '@/app/components/habitat/useShown'
+import { useStray } from '@/app/components/habitat/useStray'
 import { useGhostDetail, withGhostDetails } from '@/app/components/habitat/useGhostDetail'
 import { useHabitat } from '@/app/components/habitat/useHabitat'
+import { StraySpot } from '@/app/components/habitat/Stray'
 import { VisitorSpot } from '@/app/components/habitat/Visitor'
 import { FriendMoment, useFriendMoment } from '@/app/components/habitat/FriendMoments'
 import { NoDataList } from '@/app/components/habitat/NoDataList'
@@ -298,6 +300,9 @@ export const Habitat = ({ wallet, demo = false }) => {
   const mood = useMood(realNow === null ? null : moodCoin.coinId)
   const moodQuiz = mood?.quiz?.coinId === moodCoin.coinId
   const game = useGame(scope, live.map(stateOf), { frogAsks: moodQuiz })
+
+  // The day's stray is asked for once the wallet's own pets are here.
+  const stray = useStray(game.ready && live.length > 0)
   const firstVisit = useFirstVisit(scope)
   const intro = useIntro()
   const shown = useShown(scope, game)
@@ -470,7 +475,11 @@ export const Habitat = ({ wallet, demo = false }) => {
 
   // The cells the field really fills: the visitor's spot draws nothing without a visitor.
   const visitorShows = game.ready && !visitWaits && Boolean(game.visitor?.pet)
-  const fieldCells = pets.length + (visitorShows ? 1 : 0)
+
+  // Never a coin the wallet holds: that one is a pet here already.
+  const strayHeld = pets.some((pet) => pet.state.address === stray?.mint)
+  const strayShows = game.ready && Boolean(stray) && !strayHeld
+  const fieldCells = pets.length + (visitorShows ? 1 : 0) + (strayShows ? 1 : 0)
 
   const closeFriendMoment = () => {
     if (visitWaits) setWalkedIn(friendMoment.moment.visitor.code)
@@ -723,6 +732,7 @@ export const Habitat = ({ wallet, demo = false }) => {
                     walkIn={Boolean(walkedIn) && walkedIn === game.visitor?.code}
                   />
                 )}
+                {strayShows && <StraySpot stray={stray} size={petSize} game={game} />}
               </ThingField>
             )}
         </Ground>

@@ -73,6 +73,7 @@ import {
 } from '@/app/lib/school/rules'
 import { finishWeekTestIn, weekTestOf, weekTestSizeOf } from '@/app/lib/school/weekTest'
 import { POSTCARDS_KEY, VISIT_KEY } from '@/app/lib/share/friends'
+import { answerStrayIn, strayDoneToday } from '@/app/lib/stray/game'
 import { useNow } from '@/app/lib/useNow'
 
 const nothingOnServer = () => null
@@ -337,6 +338,7 @@ export const useGame = (scope, pets, { frogAsks = false } = {}) => {
     finishPlan: (mint, result) => act(finishPlanIn, mint, result),
     finishDaily: (round) => act(finishDailyIn, round),
     answerFrog: (answer) => act(answerFrogIn, answer),
+    answerStray: (answer) => act(answerStrayIn, answer),
     seeBadges: () => act(seeBadgesIn),
     countRested: (result) => act(restGhostsIn, result),
     seeShare: (id = shownNext.current?.key) => act(seeShareIn, id),
@@ -539,5 +541,8 @@ export const useGame = (scope, pets, { frogAsks = false } = {}) => {
   // Today's market mood question was answered (mood/game.js), on the real day.
   const frogDone = frogDoneToday(game, realNow)
 
-  return { ...view, ...actions, ...builders, meals, sample, frogDone }
+  // So was the day's stray (stray/game.js).
+  const strayDone = strayDoneToday(game, realNow)
+
+  return { ...view, ...actions, ...builders, meals, sample, frogDone, strayDone }
 }

@@ -171,6 +171,42 @@ export const fetchRwaAsset = (id) => {
 }
 
 // Analyst, beta.
+// The day's stray (stray/live.js): the busiest small coins on Solana from Coingecko's filter,
+// and one coin's own page, which says the chain it was born on and its address there.
+const SMALL_COINS_TTL_MS = 3_600_000
+const COIN_TTL_MS = 86_400_000
+
+export const fetchSmallCoins = ({ minMarketCapUsd, maxMarketCapUsd, minVolumeUsd }) => {
+  return cachedCall(ENDPOINTS.megafilter, {
+    query: {
+      vs_currency: 'usd',
+      asset_platform_id: 'solana',
+      market_cap_usd_min: minMarketCapUsd,
+      market_cap_usd_max: maxMarketCapUsd,
+      volume_usd_min: minVolumeUsd,
+      order: 'volume_desc'
+    },
+    ttlMs: SMALL_COINS_TTL_MS,
+    priority: PRIORITY.background
+  })
+}
+
+export const fetchCoin = (id) => {
+  return cachedCall(ENDPOINTS.coin, {
+    params: { id },
+    query: {
+      localization: false,
+      tickers: false,
+      market_data: false,
+      community_data: false,
+      developer_data: false,
+      sparkline: false
+    },
+    ttlMs: COIN_TTL_MS,
+    priority: PRIORITY.background
+  })
+}
+
 export const fetchHoldersChart = (address, call = DETAIL_CALL) => {
   return cachedCall(ENDPOINTS.holdersChart, {
     ...call,

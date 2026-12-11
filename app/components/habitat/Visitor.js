@@ -90,35 +90,65 @@ const useWalkIn = (walkIn) => {
 }
 
 /**
- * The visitor's spot in the field, one more grid cell after the pets.
+ * A guest's spot in the field, one more grid cell after the pets: the pet, its name and a tag
+ * under it ("Visiting", "Stray"). A tap calls `onOpen`, and `children` is the card it opened.
+ * @param {{ label: string, name: string, tag: string, state: Object, wear?: string|string[]|null,
+ *   size: number, walkIn?: boolean, onOpen: () => void, children?: React.ReactNode }} props
+ *   label: the spot's name for screen readers. walkIn: it just arrived, so it walks in
+ */
+export const GuestSpot = ({
+  label,
+  name,
+  tag,
+  state,
+  wear = null,
+  size,
+  walkIn = false,
+  onOpen,
+  children
+}) => {
+  const art = useWalkIn(walkIn)
+
+  return (
+    <li className='flex justify-center'>
+      <button type='button' className={SPOT_CLASS} aria-label={label} onClick={onOpen}>
+        <span className='h-11' />
+        <span ref={art} className='pet-art pointer-events-none block'>
+          <Pet state={state} size={size} wear={wear} withStyles={false} />
+        </span>
+        <span className={TAG_CLASS} style={TAG_STYLE}>
+          <span>{name}</span>
+          <span className='text-[11px]' style={{ color: 'var(--accent)' }}>{tag}</span>
+        </span>
+      </button>
+      {children}
+    </li>
+  )
+}
+
+/**
+ * The visitor's spot in the field.
  * @param {{ visitor: Object|null, size: number, now: number|null, walkIn?: boolean }} props
  *   visitor: game.visitor. walkIn: it just arrived, so it walks in
  */
 export const VisitorSpot = ({ visitor, size, now, walkIn = false }) => {
   const [open, setOpen] = useState(false)
-  const art = useWalkIn(walkIn)
   if (!visitor?.pet) return null
 
   const state = drawnStateOf(visitor.pet)
   const wear = drawnWearOf(visitor.pet)
 
   return (
-    <li className='flex justify-center'>
-      <button
-        type='button'
-        className={SPOT_CLASS}
-        aria-label={`${ nameOf(visitor) }, visiting from a friend`}
-        onClick={() => setOpen(true)}
-      >
-        <span className='h-11' />
-        <span ref={art} className='pet-art pointer-events-none block'>
-          <Pet state={state} size={size} wear={wear} withStyles={false} />
-        </span>
-        <span className={TAG_CLASS} style={TAG_STYLE}>
-          <span>{visitor.name ?? 'Friend'}</span>
-          <span className='text-[11px]' style={{ color: 'var(--accent)' }}>Visiting</span>
-        </span>
-      </button>
+    <GuestSpot
+      label={`${ nameOf(visitor) }, visiting from a friend`}
+      name={visitor.name ?? 'Friend'}
+      tag='Visiting'
+      state={state}
+      wear={wear}
+      size={size}
+      walkIn={walkIn}
+      onOpen={() => setOpen(true)}
+    >
       {open && (
         <VisitorCard
           visitor={visitor}
@@ -128,6 +158,6 @@ export const VisitorSpot = ({ visitor, size, now, walkIn = false }) => {
           onClose={() => setOpen(false)}
         />
       )}
-    </li>
+    </GuestSpot>
   )
 }

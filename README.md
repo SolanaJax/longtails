@@ -70,6 +70,7 @@ The pets:
 - Pets grow with how long you have held the token: egg, baby, kid, adult, elder.
 - Dead tokens become ghosts in a graveyard. Copycats ("Not the real SOL. Same name, different coin.") and bags bigger than their pools go in a pen, out of the wallet's total. Coins nobody traded in the last 24 hours are counted apart too ("plus 10 nobody traded today"). A ghost asks for nothing: no treats, no meals, no questions, and its bag says "Can't be sold".
 - **Market mood.** A weather frog in a jar stands in the habitat's sky and climbs its ladder to CoinGecko's real Fear and Greed index. Tap it for its last 30 days and one question a day: over the last year, was one of your coins cheaper to feed on the frog's 30 lowest days or its 30 highest? The answer shows the real average prices, next to every day, and a right answer earns a treat. Next offers the question once a day.
+- **A stray a day.** Once a day a small coin you do not hold walks into the habitat with a "Stray" tag. It comes from CoinGecko's coin filter: the 20 coins on Solana with a market cap of $250K to $5M that traded the most in the last 24 hours, and the date picks one, so nobody chooses it and it is not a tip. Tap it for its market cap, what was traded and the day's move, and one question from its real check-up ("Which of these is my problem?"). A right answer earns a treat, and its full check-up is one tap away. For example BLZ on 11 Dec 2026: $1.5M traded in a day across all markets, but only $5.3K in its pools on Solana to sell into.
 
 The school:
 
@@ -195,6 +196,7 @@ CoinGecko data decides how every pet looks and acts. Mood, energy, health and mo
 | The frog's last 30 days, and its question of the day on a year of the index and a coin's daily prices | `/global/fear_and_greed_chart` and `/coins/{id}/market_chart` | Analyst |
 | Tokenized stocks, funds and commodities: which tokens they are, what each one tracks and who issues it. Shown as the "Tokenized stock" chip and the first row of the check-up, and used by the health rules | `/rwas/list` and `/rwas/{id}?tokens=true` for the list that ships with the app (1,433 tokens on Solana, built on 11 Dec 2026 by `scripts/rwa-bundle.mjs`), then `/rwas/issuers/list` and `/rwas/issuers/{id}` once a day for tokens made since | The list: all. The daily refresh: demo and paid |
 | The daily month: the same real 30 days of one popular coin for everyone each day, name hidden until the round ends (`GET /api/daily?day=YYYY-MM-DD`) | `/coins/{id}/market_chart?vs_currency=usd&days={n}&interval=daily` | Demo and paid. The first 60 months are bundled, so it works with no key and offline |
+| The day's stray: a small coin on Solana that the wallet does not hold, picked by the date (`GET /api/stray`). Its pet and check-up come from the same calls as any pet's | `/coins/megafilter?asset_platform_id=solana&market_cap_usd_min=250000&market_cap_usd_max=5000000&volume_usd_min=100000&order=volume_desc` for the list, then `/coins/{id}` for the chain the picked coin was born on and its Solana address | Analyst. No stray shows without it |
 
 How the calls are made:
 

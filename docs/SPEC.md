@@ -448,6 +448,16 @@ The weather frog shows CoinGecko's Fear and Greed index for the whole market (`a
 - The sheet asks one question a real UTC day per wallet. For a coin, it asks for the average price over the last year on the index's 30 lowest days, its 30 highest days and every day (`frogQuizOf`). It needs at least 60 days that have both an index value and a daily close. The pets that eat and have a CoinGecko id take turns by day, and with none of those the coin is SOL.
 - A right answer pays 1 treat (`answerFrogIn`, `frogQuizDay`). It never says which days to buy on.
 
+### 3.9 The day's stray
+
+Once a day a small coin the wallet does not hold stands in the habitat with a "Stray" tag (`app/lib/stray/`, `GET /api/stray`, `app/components/habitat/Stray.js`).
+
+- The list is CoinGecko's coin filter (`/coins/megafilter`, 5.1): coins on Solana with a market cap of $250K to $5M and at least $100K traded in 24 hours, the 20 that traded the most (`STRAY_POOL`).
+- The date picks one. Each coin gets a number from the UTC day and its id, and the lowest wins (`strayOrderOf`), so a coin joining or leaving the list during the day moves no other coin. Nobody chooses the stray, and the card says it is not a tip.
+- The server walks down that order, at most 6 coins, to the first one that was born on Solana (`/coins/{id}`: `asset_platform_id` is `solana`), is not a stablecoin or a tokenized stock, and that the app can draw and check: listed onchain, with a pool, not an egg or a ghost (`strayOf`). The pick is kept for the day on that server. Its numbers and its pet are read again on every ask.
+- The habitat asks for it once the wallet's own pets are there, and shows it after them and a visiting friend's pet. A coin the wallet holds is never shown as a stray. With no paid key, or when CoinGecko does not answer, no stray shows. No coin is ever made up.
+- A tap opens its card: market cap, what was traded in 24 hours and the 24 hour move from the filter's answer, then one question from the stray's own check-up (`checkupQuizOf`, 3.7), the same kind a sick pet asks. A right answer pays 1 treat, one answer a real UTC day per wallet (`answerStrayIn`, `strayDay`). After it the card shows the health and links to the token page (`/t/<mint>`) for the full check-up. The card has no way to buy the coin.
+
 ## 4. Screens
 
 | Page | What it is |
@@ -498,6 +508,8 @@ With no key the plan is `public`, whatever `COINGECKO_API_PLAN` says. That mode 
 | `/onchain/networks/solana/pools/{pool}/liquidity_events` | Analyst | The check-up row "Liquidity in and out" (3.4), added up from the 50 newest events. Only asked for a main pool on `pumpswap` or `meteora-damm-v2` (named by tokens/multi, or by the pool list for a main pool picked from there; any other pool answers 400). A failed call leaves the row out. Kept 10 minutes, history from May 2026. | Live, with a key |
 | `/news` | Analyst | News from the last 7 days, by CoinGecko coin id. SOL, USDC and USDT ask under `solana`, `usd-coin` and `tether`. A token with no coin id has no news. A wrapped token asks under the coin it stands for. An item only counts when its title names the token, the token is not one in a list ("Bitcoin, Ethereum and Solana lost 15%"), and no other coin tagged on the item comes first in the title. Better no news than news about another coin. CoinGecko's English list also carries a few stories in other languages, so a title with a letter English does not use (ı, ş, ü, Chinese and so on) is dropped, and so is a source known to be filed under the wrong language. Repeats of the same story are dropped. | Live, with a key |
 | `/onchain/wallets/{address}/pnl?networks=solana&sort=total_buy_usd_desc&per_page=300` | Analyst | "How it was bought" in the pet sheet (3.5): per token, the number of buys and sales on exchanges and their average prices. No dates, and a coin that came in by transfer is not in it. Asked once a pet sheet opens, kept 10 minutes. | Live, with a key, 10 Dec 2026 |
+| `/coins/megafilter?vs_currency=usd&asset_platform_id=solana&market_cap_usd_min=250000&market_cap_usd_max=5000000&volume_usd_min=100000&order=volume_desc` | Analyst | The day's stray (3.9): the 20 small coins on Solana that traded the most in 24 hours, with market cap, volume and 24 hour change. Kept an hour. | Live, with a key, 11 Dec 2026 |
+| `/coins/{id}` (no tickers, market data, community or developer data) | Paid and demo | The day's stray (3.9): the chain the picked coin was born on (`asset_platform_id`), its Solana address (`platforms.solana`) and its categories. One call per coin tried, 1 to 6 a day per server. Kept a day. | Live, with a key, 11 Dec 2026 |
 | `/rwas/list` and `/rwas/{id}?tokens=true` | Paid and demo | Tokenized stocks, funds and commodities (3.2): every real asset CoinGecko lists (1,913 on 11 Dec 2026), and per asset its tokens with their issuer. `scripts/rwa-bundle.mjs` reads them all, one call per asset, and saves the tokens on Solana as `app/lib/coingecko/rwa-tokens.json`: mint to `{ issuer, name, symbol, type }`, 1,433 tokens from 14 issuers (xStocks 842, Ondo Finance 481, Backpack Securities 78). The app starts from that file, so it works with no key and offline, and the check-up shows the day it was built. Not called while the app runs. | Live, with a key, 11 Dec 2026: all 1,913 answered |
 | `/rwas/issuers/list` and `/rwas/issuers/{id}` | Paid and demo | Tokens the issuers made after the bundled list was built: the issuers (34), then each one's tokens, 35 calls once a day per server, in the background behind every other call (`refreshRwaTokens`, started by `/api/habitat` and `/api/token`). Nobody waits for it: the answer is there for the next look. Such a token has an issuer and no real asset yet. A failed read is tried again after 10 minutes. Skipped with no key. | Live, with a key, 11 Dec 2026 |
 
@@ -626,12 +638,13 @@ All code lives under `app/`, and imports read `@/app/...`.
 | `app/lib/care/` | Care, meal and game books in the browser |
 | `app/lib/basket/` | The basket (3.5): which pets, the split, when a meal is due, the backtest |
 | `app/lib/game/` | Free play (section 3.6): pure rules, the sample's day 2, and the `useGame` hook. Its shape is at the top of `index.js` |
+| `app/lib/stray/` | The day's stray (3.9): the pick, the server read, its game rule and its words |
 | `app/lib/school/` | The school (section 3.7): lessons and their words, the path, its pay, and the pets' own questions |
 | `app/lib/practice/` | An earlier practice plan, replaced by the pretend meal plan (3.7). Nothing but its own test imports it |
 | `app/lib/sound.js` | Small Web Audio sounds, mute and buzz |
 | `app/lib/share/` | Sharing (3.6): cards packed into short links (`/s/<code>`), their page, image and X post, badges, friend challenges, pet visits and postcards, and the token page's share image |
 | `app/lib/api/` | Input checks, plain errors, rate limits |
-| `app/api/` | Routes: `habitat/[address]`, `token/[address]`, `chart`, `bought/[address]`, `daily`, `mood`, `sell`, `feed` and `lay-to-rest`, the last three each with a `status` route |
+| `app/api/` | Routes: `habitat/[address]`, `token/[address]`, `chart`, `bought/[address]`, `daily`, `mood`, `stray`, `sell`, `feed` and `lay-to-rest`, the last three each with a `status` route |
 | `app/components/pet/` | The pet art and its animations |
 | `app/components/` | The screens: habitat, sheet, flows, token page, pop-out, shell |
 | `app/lab/` | The pet lab and the sample money screens |

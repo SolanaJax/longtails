@@ -294,7 +294,8 @@ const GIFT_FIELDS = {
 // `friends` are the friends whose postcard came back, once each ({ id, day }). `share` is the
 // Next step that offers a share: the day it was first offered, the day it was opened or put
 // away, and what is worth showing ({ id, day, card }, newest last). `frogQuizDay` is the real
-// UTC day the market mood frog's question was last answered (mood/game.js).
+// UTC day the market mood frog's question was last answered (mood/game.js), `strayDay` the one
+// the day's stray was last answered (stray/game.js).
 export const BADGES_KEPT = 60
 export const FRIENDS_KEPT = 100
 export const RESTED_SIGNATURES_KEPT = 20
@@ -409,6 +410,7 @@ export const newGameBook = () => ({
   visit: null,
   visitPaidDay: null,
   frogQuizDay: null,
+  strayDay: null,
   friends: [],
   share: NO_SHARE,
   daily: NO_DAILY,
@@ -673,7 +675,8 @@ const BOOK_FIELDS = {
   rested: [isCount, 0],
   visit: [isVisitor, null],
   visitPaidDay: [isDay, null],
-  frogQuizDay: [isDay, null]
+  frogQuizDay: [isDay, null],
+  strayDay: [isDay, null]
 }
 
 /**

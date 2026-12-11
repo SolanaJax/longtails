@@ -75,5 +75,6 @@ export const LIMITS = {
   token: { max: 40, maxTotal: 400, windowMs: 60_000 },
   chart: { max: 60, maxTotal: 600, windowMs: 60_000 },
   daily: { max: 30, maxTotal: 300, windowMs: 60_000 },
+  stray: { max: 30, maxTotal: 300, windowMs: 60_000 },
   bought: { max: 20, maxTotal: 200, windowMs: 60_000 }
 }
