@@ -20,7 +20,7 @@ Built for the Long Tail hackathon by CoinGecko API and Superteam. Track: Consume
 
 ## Try it
 
-1. Open the start page and click "Enter wallet address".
+1. Open https://longtails-five.vercel.app and click "Enter wallet address".
 2. Paste any Solana wallet address and click "Show the pets". It is view only, there is nothing to sign.
 
 Want to see a full wallet? Paste this one:
@@ -40,6 +40,8 @@ Want to see a graveyard? Paste this one:
 It is a well-known wallet that strangers send tokens to all the time. That gives it SOL, about 20 small coins, a pen of copycats and more than 170 dead tokens as ghosts.
 
 Both are public wallets, and the app only reads them. What they hold can change from day to day.
+
+To feed or trim with your own wallet, connect with Phantom. Solflare shows "Scam site detected" on many new sites right now, this one included, and will not sign.
 
 ![Habitat](docs/screenshots/habitat.png)
 
