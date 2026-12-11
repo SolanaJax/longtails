@@ -25,8 +25,18 @@ export const wrapText = (text, width, count) => {
   return kept
 }
 
-// Share card text is drawn by sharp with whatever fonts the server has, maybe a wide fallback
-// like DejaVu Sans. These widths assume such a wide font, so a narrower one only leaves room.
+// Share card text is drawn by sharp in the font the app ships (png.js), or in a system font
+// where that one is not found, maybe a wide fallback like DejaVu Sans.
+export const FONT = [
+  'Nunito',
+  '\'Arial Rounded MT Bold\'',
+  '\'Helvetica Neue\'',
+  'Helvetica',
+  'Arial',
+  'sans-serif'
+].join(', ')
+
+// These widths assume such a wide font, so a narrower one only leaves room.
 const CHAR_WIDTH = 0.66
 
 // Headlines are mostly lower case, which runs narrower than names and labels.

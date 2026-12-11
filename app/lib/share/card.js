@@ -4,6 +4,7 @@ import { healthOf, isGhost, skyOf } from '@/app/lib/attention'
 import { moodLabelOf } from '@/app/lib/pet/engine/mood'
 import { escapeText, renderNode } from '@/app/lib/share/markup'
 import {
+  FONT,
   HEADLINE_CHAR_WIDTH,
   charsFitting,
   shorten,
@@ -22,18 +23,6 @@ export const CARD_SIZE = { width: 1200, height: 630 }
 // The pet's box on the card. At 470 pixels one grid pixel is 16 screen pixels, and the world
 // behind it is drawn on that same grid.
 const PET = { left: 60, top: 90, size: 470 }
-
-// sharp draws text with whatever fonts the server has, which may be a wide fallback like
-// DejaVu Sans. Widths come from charsFitting, which assumes such a wide font.
-const FONT = [
-  '\'Arial Rounded MT Bold\'',
-  '\'Helvetica Neue\'',
-  'Helvetica',
-  'Arial',
-  '\'Liberation Sans\'',
-  '\'DejaVu Sans\'',
-  'sans-serif'
-].join(', ')
 
 const TEXT_LEFT = 620
 const TEXT_WIDTH = 490

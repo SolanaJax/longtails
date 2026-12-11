@@ -873,6 +873,12 @@ const isEnglish = ({ title, source }) => {
 // Two titles that share this much of their words are the same story from two sources.
 const SAME_STORY_FROM = 0.5
 
+// Two titles with the same exact figure ('541,008' or '32.34') are the same story too, however
+// the rest is worded. A round number or a year says too little to count.
+const FIGURE = /\d[\d,]*(?:\.\d+)?/g
+const FIGURE_DIGITS = 4
+const YEAR = /^(19|20)\d\d$/
+
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 const wholeWord = (term, flags) => {
@@ -947,6 +953,18 @@ const wordsOf = (title) => {
   return new Set(words.filter(isLongEnough))
 }
 
+const isTelling = (figure) => {
+  const digits = figure.replace('.', '').replace(/^0+|0+$/g, '')
+
+  return digits.length >= FIGURE_DIGITS && !YEAR.test(figure)
+}
+
+const figuresOf = (title) => {
+  const figures = (title.match(FIGURE) ?? []).map((figure) => figure.replaceAll(',', ''))
+
+  return new Set(figures.filter(isTelling))
+}
+
 const overlapOf = (a, b) => {
   const shared = [...a].filter((word) => b.has(word)).length
   const all = new Set([...a, ...b]).size
@@ -954,6 +972,12 @@ const overlapOf = (a, b) => {
   return all > 0
     ? shared / all
     : 0
+}
+
+const isSameStory = (a, b) => {
+  const sharesFigure = [...a.figures].some((figure) => b.figures.has(figure))
+
+  return sharesFigure || overlapOf(a.words, b.words) >= SAME_STORY_FROM
 }
 
 /**
@@ -979,10 +1003,10 @@ export const newsAbout = (items, token) => {
   const withTags = items.map((item) => ({ coins: [], ...item }))
 
   for (const item of withTags.filter(isEnglish).filter(isAboutToken)) {
-    const words = wordsOf(item.title)
-    const isRepeat = kept.some((other) => overlapOf(words, other.words) >= SAME_STORY_FROM)
+    const story = { item, words: wordsOf(item.title), figures: figuresOf(item.title) }
+    const isRepeat = kept.some((other) => isSameStory(story, other))
 
-    if (!isRepeat) kept.push({ item, words })
+    if (!isRepeat) kept.push(story)
   }
 
   return kept.map(({ item }) => withoutTags(item))

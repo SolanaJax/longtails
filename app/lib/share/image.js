@@ -7,6 +7,7 @@ import { escapeText, renderNode } from '@/app/lib/share/markup'
 import {
   charsFitting,
   shorten,
+  FONT,
   sizeFitting,
   textWidth,
   wrapText
@@ -21,17 +22,6 @@ import { worldMarkup } from '@/app/lib/share/world'
 // At 470 pixels one pet grid pixel is 16 screen pixels, and the world is drawn on that grid,
 // the same as the token card (card.js).
 const PET = { left: 60, top: 90, size: 470 }
-
-// sharp draws text with the server's fonts, maybe a wide fallback. text.js widths allow for it.
-const FONT = [
-  '\'Arial Rounded MT Bold\'',
-  '\'Helvetica Neue\'',
-  'Helvetica',
-  'Arial',
-  '\'Liberation Sans\'',
-  '\'DejaVu Sans\'',
-  'sans-serif'
-].join(', ')
 
 const COLOURS = {
   ink: '#2b2233',

@@ -719,6 +719,26 @@ describe('newsAbout', () => {
     ])
   })
 
+  // One withdrawal in two headlines that share few words: the exact figures are the same.
+  it('keeps one of two titles with the same exact figure, not a round one or a year', () => {
+    const hype = { names: ['Hyperliquid'], tickers: ['HYPE'] }
+    const items = [
+      titled('New wallet withdraws 541,008 $HYPE ($32.34M) from Kraken'),
+      titled('A newly created wallet withdrew 541,008 HYPE tokens from Kraken 5 hours ago, ' +
+        'worth approximately $32.34 million.'),
+      titled('Investment firm Arca transfers 100,000 HYPE tokens to Coinbase.'),
+      titled('Whale moves 100,000 HYPE to a fresh address after the 2026 unlock'),
+      titled('HYPE unlock schedule for 2026 explained')
+    ]
+
+    expect(titlesOf(newsAbout(items, hype))).toEqual([
+      'New wallet withdraws 541,008 $HYPE ($32.34M) from Kraken',
+      'Investment firm Arca transfers 100,000 HYPE tokens to Coinbase.',
+      'Whale moves 100,000 HYPE to a fresh address after the 2026 unlock',
+      'HYPE unlock schedule for 2026 explained'
+    ])
+  })
+
   it('needs the name or ticker as a whole word, the ticker as written', () => {
     const items = [
       titled('Solana ETF flows rise'),

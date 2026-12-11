@@ -1,4 +1,3 @@
-import sharp from 'sharp'
 import { planOf } from '@/app/lib/coingecko'
 import { cachedLogoPixelsOf, paletteOf } from '@/app/lib/palette'
 import { tokenViewOf } from '@/app/lib/habitat/summary'
@@ -6,6 +5,7 @@ import { LOGO_STATE } from '@/app/components/shell/LogoPet'
 import { isUnlistedCard } from '@/app/lib/care/book'
 import { CARD_SIZE, shareCardSvg } from '@/app/lib/share/card'
 import { logoDataUrl } from '@/app/lib/share/logo'
+import { pngOf } from '@/app/lib/share/png'
 import { isSolanaAddress } from '@/app/lib/solana/address'
 import { PREVIEW_WAIT_MS, cardWithin } from '@/app/t/[address]/quick'
 
@@ -56,7 +56,7 @@ const stateFor = async (address) => {
 export default async function Image({ params }) {
   const { address } = await params
   const state = await stateFor(address)
-  const png = await sharp(Buffer.from(shareCardSvg(state))).png().toBuffer()
+  const png = await pngOf(shareCardSvg(state))
 
   return new Response(png, {
     headers: {
