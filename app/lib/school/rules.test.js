@@ -178,9 +178,9 @@ describe('finishing a lesson', () => {
     expect(practice.game.school.asked).toEqual({ 'mood.face': '2026-12-07' })
   })
 
-  it('refuses a locked or unknown lesson', () => {
-    expect(finishLessonIn(worldOf(), 'pools', { mistakes: 0 }).change)
-      .toEqual({ ok: false, reason: 'locked' })
+  it('takes any lesson from the first day, and refuses an unknown one', () => {
+    expect(finishLessonIn(worldOf(), 'pools', { mistakes: 0 }).change.ok).toBe(true)
+    expect(finishLessonIn(worldOf(), 'time', { mistakes: 0 }).change.ok).toBe(true)
 
     expect(finishLessonIn(worldOf(), 'astrology', {}).change)
       .toEqual({ ok: false, reason: 'unknown' })
@@ -210,23 +210,15 @@ describe('finishing a lesson', () => {
     expect(fourth.change).toMatchObject({ starsBefore: 2, stars: 2, star: null, treats: 0 })
   })
 
-  it('opens unit 2 the moment unit 1 is done, and later units the UTC day after', () => {
+  it('never makes a unit wait for the one before, or for tomorrow', () => {
     const today = { days: 1, firstDay: '2026-12-07', lastDay: '2026-12-07', perfect: true }
-    const school = { ...schoolOf([]), lessons: { average: today, dips: today } }
-    const unitOne = finishLessonIn(worldOf({ game: { school } }), 'plans', { mistakes: 0 })
-
-    expect(finishLessonIn(next(worldOf(), unitOne), 'mood', { mistakes: 0 }).change.ok).toBe(true)
-
     const lessons = Object.fromEntries(UNITS_1_TO_3.slice(0, 5).map((key) => [key, today]))
-    const school2 = { ...schoolOf([]), lessons }
-    const done = finishLessonIn(worldOf({ game: { school: school2 } }), 'size', { mistakes: 0 })
+    const school = { ...schoolOf([]), lessons }
+    const done = finishLessonIn(worldOf({ game: { school } }), 'size', { mistakes: 0 })
     const sameDay = next(worldOf(), done, NOON + 1000)
-    const tomorrow = next(worldOf(), done, NOON + DAY)
 
-    expect(finishLessonIn(sameDay, 'pools', { mistakes: 0 }).change)
-      .toEqual({ ok: false, reason: 'locked' })
-
-    expect(finishLessonIn(tomorrow, 'pools', { mistakes: 0 }).change.ok).toBe(true)
+    expect(finishLessonIn(sameDay, 'pools', { mistakes: 0 }).change.ok).toBe(true)
+    expect(finishLessonIn(sameDay, 'together', { mistakes: 0 }).change.ok).toBe(true)
   })
 
   it('unlocks a finished unit\'s look and puts it on no pet: the player picks who wears it', () => {
@@ -255,12 +247,12 @@ describe('finishing a lesson', () => {
     expect(unit.change).toMatchObject({
       rankBefore: 'Rookie',
       rankAfter: 'Helper',
-      unitDone: 1,
+      unitDone: 2,
       look: 'chefHat',
       pretendPlanOpened: true
     })
 
-    expect(size.change).toMatchObject({ unitDone: 2, look: 'gradCap', pretendPlanOpened: false })
+    expect(size.change).toMatchObject({ unitDone: 1, look: 'gradCap', pretendPlanOpened: false })
   })
 
   it('counts as the learn goal and lights the flame', () => {

@@ -62,7 +62,7 @@ const CardRow = ({ row }) => (
     <div className='flex flex-wrap items-baseline justify-between gap-2'>
       <h2 className='font-display text-xl font-bold'>{row.label}</h2>
       <code className='text-xs font-bold' style={{ color: 'var(--ink-soft)' }}>
-        {row.kind} · {row.code.length} characters
+        {row.kind === 'badge' ? 'achievement' : row.kind} · {row.code.length} characters
       </code>
     </div>
     <Link href={`/s/${ row.code }`} className='block'>

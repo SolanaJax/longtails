@@ -53,7 +53,7 @@ const ChartStripView = ({ line, colour, clipId, clipRef, dotRef, dashed = false 
           d={d}
           fill='none'
           stroke={colour}
-          strokeOpacity='0.35'
+          strokeOpacity='0.67'
           strokeWidth='2'
           strokeDasharray={dash}
           vectorEffect='non-scaling-stroke'
@@ -63,7 +63,7 @@ const ChartStripView = ({ line, colour, clipId, clipRef, dotRef, dashed = false 
           d={d}
           fill='none'
           stroke={colour}
-          strokeWidth='3'
+          strokeWidth='4'
           strokeDasharray={dash}
           vectorEffect='non-scaling-stroke'
           strokeLinejoin='round'

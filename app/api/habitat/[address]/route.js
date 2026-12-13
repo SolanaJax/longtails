@@ -67,8 +67,8 @@ export const GET = async (request, { params }) => {
 
   const lastOnly = query.get('poll') === '1'
 
-  return streamLines((send) => {
-    const { signal, sendWhileOpen } = stopWhenGone(request, send)
+  return streamLines((send, cancelled) => {
+    const { signal, sendWhileOpen } = stopWhenGone(request, send, cancelled)
 
     return buildHabitat({ ...input, onPhase: sendWhileOpen, lastOnly, signal })
   })

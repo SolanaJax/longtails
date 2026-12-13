@@ -11,11 +11,10 @@ const BOX_CLASS = 'flex flex-col gap-3 rounded-2xl border-2 px-3 py-3'
 
 const LESSON_CLASS = 'flex flex-col gap-2 rounded-xl px-3 py-2.5'
 
-const openLessonOf = (path, key) => {
+const lessonIn = (path, key) => {
   const lessons = path.flatMap((unit) => unit.lessons)
-  const lesson = lessons.find((item) => item.key === key)
 
-  return lesson?.open ? lesson : null
+  return lessons.find((item) => item.key === key) ?? null
 }
 
 /**
@@ -29,7 +28,7 @@ const openLessonOf = (path, key) => {
 export const WeekCard = (props) => {
   const { week, path, onLesson = null, onTest = null, titled = true, pet = null } = props
   const lessonKey = week.lesson?.lessonKey ?? null
-  const lesson = lessonKey ? openLessonOf(path, lessonKey) : null
+  const lesson = lessonKey ? lessonIn(path, lessonKey) : null
 
   return (
     <section

@@ -22,7 +22,6 @@ import {
   UNIT_LOOKS,
   doneKeysOf,
   isLessonDone,
-  isLessonOpen,
   isUnitDone,
   nextStarOf,
   rankOf,
@@ -304,7 +303,6 @@ export const finishLessonIn = (world, key, result) => {
   const lesson = lessonByKey(key)
   const day = utcDayOf(world.now)
   if (!lesson) return refused(world, 'unknown')
-  if (!isLessonOpen(world.game.school, key, day)) return refused(world, 'locked')
 
   const before = world.game.school
   const saved = before.lessons[key] ?? NO_LESSON

@@ -1,3 +1,4 @@
+import { priorityFeeLamports } from '@/app/lib/solana/amounts'
 import {
   address,
   appendTransactionMessageInstructions,
@@ -128,13 +129,9 @@ export const computeUnitPriceFor = (suggestedPrice, computeUnitLimit) => {
   return wanted < ceiling ? wanted : ceiling
 }
 
-// Division that rounds up, as the network does for priority fees.
-const divideRoundingUp = (amount, divisor) => (amount + divisor - 1n) / divisor
-
 export const networkFeeLamports = ({ computeUnitLimit, computeUnitPrice, signatures = 1 }) => {
   const baseFee = LAMPORTS_PER_SIGNATURE * BigInt(signatures)
-  const microLamports = BigInt(computeUnitLimit) * computeUnitPrice
-  const priorityFee = divideRoundingUp(microLamports, MICRO_LAMPORTS_PER_LAMPORT)
+  const priorityFee = priorityFeeLamports(computeUnitLimit, computeUnitPrice)
 
   return baseFee + priorityFee
 }

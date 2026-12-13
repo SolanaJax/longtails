@@ -59,9 +59,9 @@ const VITAL_LESSONS = {
 }
 
 /**
- * The lesson for a row, when the player can open it: { key, title } or null.
+ * The lesson for a row, when it has one: { key, title } or null. Every lesson is open.
  * @param {string} vitalKey
- * @param {{ lessons: { key: string, title: string, open: boolean }[] }[]} path game.school.path
+ * @param {{ lessons: { key: string, title: string }[] }[]} path game.school.path
  */
 export const rowLessonOf = (vitalKey, path) => {
   const key = VITAL_LESSONS[vitalKey]
@@ -70,5 +70,5 @@ export const rowLessonOf = (vitalKey, path) => {
   const isTheLesson = (item) => item.key === key
   const lesson = path.flatMap((unit) => unit.lessons).find(isTheLesson)
 
-  return lesson?.open ? { key, title: lesson.title } : null
+  return lesson ? { key, title: lesson.title } : null
 }

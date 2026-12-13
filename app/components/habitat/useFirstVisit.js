@@ -1,18 +1,17 @@
 'use client'
 
 import { useEffect, useSyncExternalStore } from 'react'
+import { VISITED_PREFIX } from '@/app/lib/habitat/paths'
 
 // Whether this is the first time this browser opens a habitat (a wallet or the sample). The
 // answer is read once per page load and kept, so it does not flip while the page is open.
 // Someone who never played gets no "Welcome back".
 
-const KEY_PREFIX = 'longtails:visited:'
-
 const answers = new Map()
 
 const readFirst = (scope) => {
   try {
-    return window.localStorage.getItem(`${ KEY_PREFIX }${ scope }`) === null
+    return window.localStorage.getItem(`${ VISITED_PREFIX }${ scope }`) === null
   } catch {
     return true
   }
@@ -40,7 +39,7 @@ export const useFirstVisit = (scope) => {
     if (!scope) return
 
     try {
-      window.localStorage.setItem(`${ KEY_PREFIX }${ scope }`, String(Date.now()))
+      window.localStorage.setItem(`${ VISITED_PREFIX }${ scope }`, String(Date.now()))
     } catch {
       // Private mode can refuse storage. Then every visit counts as a first one.
     }

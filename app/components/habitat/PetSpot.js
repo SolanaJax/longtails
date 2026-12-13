@@ -1,7 +1,9 @@
 'use client'
 
-import { useLayoutEffect, useRef, useState } from 'react'
-import { Pet } from '@/app/components/pet/Pet'
+import { memo, useLayoutEffect, useRef, useState } from 'react'
+import { showPose } from '@/app/components/pet/sprite/drive'
+import { play } from '@/app/lib/sound'
+import { LivePet } from '@/app/components/pet/sprite/LivePet'
 import {
   GuessIcon,
   LearnIcon,
@@ -11,6 +13,7 @@ import {
 } from '@/app/components/sheet/DockIcons'
 import { PixelBubble } from '@/app/components/world/PixelBubble'
 import { bagValueText } from '@/app/lib/bag'
+import { formatChange } from '@/app/lib/format'
 import { isWaiting } from '@/app/lib/care/book'
 
 // Small art in the bubble, so meal time and play read at a glance on small pets.
@@ -98,8 +101,8 @@ const PlanMark = () => (
 )
 
 // Two pets with one ticker each show the start of their address too: "SOL 7xKX".
-const NameTag = ({ state, waiting, dot, planned, twin }) => (
-  <span data-stays-home='' className={TAG_CLASS} style={TAG_STYLE}>
+export const NameTag = ({ state, waiting, dot, planned, twin }) => (
+  <span className={TAG_CLASS} style={TAG_STYLE}>
     <span className='flex max-w-full items-center gap-1'>
       {dot && <WantsDot />}
       {planned && <PlanMark />}
@@ -151,30 +154,30 @@ const useGrowth = (stage) => {
   return seen.times
 }
 
-// How much empty room the art leaves above the pet's head (or its hat), in screen pixels. A small
-// pet in a big box has a lot, and its bubble would float up to the row above and look like that
-// pet's. Read off the drawn picture, so it is right for every species, stage and look.
-const MOST_AIR = 0.6
+const pulseOf = (state) => {
+  if (state.conditions?.includes('asleep')) return { kind: 'sleep', words: 'Zzz' }
 
-const airAboveOf = (svg) => {
-  const box = svg.getBBox()
-  const view = svg.viewBox.baseVal
-  if (!view || view.height === 0 || box.height === 0) return 0
+  const value = state.vitals?.find((vital) => vital.key === 'change24h')?.value
+  if (!Number.isFinite(value)) return null
 
-  const scale = svg.getBoundingClientRect().height / view.height
+  const words = formatChange(value)
+  if (words === '0%') return { kind: 'calm', words }
 
-  return Math.max(0, Math.round((box.y - view.y) * scale))
+  return { kind: value > 0 ? 'gain' : 'loss', words }
 }
 
-const bubbleShiftOf = (art) => {
-  const svg = art?.querySelector('svg')
-  if (!svg) return ''
+const Pulse = ({ pulse, mood }) => {
+  if (!pulse) return null
 
-  const height = svg.getBoundingClientRect().height
-  const air = Math.min(airAboveOf(svg), Math.round(height * MOST_AIR))
-
-  return air > 0 ? `translateY(${ air }px)` : ''
+  return (
+    <span aria-hidden='true' className='field-pulse' data-kind={pulse.kind} data-feel={mood}>
+      {pulse.words}
+    </span>
+  )
 }
+
+// The spot owns the button. Field art needs no stroke, meal or combo handlers.
+const FieldArt = memo(LivePet)
 
 export const PetSpot = ({
   card,
@@ -188,48 +191,105 @@ export const PetSpot = ({
   twin = false,
   onOpen
 }) => {
+  const stroke = useRef(null)
   const grown = useGrowth(state.stage)
-  const art = useRef(null)
-  const slot = useRef(null)
-  const drawn = `${ state.address }|${ state.stage }|${ size }|${ wear }|${ grown }`
+  const hearts = useRef(null)
+  const hold = useRef(null)
 
-  // The bubble comes down into that room, so it sits right over its own pet. Set on the slot
-  // after layout: the drawn picture is only known once it is on screen.
-  useLayoutEffect(() => {
-    if (slot.current) slot.current.style.transform = bubbleShiftOf(art.current)
-  }, [drawn])
+  useLayoutEffect(() => () => {
+    clearTimeout(hearts.current)
+    clearTimeout(hold.current)
+  }, [])
+
+  const pat = (button) => {
+    clearTimeout(hearts.current)
+    button.dataset.patted = ''
+    play('pat')
+    showPose(button, 'pat')
+    hearts.current = setTimeout(() => {
+      delete button.dataset.patted
+      showPose(button, null)
+    }, 1150)
+  }
+
+  const cancel = () => {
+    clearTimeout(hold.current)
+    stroke.current = null
+  }
+
+  const press = (event) => {
+    if (event.button !== 0 || !event.isPrimary) return
+
+    cancel()
+    const button = event.currentTarget
+    const touch = { x: event.clientX, rubbed: false }
+    stroke.current = touch
+
+    // Mobile browsers can swallow the click after a long press.
+    hold.current = setTimeout(() => {
+      touch.rubbed = true
+      pat(button)
+    }, 380)
+  }
+
+  const rub = (event) => {
+    const touch = stroke.current
+    if (!touch || touch.rubbed || !event.buttons) return
+    if (Math.abs(event.clientX - touch.x) < 22) return
+
+    clearTimeout(hold.current)
+    touch.rubbed = true
+    pat(event.currentTarget)
+  }
+
+  const tap = (event) => {
+    const patted = stroke.current?.rubbed
+    cancel()
+    if (!event.detail || !patted) onOpen(state.address)
+  }
+
+  const pulse = pulseOf(state)
+  const asleep = pulse?.kind === 'sleep'
+  const context = asleep ? 'Asleep.' : pulse ? `24 hour change ${ pulse.words }.` : ''
 
   return (
-    <li className='flex justify-center'>
-      <button
-        type='button'
-        onClick={() => onOpen(state.address)}
-        className={SPOT_CLASS}
-        aria-label={spotLabelOf(state, bubble)}
-      >
-        <span ref={slot} data-stays-home='' className='relative z-10 flex h-11 items-end'>
-          {bubble && <Bubble bubble={bubble} px={px} />}
-        </span>
-        <span
-          ref={art}
-          key={grown}
-          className={grown > 0 ? `animate-grow ${ PET_CLASS }` : PET_CLASS}
-        >
-          <Pet
-            state={state}
-            size={size}
-            wear={wear}
-            withStyles={false}
-          />
-        </span>
-        <NameTag
+    <button
+      type='button'
+      onPointerDown={press}
+      onPointerMove={rub}
+      onPointerUp={() => clearTimeout(hold.current)}
+      onPointerLeave={() => clearTimeout(hold.current)}
+      onPointerCancel={cancel}
+      onContextMenu={(event) => {
+        if (event.nativeEvent.pointerType === 'touch') event.preventDefault()
+      }}
+      onClick={tap}
+      onKeyDown={(event) => {
+        if (event.key === 'p' && !event.repeat) pat(event.currentTarget)
+      }}
+      aria-keyshortcuts='p'
+      title='Tap to open. Stroke or hold to pat.'
+      className={SPOT_CLASS}
+      aria-label={`${ spotLabelOf(state, bubble) } ${ context }`.trim()}
+    >
+      <span className='ranch-talk'>
+        {bubble && <Bubble bubble={bubble} px={px} />}
+      </span>
+      <span key={grown} className={PET_CLASS}>
+        <FieldArt
           state={state}
-          waiting={isWaiting(card)}
-          dot={dot}
-          planned={planned}
-          twin={twin}
+          size={size}
+          wear={wear}
         />
-      </button>
-    </li>
+      </span>
+      <Pulse pulse={pulse} mood={state.mood} />
+      <NameTag
+        state={state}
+        waiting={isWaiting(card)}
+        dot={dot}
+        planned={planned}
+        twin={twin}
+      />
+    </button>
   )
 }

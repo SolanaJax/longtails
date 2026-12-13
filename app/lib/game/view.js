@@ -169,7 +169,7 @@ const schoolViewOf = (game, day, weekTestSize) => {
   const { school } = game
 
   return {
-    path: pathOf(school, day),
+    path: pathOf(school),
     rank: rankOf(doneKeysOf(school).length),
     doneKeys: doneKeysOf(school),
     quiz: quizViewOf(school, day),

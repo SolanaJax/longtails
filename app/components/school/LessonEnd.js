@@ -17,6 +17,7 @@ import { RANKS } from '@/app/lib/school/path'
 import { TRY_AGAIN_LINE } from '@/app/lib/school/words'
 import { weekTestCardOf } from '@/app/lib/share/build'
 import { play } from '@/app/lib/sound'
+import '@/app/components/school/results.css'
 
 // What happens after a lesson or the quiz: "Lesson done" with the treats, and the unit reveal
 // when a unit was finished. A new rank, a flame milestone, the sealed jar and a new game ride
@@ -31,9 +32,7 @@ const STAR_TREATS_AFTER_MS = 700
 
 const BIG_PET = 140
 
-const END_CLASS = [
-  'flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-5 py-6'
-].join(' ')
+const END_CLASS = 'school-result'
 
 const BUTTON_CLASS = 'toy-button toy-button-primary !min-h-14 w-full text-lg'
 
@@ -90,7 +89,7 @@ const useStarSound = ({ starsBefore = 0, stars = 0 }) => {
   useEffect(() => {
     if (!(stars > starsBefore)) return
 
-    const timer = window.setTimeout(() => play('lucky'), STAR_GAP_MS + 150)
+    const timer = window.setTimeout(() => play('star'), STAR_GAP_MS + 150)
 
     return () => window.clearTimeout(timer)
   }, [starsBefore, stars])
@@ -103,13 +102,20 @@ const FlameLit = ({ days }) => (
 )
 
 // Lines that ride on an end screen: a new rank, a flame milestone, the sealed jar.
-const EndLines = ({ lines }) => {
+const EndLines = ({ lines, rankUp = false }) => {
   if (lines.length === 0) return null
 
   return (
     <ul className='flex flex-col items-center gap-1'>
-      {lines.map((line) => (
-        <li key={line} className='chip border-2 animate-arrive' style={LINE_STYLE}>{line}</li>
+      {lines.map((line, index) => (
+        <li
+          key={line}
+          className='chip border-2 animate-arrive'
+          data-rank={rankUp && index === 0}
+          style={LINE_STYLE}
+        >
+          {line}
+        </li>
       ))}
     </ul>
   )
@@ -128,17 +134,21 @@ const DoneBeat = (props) => {
   const roundTreats = Math.max(0, (change.treats ?? 0) - starTreats)
   const pay = lessonPayTextOf({ mistakes, treats: roundTreats })
   const perfect = !practice && mistakes === 0
+  const rankUp = change.rankBefore !== change.rankAfter
 
   useSendOnce(roundTreats, from)
   useStarSound(practice || change.star ? change : {})
 
   useEffect(() => {
-    if (!perfect) return
+    const cue = rankUp ? 'rank' : 'passed'
+    const timer = window.setTimeout(() => play(cue), 90)
+    const bonus = perfect && window.setTimeout(() => play('perfect'), PERFECT_AFTER_MS)
 
-    const timer = window.setTimeout(() => play('lucky'), PERFECT_AFTER_MS)
-
-    return () => window.clearTimeout(timer)
-  }, [perfect])
+    return () => {
+      window.clearTimeout(timer)
+      if (bonus) window.clearTimeout(bonus)
+    }
+  }, [perfect, rankUp])
 
   const starPart = change.star
     ? <StarMoment change={change} />
@@ -146,9 +156,7 @@ const DoneBeat = (props) => {
 
   return (
     <Beat>
-      <span className='animate-level-hop inline-block'>
-        {teacher}
-      </span>
+      <Podium>{teacher}</Podium>
       <p className='font-display text-3xl font-bold'>
         {practice ? 'Practice done' : 'Lesson done'}
       </p>
@@ -156,7 +164,7 @@ const DoneBeat = (props) => {
       {perfect && <Perfect />}
       {starPart}
       {lit && <FlameLit days={flameDays} />}
-      <EndLines lines={lines} />
+      <EndLines lines={lines} rankUp={rankUp} />
       <Next onClick={onNext} />
       <ShareButton card={share} />
     </Beat>
@@ -222,7 +230,7 @@ const PayLine = ({ text, at }) => (
 // Lands with the sound, under the treats, so the pet's face stays clear.
 const Perfect = () => (
   <p
-    className='font-display -mt-2 text-2xl font-bold animate-arrive'
+    className='school-perfect font-display text-2xl font-bold animate-arrive'
     style={{ color: 'var(--good)', animationDelay: `${ PERFECT_AFTER_MS }ms` }}
   >
     Perfect!
@@ -293,9 +301,7 @@ const QuizBeat = (props) => {
 
   return (
     <Beat>
-      <span ref={from} className={right > 0 ? 'animate-level-hop inline-block' : 'inline-block'}>
-        {teacher}
-      </span>
+      <Podium at={from} quiet={!right}>{teacher}</Podium>
       <p className='font-display text-3xl font-bold'>
         {quizEndTextOf({ right, total, treats: change.treats, paysToday })}
       </p>
@@ -316,7 +322,7 @@ const WeekTestBeat = ({ change, teacher, lines, share, onNext }) => {
 
   return (
     <Beat>
-      {teacher && <span className='animate-level-hop inline-block'>{teacher}</span>}
+      <Podium>{teacher}</Podium>
       <p className='font-display text-3xl font-bold'>{change.title}</p>
       <p className='text-base font-bold'>{change.line}</p>
       {change.treats > 0 && <PayLine text={`+${ change.treats }`} at={from} />}
@@ -402,14 +408,20 @@ const shareCardOf = (beat, facts) => {
   return makers.map((maker) => maker(facts)).find(Boolean) ?? null
 }
 
+const Podium = ({ children, quiet = false, at = null }) => (
+  <div className='school-podium'>
+    <span ref={at} className={quiet ? 'animate-tilt' : 'animate-level-hop'}>
+      {children}
+    </span>
+  </div>
+)
+
 const Beat = ({ children }) => (
-  <div className='animate-arrive flex w-full flex-col items-center gap-4 text-center'>
+  <div className='result-card animate-arrive'>
     {children}
   </div>
 )
 
-// A round with too many first-try misses counts for nothing. The teacher stays calm and tilts
-// its head: no treats, no star, no sound, just the rules' line and a way to go again.
 const puzzledOf = (state) => ({ ...gladOf(state), mood: 'calm' })
 
 /**
@@ -418,19 +430,18 @@ const puzzledOf = (state) => ({ ...gladOf(state), mood: 'calm' })
  *   onLater: () => void }} props line: the rules' "Not yet. 3 of 6 right. Try again?"
  */
 export const NotYet = ({ line, teacherState, wearOf, onAgain, onLater }) => (
-  <div className={END_CLASS}>
+  <div className={END_CLASS} data-result='retry'>
     <div className='flex w-full max-w-md flex-col items-center'>
       <Beat>
-        {teacherState && (
-          <span className='animate-tilt inline-block'>
+        <Podium quiet>
+          {teacherState && (
             <Pet
               state={puzzledOf(teacherState)}
               size={BIG_PET}
               wear={wearOf(teacherState.address)}
-              withStyles={false}
             />
-          </span>
-        )}
+          )}
+        </Podium>
         <p className='font-display text-3xl font-bold'>{line}</p>
         <p className='text-base font-bold' style={{ color: 'var(--ink-soft)' }}>
           {TRY_AGAIN_LINE}
@@ -461,6 +472,8 @@ export const LessonEnd = (props) => {
   const { game, wearOf, wearers = [], teacherPet = null, topPet = null, onDone } = props
   const [index, setIndex] = useState(0)
   const beat = beats[index]
+  const perfect = !practice && mistakes === 0 && beat === 'done'
+  const result = change.star ? 'star' : perfect ? 'perfect' : beat
   const share = shareCardOf(beat, { change, teacherPet, topPet })
 
   const next = () => (index + 1 < beats.length ? setIndex(index + 1) : onDone())
@@ -471,7 +484,6 @@ export const LessonEnd = (props) => {
       state={gladOf(teacherState)}
       size={BIG_PET}
       wear={wearOf(teacherState.address)}
-      withStyles={false}
     />
   )
 
@@ -530,7 +542,11 @@ export const LessonEnd = (props) => {
   }
 
   return (
-    <div className={END_CLASS}>
+    <div
+      className={END_CLASS}
+      data-result={beat === 'unit' ? 'unit' : result}
+      style={{ '--stop': `url(/school-${ change.unitDone ?? 1 }.webp)` }}
+    >
       <div key={beat} className='flex w-full max-w-md flex-col items-center'>
         {BEATS[beat]()}
       </div>

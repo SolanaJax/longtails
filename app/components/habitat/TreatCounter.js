@@ -37,13 +37,13 @@ const addInFlight = (amount) => {
 /**
  * Treats gained somewhere: they fly from `from` (an element or a DOMRect) to the treat counter,
  * which bumps and plays the treat sound when they land.
- * @param {{ amount: number, from?: Element|DOMRect|null }} gain
+ * @param {{ amount: number, from?: Element|DOMRect|null, label?: boolean }} gain
  */
-export const sendTreats = ({ amount, from = null }) => {
+export const sendTreats = ({ amount, from = null, label = true }) => {
   if (!(amount > 0)) return
 
   const counter = counters.at(-1)
-  if (counter) counter({ amount, from })
+  if (counter) counter({ amount, from, label })
 }
 
 const COUNTER_CLASS = [
@@ -71,9 +71,9 @@ export const TreatCounter = ({ treats, ready = true, named = false, className = 
   const [bump, setBump] = useState(0)
 
   useEffect(() => {
-    const receive = ({ amount, from }) => {
+    const receive = ({ amount, from, label }) => {
       addInFlight(amount)
-      popText({ at: from ?? icon.current, text: `+${ amount }`, icon: icon.current })
+      if (label) popText({ at: from ?? icon.current, text: `+${ amount }`, icon: icon.current })
 
       // Each treat counts in as it lands, so the number climbs with the flight.
       flyMany({

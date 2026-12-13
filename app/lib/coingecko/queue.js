@@ -44,10 +44,13 @@ export const createQueue = ({ gapMs, perMinute = null }) => {
   }
 
   const takeNext = () => {
-    const [next] = [...waiting].sort(comesFirst)
-    waiting.splice(waiting.indexOf(next), 1)
+    let first = 0
 
-    return next
+    for (let index = 1; index < waiting.length; index += 1) {
+      if (comesFirst(waiting[index], waiting[first]) < 0) first = index
+    }
+
+    return waiting.splice(first, 1)[0]
   }
 
   const start = (entry) => {

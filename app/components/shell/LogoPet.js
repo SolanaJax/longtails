@@ -1,17 +1,11 @@
-import { PetArt } from '@/app/components/pet/PetArt'
-import { PETS } from '@/app/lib/pet/fixtures'
+import { BRAND, DYES } from '@/app/components/shell/brand'
+import { PixelArt } from '@/app/components/world/PixelArt'
 
-// The app's mark: one fixed, happy plain pet flying its coin from its tail. Static, so it renders
-// the same everywhere.
-export const LOGO_STATE = {
-  ...PETS.happyToken,
-  kind: { species: 'plain', items: [] },
-  conditions: [],
-  palette: ['#8a5cf0', '#f2a93b']
-}
+const MARK = BRAND.map((row) => row.slice(0, 24))
+const LETTERS = BRAND.map((row) => row.slice(24))
 
-export const LogoPet = ({ size = 40 }) => (
-  <span aria-hidden='true' className='inline-block leading-none'>
-    <PetArt state={LOGO_STATE} size={size} withStyles={false} />
-  </span>
+export const LogoPet = ({ px = 1 }) => <PixelArt rows={MARK} legend={DYES} px={px} />
+
+export const Logo = ({ px = 2, letters = false }) => (
+  <PixelArt rows={letters ? LETTERS : BRAND} legend={DYES} px={px} label='Longtails' />
 )

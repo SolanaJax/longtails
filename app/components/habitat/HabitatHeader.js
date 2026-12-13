@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { LivePet } from '@/app/components/pet/sprite/LivePet'
 import { appetiteLineOf } from '@/app/components/habitat/appetiteLine'
 import {
   heldBackLineOf,
@@ -141,7 +142,7 @@ const LIST_CLASS = [
 ].join(' ')
 
 const ITEM_CLASS = [
-  'flex w-full flex-col items-start rounded-xl px-3 py-2 text-left',
+  'grid w-full grid-cols-[48px_1fr] items-center gap-x-1 rounded-xl px-3 py-2 text-left',
   'hover:bg-[var(--paper-2)] focus-visible:bg-[var(--paper-2)]'
 ].join(' ')
 
@@ -152,6 +153,9 @@ const TroubleList = ({ states, waiting, onPick }) => (
     {states.map((state) => (
       <li key={state.address}>
         <button type='button' className={ITEM_CLASS} onClick={() => onPick(state.address)}>
+          <span className='row-span-2' aria-hidden='true'>
+            <LivePet state={state} size={48} />
+          </span>
           <span className='text-sm font-extrabold' style={{ color: 'var(--ink)' }}>
             {state.symbol}
           </span>
@@ -356,9 +360,10 @@ const chipsOf = (facts) => CHIP_ROWS
   .filter((row) => row.isMatch(facts))
   .map((row) => row.text(facts))
 
-const CHIP_CLASS = 'rounded-full border-2 px-2 text-xs font-bold leading-5'
+const CHIP_CLASS = 'status-chip px-2 text-xs font-bold leading-5'
 
 const Summary = ({ habitat, pets, ghostCount, counting, onOpen }) => {
+  const [expanded, setExpanded] = useState(false)
   const stillCounting = counting || Boolean(habitat.totals.counting)
   const counts = headerCountsOf({ pets, habitat, ghostCount })
   const chips = chipsOf({ totals: habitat.totals, counts, counting: stillCounting })
@@ -367,7 +372,7 @@ const Summary = ({ habitat, pets, ghostCount, counting, onOpen }) => {
     : emptyWorthText(habitat)
 
   return (
-    <div className='flex flex-col gap-1' style={{ color: 'var(--ink-soft)' }}>
+    <div className='wallet-summary flex flex-col gap-1' style={{ color: 'var(--ink-soft)' }}>
       <p className='text-base font-extrabold' style={{ color: 'var(--ink)' }}>
         {worth}
       </p>
@@ -382,11 +387,23 @@ const Summary = ({ habitat, pets, ghostCount, counting, onOpen }) => {
             />
           </span>
         )}
-        {chips.map((chip) => (
-          <span key={chip} className={CHIP_CLASS} style={{ borderColor: 'var(--line)' }}>
-            {chip}
-          </span>
-        ))}
+        {chips.length > 0 && !habitat.totals.partial && (
+          <button
+            type='button'
+            className='text-xs underline sm:hidden'
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? 'Less' : 'Details'}
+          </button>
+        )}
+        <span className={expanded || habitat.totals.partial ? 'contents' : 'hidden sm:contents'}>
+          {chips.map((chip) => (
+            <span key={chip} className={CHIP_CLASS} style={{ borderColor: 'var(--line)' }}>
+              {chip}
+            </span>
+          ))}
+        </span>
       </div>
     </div>
   )
@@ -394,10 +411,6 @@ const Summary = ({ habitat, pets, ghostCount, counting, onOpen }) => {
 
 const isUsdcPet = (pet) => pet.state.address === USDC
 
-/**
- * The sample USDC bowl. In the header on wide screens; under the habitat on a phone, so the pets
- * start higher up.
- */
 export const BowlRow = ({ wallet, demo, pets, bowlUsd, className = '' }) => (
   <div className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-2 ${ className }`}>
     <BowlBadge
@@ -406,7 +419,7 @@ export const BowlRow = ({ wallet, demo, pets, bowlUsd, className = '' }) => (
       pretend={isPopularWallet(wallet)}
       usdcPet={pets.some(isUsdcPet)}
       className='rounded-2xl border-2 py-1 pl-2 pr-3.5'
-      style={{ borderColor: 'var(--line)', background: 'var(--paper)' }}
+      style={{ borderColor: 'var(--edge)', background: 'var(--paper)' }}
     />
   </div>
 )
@@ -423,8 +436,6 @@ export const HabitatHeader = ({
   startedAt,
   error,
   now,
-  bowlUsd = null,
-  extras = null,
   titleAside = null,
   share = null,
   onOpen
@@ -436,7 +447,7 @@ export const HabitatHeader = ({
   const status = statusOf({ habitat, pets, loading, startedAt, error, now, demo })
 
   return (
-    <div className='flex flex-col gap-1.5 px-1 sm:flex-row sm:items-end sm:justify-between'>
+    <div className='habitat-head' data-sample={demo ? '' : undefined}>
       <div className='flex min-w-0 flex-col gap-1'>
         <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-1'>
           <h1 className='font-display text-2xl font-bold leading-tight sm:text-3xl'>{title}</h1>
@@ -462,9 +473,9 @@ export const HabitatHeader = ({
             {appetiteLine}
           </p>
         )}
-        {status && (
+        {(status || !demo) && (
           <p role='status' className={STATUS_CLASS} style={{ color: 'var(--muted)' }}>
-            {busy && (
+            {busy && status && (
               <span
                 aria-hidden='true'
                 className='inline-block h-2 w-2 shrink-0 motion-safe:animate-pulse rounded-full'
@@ -474,16 +485,6 @@ export const HabitatHeader = ({
             {status}
           </p>
         )}
-      </div>
-      <div className='flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:justify-end'>
-        {extras}
-        <BowlRow
-          wallet={wallet}
-          demo={demo}
-          pets={pets}
-          bowlUsd={bowlUsd}
-          className='hidden sm:flex'
-        />
       </div>
     </div>
   )

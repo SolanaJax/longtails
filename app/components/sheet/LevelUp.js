@@ -154,7 +154,6 @@ export const LevelMoment = ({ levelUp, state, wear, onWear, onDone }) => {
               state={state}
               size={MOMENT_PET_SIZE}
               wear={levelUp.look ?? wear}
-              withStyles={false}
             />
           </span>
         </div>

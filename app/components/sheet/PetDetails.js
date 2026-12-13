@@ -23,6 +23,7 @@ import { MealLogCard, MealPlanCard } from '@/app/components/sheet/MealCards'
 import { statsLineOf } from '@/app/components/sheet/mealWords'
 import { Needs } from '@/app/components/sheet/Needs'
 import { NewsList } from '@/app/components/sheet/NewsList'
+import { PetWeek } from '@/app/components/sheet/PetWeek'
 import { PetHero, ageText } from '@/app/components/sheet/PetHero'
 import { PetLinks } from '@/app/components/sheet/PetLinks'
 import {
@@ -39,7 +40,6 @@ import { SendVisit } from '@/app/components/sheet/SendVisit'
 import { Stats } from '@/app/components/sheet/Stats'
 import { VEIL_LINE } from '@/app/components/sheet/Veil'
 import { WalkOverlay } from '@/app/components/sheet/WalkOverlay'
-import { showFlameMoment } from '@/app/components/school/FlameMoment'
 import { PetQuiz, QuizAsk } from '@/app/components/school/PetQuiz'
 import { ShareButton } from '@/app/components/token/ShareButton'
 import { appetiteLevelOf, feedCautionOf, healthOf, isGhost } from '@/app/lib/attention'
@@ -292,10 +292,7 @@ const LAYOUTS = {
   },
   page: {
     root: 'flex flex-col gap-5 pb-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-0 lg:pb-0',
-    side: [
-      'flex flex-col gap-5 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)]',
-      'lg:overflow-y-auto lg:pb-6'
-    ].join(' '),
+    side: 'flex flex-col gap-5 lg:pb-6',
     main: 'flex flex-col gap-5 lg:border-l-2 lg:pb-8',
     title: 'lg:pt-5',
     titleStyle: {}
@@ -759,7 +756,6 @@ export const PetDetails = ({
     if (!change?.ok) return
 
     if (change.bond > 0 || change.levelAfter > change.levelBefore) showBond(change)
-    if (change.milestone) showFlameMoment(change.milestone)
   }
 
   const walked = (change) => {
@@ -1024,7 +1020,12 @@ export const PetDetails = ({
             levelUp={null}
             petRef={heroPet}
             headline={heroLineOf({ checkupWaits, askPointsDown, newsAsk })}
-            under={playRow}
+            under={(
+              <>
+                {!ghost && <PetWeek state={state} veiled={checkupWaits} className='lg:hidden' />}
+                {playRow}
+              </>
+            )}
             withAge={false}
           />
           {checkupAsks && checkupCard(false)}
@@ -1154,6 +1155,9 @@ export const PetDetails = ({
         </div>
         <div data-sheet-main className={look.main} style={{ borderColor: 'var(--line)' }}>
           <MainTitle className={look.title} style={look.titleStyle} />
+          {!ghost && (
+            <PetWeek state={state} veiled={checkupWaits} className='mx-5 hidden lg:block' />
+          )}
           {showPlan && (
             <MealPlanCard
               record={mealRecord}

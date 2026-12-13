@@ -157,6 +157,22 @@ const rawPastDaysOf = (pet) => {
   })
 }
 
+// The days a chart draws: the same pairs with their two prices, without a today that is not
+// over yet (its last price comes before the next 00:00 UTC).
+const rawFinishedDaysOf = (pet) => {
+  const points = pet.dailyPrices ?? []
+
+  return points.slice(1).flatMap((end, index) => {
+    const start = points[index]
+    const day = new Date(start.t).toISOString().slice(0, 10)
+    const isWhole = Math.abs(end.t - start.t - DAY_MS) <= 2 * 60 * 60 * 1000
+    const isOver = end.t >= Date.parse(`${ day }T00:00:00Z`) + DAY_MS
+    if (!isWhole || !isOver) return []
+
+    return [{ day, from: start.close, to: end.close, change: (end.close / start.close - 1) * 100 }]
+  })
+}
+
 const rawWorstDayOf = (pet) => {
   return rawPastDaysOf(pet).reduce((worst, past) => (past.change < worst.change ? past : worst))
 }
@@ -574,6 +590,35 @@ const ORACLE = {
 
     return false
   },
+
+  // The pets with the most of the raw number first, as the answer writes an order.
+  order: (question, petOf) => {
+    const { metric } = question.fact
+    const pets = optionPets(question, petOf)
+    const ranked = [...pets].sort((a, b) => rawOf(b, metric) - rawOf(a, metric))
+
+    return ranked.map((pet) => pet.address).join('>')
+  },
+
+  // The day of the coin's last 7 finished days with the biggest fall, rise or move either way,
+  // worked out from its raw daily prices. It must stand clear of every other day, and its step
+  // must be one a player can see: at least 15% of the chart's height.
+  chartDay: (question, petOf) => {
+    const { mint, kind } = question.fact
+    const week = rawFinishedDaysOf(petOf(mint)).slice(-7)
+    const sizeOf = { fall: (move) => -move, rise: (move) => move, swing: Math.abs }[kind]
+    const ranked = week.toSorted((a, b) => sizeOf(b.change) - sizeOf(a.change))
+    const [top, second] = ranked.map((past) => sizeOf(past.change))
+    if (week.length !== 7) throw new Error('not a whole week')
+    if (top < 3 || top < 1.2 * second) throw new Error('no clear day on the chart')
+
+    const closes = [week[0].from, ...week.map((past) => past.to)]
+    const height = Math.max(...closes) - Math.min(...closes)
+    const step = Math.abs(ranked[0].to - ranked[0].from)
+    if (step < 0.15 * height) throw new Error('a step too small to see')
+
+    return ranked[0].day
+  },
   pastDayMost: (question, petOf) => {
     const { day, metric } = question.fact
 
@@ -649,8 +694,11 @@ const problemsOf = (question, petOf) => {
 // Pick options must sit clearly apart on their number, so there is only one right pet.
 const isApartPair = (a, b) => Math.abs(a - b) >= 0.2 * Math.max(Math.abs(a), Math.abs(b))
 
+const PET_PICK_TYPES = ['pick', 'order']
+
 const pickProblems = (question, petOf) => {
-  if (question.type !== 'pick' || !['most', 'least'].includes(question.fact.rule)) return []
+  const isRanked = ['most', 'least', 'order'].includes(question.fact.rule)
+  if (!PET_PICK_TYPES.includes(question.type) || !isRanked) return []
 
   const values = optionPets(question, petOf).map((pet) => rawOf(pet, question.fact.metric))
   const pairs = values.flatMap((a, index) => values.slice(index + 1).map((b) => [a, b]))
@@ -685,7 +733,8 @@ const textProblems = (question) => {
   const bad = texts.filter(isBad)
   const isKnownRule = question.fact.rule !== 'constant' || question.pet !== null
   const hasDigit = namesItsNumber(question)
-  const names = question.type === 'pick' ? question.options.map((option) => option.name) : []
+  const namesPets = PET_PICK_TYPES.includes(question.type)
+  const names = namesPets ? question.options.map((option) => option.name) : []
   const missing = names.filter((name) => !question.why.includes(name))
 
   return [
@@ -802,6 +851,10 @@ const askableTypesOf = (key, pets, day) => {
   return new Set(types.filter(Boolean))
 }
 
+// A chart question draws a coin's own last week, and the sample coins carry no daily prices
+// ('a chart question' below asks them of coins that do).
+const NEEDS_DAILY_PRICES = ['mood.chartBest', 'dips.chartWorst', 'swings.chartSwing']
+
 describe('the sample habitat', () => {
   // Three kinds where the lesson can build three. On the first sample day Dips can't: the only
   // other falling pets with a face to read are sick, so it has no pick.
@@ -823,7 +876,9 @@ describe('the sample habitat', () => {
       return Object.keys(lesson.makers).map((id) => `${ lesson.key }.${ id }`)
     })
 
-    expect(all.filter((id) => !made.has(id))).toEqual([])
+    const isMissed = (id) => !made.has(id) && !NEEDS_DAILY_PRICES.includes(id)
+
+    expect(all.filter(isMissed)).toEqual([])
   })
 
   it('has at least 6 makers in every lesson', () => {
@@ -1199,13 +1254,14 @@ describe('a slider', () => {
   const SEEDS = Array.from({ length: 60 }, (_, index) => dayOfSeed(index))
   const isGuessQuestion = (question) => question.type === 'guess'
 
-  const guessesIn = (pets) => SEEDS.flatMap((day) => {
+  const guessesIn = (pets, seeds = SEEDS) => seeds.flatMap((day) => {
     return LESSON_KEYS.flatMap((key) => roundsOf(key, pets, day).flatMap((lesson) => {
       return lesson.questions.filter(isGuessQuestion)
     }))
   })
 
-  const guesses = guessesIn(SAMPLE)
+  const sampleByDay = SEEDS.map((day) => guessesIn(SAMPLE, [day]))
+  const guesses = sampleByDay.flat()
 
   const isOnGrid = (value, step) => {
     const stops = value / step
@@ -1235,8 +1291,10 @@ describe('a slider', () => {
   // span may grow a little past 3 times the answer to keep the answer off the middle. Also:
   // a true 4.9% started at the slider's 50% end and 7 read "Close enough". A slider starts on its
   // middle stop, and close is at most 15% of the answer and 2 stops off it.
-  it('spans about 3 times its answer, starts in the middle and is close only near it', () => {
-    const all = [...guesses, ...guessesIn(REAL_WALLET_PETS)]
+  // Split both sets of 60 dates into batches. Each covers every lesson and replay.
+  it.each([0, 15, 30, 45])('checks slider span, middle and tolerance from seed %i', (start) => {
+    const batch = guessesIn(REAL_WALLET_PETS, SEEDS.slice(start, start + 15))
+    const all = [...sampleByDay.slice(start, start + 15).flat(), ...batch]
 
     const problems = all.flatMap((question) => {
       const { range, answer, within } = question
@@ -1253,6 +1311,7 @@ describe('a slider', () => {
       ].filter(Boolean).map((problem) => `${ question.id }: ${ problem }`)
     })
 
+    expect(batch.length).toBeGreaterThan(0)
     expect(all.length).toBeGreaterThan(100)
     expect([...new Set(problems)].slice(0, 20)).toEqual([])
   }, SLOW_MS)
@@ -1281,7 +1340,7 @@ describe('a slider', () => {
   // suite runs), so the two tests below build each one once, and the first may take longer.
   const BUILD_MS = 180_000
 
-  const built = new Map()
+  const built = new Map([['sample', guesses]])
 
   const guessesOnce = (name, pets) => {
     if (!built.has(name)) built.set(name, guessesIn(pets))
@@ -1409,6 +1468,14 @@ describe('isRightAnswer', () => {
     expect(isRightAnswer(guess, 51)).toBe(false)
     expect(isRightAnswer(guess, null)).toBe(false)
   })
+
+  it('takes an order only when every pet is in its place', () => {
+    const order = { type: 'order', answer: 'A>B>C' }
+
+    expect(isRightAnswer(order, 'A>B>C')).toBe(true)
+    expect(isRightAnswer(order, 'A>C>B')).toBe(false)
+    expect(isRightAnswer(order, 'A>B')).toBe(false)
+  })
 })
 
 describe('a plan with the same dollars each time', () => {
@@ -1499,8 +1566,11 @@ describe('the teacher', () => {
 // look     the drawn pets show it: faces, health, belly, bowl, a ghost
 // idea     the lesson's idea card says it
 // clue     a line under the prompt gives the inputs to work it out
+// chart    the question draws the coin's week as a line, and the answer is a day on it
 const SOURCES = {
   mood: {
+    chartBest: 'chart',
+    faceOrder: 'look',
     didBetter: 'look',
     movedMore: 'look',
     isUp: 'look',
@@ -1521,8 +1591,10 @@ const SOURCES = {
     whatCap: 'idea',
     toADollar: 'idea',
     sameRise: 'idea',
+    supply: 'idea',
     bigger: 'notes',
     smaller: 'notes',
+    capOrder: 'notes',
     overBillion: 'prompt',
     worthMore: 'prompt',
     million: 'prompt',
@@ -1569,6 +1641,7 @@ const SOURCES = {
     buyAfterFall: 'idea'
   },
   dips: {
+    chartWorst: 'chart',
     dayKind: 'prompt',
     fellMore: 'look',
     planOnDip: 'idea',
@@ -1628,6 +1701,7 @@ const SOURCES = {
     twoDays: 'prompt'
   },
   swings: {
+    chartSwing: 'chart',
     afterSwing: 'prompt',
     swungMore: 'look',
     biggerBag: 'notes',
@@ -1687,6 +1761,7 @@ const SOURCES = {
   stablecoins: {
     whatFor: 'idea',
     pegMeans: 'idea',
+    stockToken: 'idea',
     othersStillMove: 'idea',
     slipSign: 'prompt',
     worthAt: 'prompt',
@@ -1716,7 +1791,8 @@ const sourceOf = (id) => {
 // A question about a past day stands in for its maker's question about today: a pick reads its
 // notes, anything else its prompt, since no face shows a past day.
 const sourceFor = (question) => {
-  if (question.fact?.past !== true) return sourceOf(question.id)
+  const isOwnMaker = question.fact?.past !== true || question.type === 'chart'
+  if (isOwnMaker) return sourceOf(question.id)
 
   return question.type === 'pick' ? 'notes' : 'prompt'
 }
@@ -1806,7 +1882,54 @@ const answerIndexOf = (question) => {
   return question.options.findIndex((option) => option.mint === question.answer)
 }
 
+// An order question's options, first to last as its answer has them.
+const orderedOptions = (question) => {
+  return question.answer.split('>').map((mint) => {
+    return question.options.find((option) => option.mint === mint)
+  })
+}
+
+const isFalling = (values) => {
+  const isUnderTheOneBefore = (value, index) => index === 0 || values[index - 1] > value
+
+  return values.every(isUnderTheOneBefore)
+}
+
+// "Worth $1.9M in all"
+const ORDER_NOTE_READERS = { marketCap: ([usd]) => usd }
+
+// Read from the notes alone, the numbers fall from the first of the answer to its last.
+const orderNotesProblems = (question) => {
+  const notes = orderedOptions(question).map((option) => option?.note)
+  if (notes.some((note) => typeof note !== 'string')) return ['an option has no note']
+
+  const read = ORDER_NOTE_READERS[question.fact.metric]
+  if (!read) return [`no order note reader for ${ question.fact.metric }`]
+
+  return isFalling(notes.map((note) => read(numbersIn(note))))
+    ? []
+    : ['the notes do not give the order']
+}
+
+// Read from the drawn pets alone, the looks fall from the first of the answer to its last.
+const orderLookProblems = (question, petOf) => {
+  const read = LOOK_READERS[question.fact.metric]
+  if (!read) return [`no look reader for ${ question.fact.metric }`]
+
+  const pets = orderedOptions(question).map((option) => petOf(option.mint))
+  const isEgg = (pet) => pet.stage === 'egg'
+
+  return [
+    pets.some(isEgg) ? 'an egg shows no face' : null,
+    pets.some(hidesItsFace) ? 'a pet that hides its face (asleep or sick)' : null,
+    isFalling(pets.map(read)) ? null : 'the looks do not give the order',
+    namesFaces(question, pets) ? null : 'the why does not name the faces',
+    question.options.some((option) => option.note) ? 'an option shows its number' : null
+  ].filter(Boolean)
+}
+
 const notesProblems = (question) => {
+  if (question.type === 'order') return orderNotesProblems(question)
   if (question.type !== 'pick') return ['notes on a question that is not a pick']
 
   const notes = question.options.map((option) => option.note)
@@ -1869,6 +1992,7 @@ const otherWayLookProblems = (question, pets) => {
 
 const lookProblems = (question, petOf) => {
   if (question.hidePet) return ['a look question hides its pets']
+  if (question.type === 'order') return orderLookProblems(question, petOf)
   if (question.fact.rule === 'ownFace') return ownFaceProblems(question, petOf)
   if (question.fact.rule === 'otherWay') {
     return otherWayLookProblems(question, question.options.map((option) => petOf(option.mint)))
@@ -1912,7 +2036,12 @@ const SOURCE_CHECKS = {
   clue: (question) => {
     return /\d/.test(question.clue ?? '') ? [] : ['the clue gives nothing to work it out from']
   },
-  idea: () => []
+  idea: () => [],
+  chart: (question) => {
+    const { closes = [], days = [] } = question.chart ?? {}
+
+    return days.length > 1 && closes.length === days.length + 1 ? [] : ['no line to read']
+  }
 }
 
 // A guess is worked out from the prompt, a clue or a shown look, never at a hidden number.
@@ -1941,11 +2070,12 @@ const HARD_DOLLARS = /\$0\.\d{7,}/
 describe('numbers in sums', () => {
   // Every lesson round, practice, quiz and pet question on the sample days and the real-like
   // wallet, idea cards and sliders included: no dollar amount runs past 6 decimals.
-  it('are easy to read, with no price past 6 decimals', () => {
-    const wallets = [SAMPLE, ...SAMPLE_DAYS, REAL_WALLET_PETS]
+  const wallets = [SAMPLE, ...SAMPLE_DAYS, REAL_WALLET_PETS].map((pets) => ({ pets }))
+
+  it.each(wallets)('show no price past 6 decimals in wallet %#', ({ pets }) => {
     const isGuess = (question) => question.type === 'guess' && question.range.unit === '$'
 
-    const problems = wallets.flatMap((pets) => DAYS.slice(0, 4).flatMap((day) => {
+    const problems = DAYS.slice(0, 4).flatMap((day) => {
       const lessons = LESSON_KEYS.flatMap((key) => {
         return [...roundsOf(key, pets, day), practiceLessonOf(key, pets, day)]
       })
@@ -1969,7 +2099,7 @@ describe('numbers in sums', () => {
       ]
 
       return [...texts.filter((text) => HARD_DOLLARS.test(text ?? '')), ...sliders]
-    }))
+    })
 
     expect([...new Set(problems)].slice(0, 10)).toEqual([])
   }, SLOW_MS)
@@ -2007,17 +2137,18 @@ describe('every question', () => {
   // $1, teaches Stablecoins, so its furthest-from-$1 pick has one stablecoin left to show.
   const NEEDS_THE_TEACHER = ['slippage.biggerSale', 'stablecoins.whichSlipped']
 
-  it('reaches every maker in the sample habitat over the sample days', () => {
+  it.each(LESSON_KEYS)('reaches every maker of %s over the sample days', (key) => {
     const habitats = [SAMPLE, ...SAMPLE_DAYS]
 
-    const asked = new Set(LESSON_KEYS.flatMap((key) => habitats.flatMap((pets) => {
+    const asked = new Set(habitats.flatMap((pets) => {
       return DAYS.flatMap((day) => roundsOf(key, pets, day))
         .flatMap((lesson) => lesson.questions.map((question) => question.id))
-    })))
+    }))
 
-    const isMissed = (id) => !asked.has(id) && !NEEDS_THE_TEACHER.includes(id)
+    const isSpared = (id) => [...NEEDS_THE_TEACHER, ...NEEDS_DAILY_PRICES].includes(id)
+    const isMissed = (id) => !asked.has(id) && !isSpared(id)
 
-    expect(LESSON_KEYS.flatMap(makerIdsOf).filter(isMissed)).toEqual([])
+    expect(makerIdsOf(key).filter(isMissed)).toEqual([])
   }, SLOW_MS)
 })
 
@@ -2195,7 +2326,9 @@ describe('a question graded on faces', () => {
 
   const faceQuestionsOn = (day) => {
     const pets = sampleOn(day)
-    const isRead = (question) => sourceFor(question) === 'look' && question.type === 'pick'
+    const isRead = (question) => {
+      return sourceFor(question) === 'look' && PET_PICK_TYPES.includes(question.type)
+    }
 
     return {
       pets,
@@ -2205,16 +2338,21 @@ describe('a question graded on faces', () => {
     }
   }
 
-  const problemsWith = (lookupOf) => FACE_DAYS.flatMap((day) => {
-    const { pets, questions } = faceQuestionsOn(day)
+  // Check both renderers against exactly the same questions.
+  const cases = new Map()
+  const problemsWith = (day, lookupOf) => {
+    if (!cases.has(day)) cases.set(day, faceQuestionsOn(day))
+    const { pets, questions } = cases.get(day)
+    const lookup = lookupOf(pets)
 
-    return questions.flatMap((question) => lookProblems(question, lookupOf(pets)))
-  })
+    expect(questions.length).toBeGreaterThan(0)
 
-  it('reads on sample days 3 to 5 exactly as it is graded', () => {
-    expect(FACE_DAYS.every((day) => faceQuestionsOn(day).questions.length > 0)).toBe(true)
-    expect([...new Set(problemsWith(petLookupOf))]).toEqual([])
-  }, 30_000)
+    return questions.flatMap((question) => lookProblems(question, lookup))
+  }
+
+  it.each(FACE_DAYS)('reads on sample day %i exactly as it is graded', (day) => {
+    expect([...new Set(problemsWith(day, petLookupOf))]).toEqual([])
+  }, SLOW_MS)
 
   // The bug the tester met: the screen looked pets up with the day 1 examples winning over
   // the habitat's own, so a sample pet was drawn as on day 1 and graded as today.
@@ -2227,12 +2365,14 @@ describe('a question graded on faces', () => {
       return (mint) => states.get(mint)
     }
 
-    expect(problemsWith(examplesWin)).toContain('the looks do not point to the answer')
+    const problems = FACE_DAYS.flatMap((day) => problemsWith(day, examplesWin))
+    expect(problems).toContain('the looks do not point to the answer')
   })
 
   it('is caught when only the right one reads best, not the order of all of them', () => {
     const { pets, questions } = faceQuestionsOn(4)
-    const three = questions.find((question) => question.options.length === 3)
+    const isPickOfThree = (question) => question.type === 'pick' && question.options.length === 3
+    const three = questions.find(isPickOfThree)
     const lookup = petLookupOf(pets)
     const mints = three.options.map((option) => option.mint)
     const [one, two] = mints.filter((mint) => mint !== three.answer)
@@ -2690,7 +2830,7 @@ describe('a lesson the day after', () => {
 })
 
 describe('a practice round', () => {
-  const HARDNESS = { guess: 3, choice: 2, pick: 1, truth: 0 }
+  const HARDNESS = { guess: 3, choice: 2, chart: 2, order: 2, pick: 1, truth: 0 }
 
   const hardnessOf = (lesson) => {
     return lesson.questions.reduce((sum, question) => sum + HARDNESS[question.type], 0)
@@ -2851,6 +2991,317 @@ describe('a past day', () => {
 
     expect([...new Set(problems)]).toEqual([])
   })
+})
+
+// The owner asked for more kinds of question than sums about average price: a chart question
+// shows a coin's own last 7 days as a line and asks for one day of it.
+describe('a chart question', () => {
+  const CHART_MAKERS = NEEDS_DAILY_PRICES
+  const CHART_LESSONS = ['mood', 'dips', 'swings']
+  const made = CHART_MAKERS.flatMap((id) => {
+    return madeBy(id, HABITATS.pastDays).map((question) => ({ ...question, id }))
+  })
+
+  it.each(CHART_MAKERS)('is asked by %s about a coin with daily prices', (id) => {
+    expect(made.filter((question) => question.id === id).length).toBeGreaterThan(0)
+  })
+
+  it('is never asked about a coin without daily prices, nor an example pet', () => {
+    expect(CHART_MAKERS.flatMap((id) => madeBy(id, SAMPLE))).toEqual([])
+    expect(CHART_MAKERS.flatMap((id) => madeBy(id, []))).toEqual([])
+  })
+
+  it('draws the week it asks about: 7 days, 8 prices, straight from the daily prices', () => {
+    const problems = made.flatMap((question) => {
+      const pet = HABITATS.pastDays.find((one) => one.address === question.fact.mint)
+      const week = rawPastDaysOf(pet).slice(-7)
+      const closes = pet.dailyPrices.slice(-9, -1).map((point) => point.close)
+      const { days } = question.chart
+
+      return [
+        days.length === 7 ? null : 'not 7 days',
+        days.every((day, index) => day.key === week[index].day) ? null : 'other days',
+        question.chart.closes.join() === closes.join() ? null : 'other prices',
+        days.some((day) => day.key === question.answer) ? null : 'the answer is not a day shown'
+      ].filter(Boolean).map((problem) => `${ question.id }: ${ problem }`)
+    })
+
+    expect(problems).toEqual([])
+  })
+
+  it('has one right day, clear of the others, and a why that names it and its move', () => {
+    const dateText = (day) => {
+      const options = { month: 'short', day: 'numeric', timeZone: 'UTC' }
+
+      return new Date(`${ day }T00:00:00Z`).toLocaleDateString('en-US', options)
+    }
+
+    const problems = made.flatMap((question) => {
+      const right = question.chart.days.find((day) => day.key === question.answer)
+      const says = (text) => question.why.includes(text)
+      const size = right.change.replace(/^[+-]/, '')
+
+      return [
+        ...allProblemsOf(question, HABITATS.pastDays),
+        says(dateText(question.answer)) ? null : 'the why does not name the day',
+        says(size) ? null : 'the why does not give the move',
+        isRightAnswer(question, question.answer) ? null : 'the right day is not right',
+        question.chart.days.filter((day) => isRightAnswer(question, day.key)).length === 1
+          ? null
+          : 'more than one right day'
+      ].filter(Boolean).map((problem) => `${ question.id }: ${ problem }`)
+    })
+
+    expect(problems).toEqual([])
+  })
+
+  // Dollars and percent must agree, so the steepest step on the line is the answer.
+  it('is only asked when the steepest step on the line is also the biggest move', () => {
+    const steepestOf = (question) => {
+      const { closes, days } = question.chart
+      const steps = days.map((day, index) => closes[index + 1] - closes[index])
+      const sizes = {
+        rise: steps,
+        fall: steps.map((step) => -step),
+        swing: steps.map(Math.abs)
+      }[question.fact.kind]
+
+      return days[sizes.indexOf(Math.max(...sizes))].key
+    }
+
+    expect(made.filter((question) => steepestOf(question) !== question.answer)).toEqual([])
+  })
+
+  // A pet whose last days moved by these percents, the price now `hours` into today.
+  const withWeek = (pet, moves, hours = 10) => {
+    const today = PAST_START + 30 * DAY_MS
+    const first = today - moves.length * DAY_MS
+    const closes = moves.reduceRight((later, move) => [later[0] / (1 + move / 100), ...later], [
+      pet.priceUsd
+    ])
+
+    const points = closes.map((close, day) => ({ t: first + day * DAY_MS, close }))
+    const now = { t: today + hours * 60 * 60 * 1000, close: pet.priceUsd }
+
+    return { ...pet, dailyPrices: [...points, now] }
+  }
+
+  const CHARTED = HABITATS.pastDays.find((pet) => Array.isArray(pet.dailyPrices))
+  const madeOn = (id, moves, hours) => madeBy(id, [withWeek(CHARTED, moves, hours)])
+
+  // A reviewer's numbers: after a 70% fall the week's best day is +5.5%, a step of 2.8 pixels
+  // on a chart 161 pixels high. The same after a pump, for the worst day.
+  it('is not asked when the answer\'s step is too small to see on the chart', () => {
+    const afterACrash = [-70, 3.9, 5.5, 0.5, -0.5, 0.3, -0.2]
+    const afterAPump = [150, -3.9, -5.5, -0.5, 0.5, -0.3, 0.2]
+
+    // The week's only rise, 5%, among six big falls: clear of every other day, and 5% of the
+    // chart's height.
+    const loneRise = [-30, 5, -20, -15, -10, -12, -8]
+
+    expect(madeOn('mood.chartBest', afterACrash)).toEqual([])
+    expect(madeOn('dips.chartWorst', afterAPump)).toEqual([])
+    expect(madeOn('mood.chartBest', loneRise)).toEqual([])
+
+    const best = madeOn('mood.chartBest', [-2, 3.9, 8.5, 0.5, -0.5, 0.3, -0.2])
+    const worst = madeOn('dips.chartWorst', [2, -3.9, -8.5, -0.5, 0.5, -0.3, 0.2])
+
+    expect(best.length).toBeGreaterThan(0)
+    expect(worst.length).toBeGreaterThan(0)
+    expect(best.every((question) => question.answer === question.chart.days[2].key)).toBe(true)
+    expect(worst.every((question) => question.answer === question.chart.days[2].key)).toBe(true)
+  })
+
+  // +21% and +16% are 1.3 times apart, but on a chart that also holds a 60% fall the two steps
+  // differ by 6% of its height: too close to tell by eye.
+  it('is not asked when the runner-up\'s step looks as tall as the answer\'s', () => {
+    const closeCall = [21, -17.355, 16, -13.793, -60, 2.5, -1.2]
+    const clearCall = [21, -17.355, 16, -13.793, -10, 2.5, -1.2]
+
+    expect(madeOn('mood.chartBest', closeCall)).toEqual([])
+    expect(madeOn('mood.chartBest', clearCall).length).toBeGreaterThan(0)
+  })
+
+  // From 22:00 UTC today counts as a whole day by the clock's slack. It is not over, so the
+  // chart still ends on yesterday.
+  it('draws finished days only, never a today that is nearly over', () => {
+    const moves = [1, -2, 3.9, 8.5, 0.5, -0.5, 0.3, -0.2]
+    const late = madeOn('mood.chartBest', moves, 23)
+    const today = new Date(PAST_START + 30 * DAY_MS).toISOString().slice(0, 10)
+    const yesterday = new Date(PAST_START + 29 * DAY_MS).toISOString().slice(0, 10)
+    const lastDayOf = (question) => question.chart.days.at(-1).key
+
+    expect(late.length).toBeGreaterThan(0)
+    expect(late.map(lastDayOf)).toEqual(late.map(() => yesterday))
+    expect(late.flatMap((question) => question.chart.days).map((day) => day.key))
+      .not.toContain(today)
+
+    expect(late.flatMap((question) => allProblemsOf(question, [withWeek(CHARTED, moves, 23)])))
+      .toEqual([])
+  })
+
+  // A missed chart came back as the identical chart, its answer already shown.
+  it('never comes back as the same chart after a miss: another coin\'s week, or its answer', () => {
+    const isChartQuestion = (question) => question.type === 'chart'
+    const chartsIn = (pets) => CHART_LESSONS.flatMap((key) => {
+      return DAYS.flatMap((day) => roundsOf(key, pets, day))
+        .flatMap((round) => round.questions.filter(isChartQuestion))
+    })
+
+    const problemOf = (question) => {
+      const { retry } = question
+      if (retry === null) return question.reveal === true ? null : 'no retry and no answer shown'
+      if (retry.type !== 'chart') return 'a retry of another kind'
+
+      return retry.fact.mint === question.fact.mint ? 'the same coin again' : null
+    }
+
+    // Among the sample pets, which carry no daily prices, one coin alone has a week to draw.
+    const many = chartsIn(HABITATS.pastDays)
+    const alone = chartsIn([...SAMPLE, withWeek(CHARTED, [-2, 3.9, 8.5, 0.5, -0.5, 0.3, -0.2])])
+
+    const hasRetry = (question) => question.retry !== null
+    const showsItsAnswer = (question) => question.retry === null && question.reveal === true
+
+    expect(many.length).toBeGreaterThan(0)
+    expect(alone.length).toBeGreaterThan(0)
+    expect(many.map(problemOf).filter(Boolean)).toEqual([])
+    expect(many.some(hasRetry)).toBe(true)
+    expect(alone.every(showsItsAnswer)).toBe(true)
+  }, SLOW_MS)
+
+  it('reaches a lesson round and the quiz, as a kind of its own', () => {
+    const rounds = CHART_LESSONS.flatMap((key) => {
+      return DAYS.flatMap((day) => roundsOf(key, HABITATS.pastDays, day))
+    })
+
+    const quizzes = DAYS.map((day) => quizOf(CHART_LESSONS, HABITATS.pastDays, day))
+    const kindsIn = (list) => list.flatMap((round) => round.questions.map(questionKindOf))
+
+    expect(kindsIn(rounds)).toContain('chart')
+    expect(kindsIn(quizzes)).toContain('chart')
+  }, SLOW_MS)
+})
+
+// A second kind that is not a sum: put three pets in order, by their faces or by a number each
+// card shows.
+describe('an order question', () => {
+  const ORDER_MAKERS = ['mood.faceOrder', 'size.capOrder']
+  const ORDER_LESSONS = ['mood', 'size']
+  const made = ORDER_MAKERS.flatMap((id) => {
+    return madeBy(id, SAMPLE).map((question) => ({ ...question, id }))
+  })
+
+  const orderOf = (mints) => mints.join('>')
+  const mintsOf = (question) => question.options.map((option) => option.mint)
+
+  it.each(ORDER_MAKERS)('is asked by %s on the sample habitat', (id) => {
+    expect(made.filter((question) => question.id === id).length).toBeGreaterThan(0)
+  })
+
+  it.each(ORDER_MAKERS)('is asked by %s with no pets, about example pets', (id) => {
+    const questions = madeBy(id, [])
+
+    expect(questions.length).toBeGreaterThan(0)
+    expect(questions.flatMap((question) => allProblemsOf(question, []))).toEqual([])
+  })
+
+  it('shows three pets, and its answer is those three in one order', () => {
+    const problems = made.flatMap((question) => {
+      const mints = mintsOf(question)
+      const answer = question.answer.split('>')
+
+      return [
+        mints.length === 3 && new Set(mints).size === 3 ? null : 'not three pets',
+        [...answer].sort().join() === [...mints].sort().join() ? null : 'other pets in the answer',
+        ...allProblemsOf(question, SAMPLE),
+        ...answerableProblems(question, petLookupOf(SAMPLE))
+      ].filter(Boolean).map((problem) => `${ question.id }: ${ problem }`)
+    })
+
+    expect(problems).toEqual([])
+  })
+
+  it('never lays the pets out in the right order already', () => {
+    expect(made.filter((question) => orderOf(mintsOf(question)) === question.answer)).toEqual([])
+  })
+
+  it('is right in one order only', () => {
+    const ordersOf = ([a, b, c]) => {
+      return [[a, b, c], [a, c, b], [b, a, c], [b, c, a], [c, a, b], [c, b, a]]
+    }
+
+    const rightCounts = made.map((question) => {
+      const isRight = (mints) => isRightAnswer(question, orderOf(mints))
+
+      return ordersOf(mintsOf(question)).filter(isRight).length
+    })
+
+    expect(new Set(rightCounts)).toEqual(new Set([1]))
+  })
+
+  it('is caught when two faces swap, or a note shows another number', () => {
+    const face = made.find((question) => question.id === 'mood.faceOrder')
+    const lookup = petLookupOf(SAMPLE)
+    const [first, second] = face.answer.split('>')
+    const other = { [first]: second, [second]: first }
+    const swapped = (mint) => {
+      return other[mint] ? { ...lookup(mint), mood: lookup(other[mint]).mood } : lookup(mint)
+    }
+
+    expect(orderLookProblems(face, swapped)).toContain('the looks do not give the order')
+
+    const cap = made.find((question) => question.id === 'size.capOrder')
+    const last = cap.answer.split('>')[2]
+    const lifted = (option) => {
+      return option.mint === last ? { ...option, note: 'Worth $900T in all' } : option
+    }
+
+    expect(orderNotesProblems({ ...cap, options: cap.options.map(lifted) }))
+      .toEqual(['the notes do not give the order'])
+  })
+
+  // A reviewer: with own moves of +30%, +6% and -30% only 316 of 600 rounds asked about the
+  // player's own pets. The first group of two the maker found ended the search.
+  it('is about the player\'s own pets whenever three of them can be read apart', () => {
+    const isReadable = (pet) => {
+      const isGrown = !['egg', 'ghost'].includes(pet.stage) && !pet.isStablecoin
+      const hasFace = pet.appetite?.level !== 'sick' && rowOf(pet, 'change24h') !== null
+
+      return isGrown && hasFace && pet.priceUsd > 0
+    }
+
+    const withDay = (pet, [value, mood]) => ({
+      ...pet,
+      mood,
+      conditions: [],
+      vitals: pet.vitals.map((vital) => (vital.key === 'change24h' ? { ...vital, value } : vital))
+    })
+
+    const DAYS_OF_THREE = [[30, 'ecstatic'], [6, 'happy'], [-30, 'devastated']]
+    const own = SAMPLE.filter(isReadable).slice(0, 3).map((pet, index) => {
+      return withDay(pet, DAYS_OF_THREE[index])
+    })
+
+    const make = lessonByKey('mood').makers.faceOrder
+    const seeds = Array.from({ length: 600 }, (unused, seed) => seed)
+    const questions = seeds.map((seed) => make(own, '2026-12-07', { rng: rngOf(`own|${ seed }`) }))
+    const isAboutOwn = (question) => {
+      return question !== null && question.options.every((option) => option.example === false)
+    }
+
+    expect(own).toHaveLength(3)
+    expect(questions.filter(isAboutOwn)).toHaveLength(600)
+    expect(new Set(questions.map((question) => question.answer)))
+      .toEqual(new Set([own.map((pet) => pet.address).join('>')]))
+  })
+
+  it('reaches a lesson round, as a kind of its own', () => {
+    const rounds = ORDER_LESSONS.flatMap((key) => DAYS.flatMap((day) => roundsOf(key, SAMPLE, day)))
+    const kinds = rounds.flatMap((round) => round.questions.map(questionKindOf))
+
+    expect(kinds).toContain('order')
+  }, SLOW_MS)
 })
 
 describe('the Ghosts lesson', () => {

@@ -39,7 +39,7 @@ const HabitatFromParams = async ({ params }) => {
 
 export default function Page({ params }) {
   return (
-    <Frame credit={false} sound>
+    <Frame credit={false}>
       <Suspense fallback={<LoadingScene note={FIRST_NOTE} />}>
         <HabitatFromParams params={params} />
       </Suspense>

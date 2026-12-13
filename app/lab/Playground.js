@@ -152,8 +152,8 @@ const Toggles = ({ settings, update }) => (
 )
 
 const Preview = ({ pet, sulking, pats, onPet }) => (
-  <div className='flex flex-col items-center gap-3'>
-    <div className='flex gap-3'>
+  <div className='flex min-w-0 flex-col items-center gap-3'>
+    <div className='flex w-full flex-wrap justify-center gap-3'>
       <div className='rounded-3xl p-2' style={{ background: 'var(--lab-bg)' }}>
         <Pet state={pet} size={320} sulking={sulking} onPet={onPet} />
       </div>
@@ -161,7 +161,7 @@ const Preview = ({ pet, sulking, pats, onPet }) => (
         <Pet state={pet} size={320} sulking={sulking} onPet={onPet} />
       </div>
     </div>
-    <div className='flex items-end gap-3'>
+    <div className='flex flex-wrap items-end justify-center gap-3'>
       <Pet state={pet} size={56} sulking={sulking} />
       <Pet state={pet} size={96} sulking={sulking} />
       <Pet state={pet} size={160} sulking={sulking} />

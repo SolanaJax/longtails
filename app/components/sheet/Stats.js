@@ -202,6 +202,8 @@ const HealthParts = ({ parts }) => {
   )
 }
 
+const hasVerdict = (row) => row.verdict && row.verdict !== 'unknown'
+
 const HealthStat = ({ state, waiting }) => {
   const ghost = isGhost(state)
   if (ghost) return <Stat label='Health' value='Gone' wide />
@@ -210,9 +212,12 @@ const HealthStat = ({ state, waiting }) => {
   if (health === null) return <NotYet label='Health' words={NOT_YET.health} waiting={waiting} />
 
   const parts = healthPartsOf(state, { ghost, health })
+  const checks = state.vitals ?? []
+  const known = checks.filter(hasVerdict).length
+  const coverage = checks.length ? ` · ${ known } of ${ checks.length } checks with data` : ''
 
   return (
-    <Stat label='Health' value={`${ health } / 100`} note='How safe it looks' wide>
+    <Stat label='Health' value={`${ health } / 100`} note={`Game score${ coverage }`} wide>
       <Bar value={health} colour={healthColour(health)} />
       {parts && <HealthParts parts={parts} />}
     </Stat>

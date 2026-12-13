@@ -7,6 +7,7 @@ import {
   isMuted,
   noteOf,
   play,
+  playedWithin,
   resetSound,
   setMuted,
   takeTurn
@@ -101,6 +102,17 @@ describe('play', () => {
     expect(started.length).toBeGreaterThanOrEqual(SOUND_KINDS.length)
   })
 
+  it('keeps every school cue behind the mute key', () => {
+    setMuted(true)
+    const cues = ['right', 'wrong', 'streak', 'passed', 'perfect', 'rank', 'star', 'hat']
+
+    for (const cue of cues) {
+      expect(SOUND_KINDS).toContain(cue)
+      expect(play(cue, 3)).toBe(false)
+    }
+    expect(started).toHaveLength(0)
+  })
+
   it('plays nothing while muted, and remembers it', () => {
     setMuted(true)
     resetSound()
@@ -112,6 +124,33 @@ describe('play', () => {
 
   it('plays nothing for an unknown kind', () => {
     expect(play('bark')).toBe(false)
+  })
+
+  it('plays nothing before the first tap on the page, so no sound waits and plays late', () => {
+    vi.stubGlobal('window', {
+      AudioContext: FakeContext,
+      localStorage: fakeStorage(),
+      navigator: { userActivation: { hasBeenActive: false } }
+    })
+
+    expect(play('hello')).toBe(false)
+    expect(started).toHaveLength(0)
+  })
+
+  it('knows when a sound just played, so a plain tap can stay out of its way', () => {
+    expect(playedWithin(80)).toBe(false)
+
+    play('right')
+
+    expect(playedWithin(80)).toBe(true)
+    expect(playedWithin(80, Date.now() + 200)).toBe(false)
+  })
+
+  it('counts nothing as played while muted', () => {
+    setMuted(true)
+    play('right')
+
+    expect(playedWithin(80)).toBe(false)
   })
 })
 

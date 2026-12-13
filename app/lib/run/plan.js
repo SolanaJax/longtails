@@ -47,14 +47,16 @@ const MAX_SECONDS = 120
  * step when asked.
  * @param {Object} level From levelOf, or a level being built
  * @param {Function} bot
- * @param {{ collect?: boolean, path?: boolean }} [options] `path: true` keeps every step
+ * @param {{ collect?: boolean, path?: boolean, until?: number }} [options] Stop at this many
+ *   seconds of simulation when only the opening matters. `path: true` keeps every step.
  * @returns {{ state: Object, events: Object[], path: Object[] }}
  */
-export const walkLevel = (level, bot, { collect = true, path = false } = {}) => {
+export const walkLevel = (level, bot, options = {}) => {
+  const { collect = true, path = false, until = MAX_SECONDS } = options
   let state = startOf(level)
   const events = []
   const steps = []
-  const most = Math.round(MAX_SECONDS / PHYSICS.STEP)
+  const most = Math.ceil(Math.min(until, MAX_SECONDS) / PHYSICS.STEP)
 
   for (let step = 0; step < most && !state.done; step += 1) {
     const result = stepRun(level, state, bot(level, state), { collect })

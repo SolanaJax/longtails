@@ -2,10 +2,10 @@ import sharp from 'sharp'
 
 // A token logo as a tiny pixel picture, so a pet with no animal can still wear its real logo
 // as pixel art. Plain JSON, small enough to send with every pet:
-// { size: 12, colours: ['#f19002', ...], rows: ['..0011..', ...] }. Each character of a row is
+// { size: 20, colours: ['#f19002', ...], rows: ['..0011..', ...] }. Each character of a row is
 // an index into colours, and '.' is see-through. Corners outside the round coin are always '.'.
 
-// Twice the cells across the pet's coin. At one logo pixel per cell most logos cannot be read.
+// One logo pixel per screen pixel on the smallest farm.
 export const LOGO_PIXELS = 20
 
 // Each logo pixel is decided by a vote of this many by this many sample pixels.
@@ -97,9 +97,10 @@ const nearestOf = (colours) => (pixel) => {
 // A thin line in the logo covers only part of a pixel. It still wins over the background (the
 // logo's most used colour) when it covers this share of the pixel, so lines and letters survive.
 const LINE_SHARE = 0.3
+const HAIRLINE_SHARE = 0.12
 
 // The colour most of the opaque voters are closest to. See-through when most are see-through.
-const voteOf = (voters, nearest) => {
+const voteOf = (voters, nearest, share) => {
   const opaque = voters.filter(isOpaque)
   if (opaque.length * 2 < voters.length) return EMPTY
 
@@ -110,7 +111,7 @@ const voteOf = (voters, nearest) => {
   }, {})
 
   const [winner, runnerUp] = Object.entries(counts).sort((a, b) => b[1] - a[1])
-  const lineWins = winner[0] === '0' && runnerUp && runnerUp[1] >= opaque.length * LINE_SHARE
+  const lineWins = winner[0] === '0' && runnerUp && runnerUp[1] >= opaque.length * share
 
   return lineWins
     ? runnerUp[0]
@@ -135,17 +136,22 @@ export const logoPixelsFromImage = async (buffer, size = LOGO_PIXELS) => {
   const isOnCoin = ({ x, y }) => insideCoin(x, y, size)
   const cells = coinCellsOf(size).filter(isOnCoin)
   const voters = new Map(cells.map((cell) => [`${ cell.x },${ cell.y }`, votersOf(sample, cell)]))
-  const colours = coloursOf([...voters.values()].flat().filter(isOpaque))
+  const ink = [...voters.values()].flat().filter(isOpaque)
+  const colours = coloursOf(ink)
   if (colours.length === 0) return null
 
+  // Sparse marks often have a single curved stroke, split between two neighbouring pixels.
   const nearest = nearestOf(colours)
+  const lines = ink.filter((pixel) => distance(pixel, colours[0]) >= MIN_DISTANCE)
+  const sparse = lines.length < ink.length * 0.08
+  const share = sparse ? HAIRLINE_SHARE : LINE_SHARE
 
   const rows = Array.from({ length: size }, (_, y) => {
     return Array.from({ length: size }, (_, x) => {
       const cellVoters = voters.get(`${ x },${ y }`)
 
       return cellVoters
-        ? voteOf(cellVoters, nearest)
+        ? voteOf(cellVoters, nearest, share)
         : EMPTY
     }).join('')
   })

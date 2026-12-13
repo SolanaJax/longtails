@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { PlanHen } from '@/app/components/plan/PlanPair'
 import {
   LABEL_HEIGHT,
   countPlaceOf,
@@ -175,7 +176,7 @@ const scaleBoxOf = ({ text, top }) => ({
 const ScaleLabels = ({ labels }) => labels.map(({ key, text, top }) => (
   <span
     key={key}
-    className='absolute whitespace-nowrap text-[10px] font-extrabold tabular-nums'
+    className='plan-scale absolute whitespace-nowrap text-[10px] font-extrabold tabular-nums'
     style={{
       left: PAD.left,
       top: 0,
@@ -191,7 +192,7 @@ const AverageLine = ({ price, y, width, colour, dash = '6 4' }) => {
   if (!Number.isFinite(price)) return null
 
   return (
-    <g className='lt-plan-line' style={{ transform: `translateY(${ y(price) }px)` }}>
+    <g style={{ transform: `translateY(${ y(price) }px)` }}>
       <line
         x1={PAD.left}
         x2={width - PAD.right}
@@ -229,7 +230,7 @@ const marksOf = ({ days, buys, x, y }) => [...countsOf(buys)].map(([day, count])
 })
 
 const PlanMarks = ({ marks }) => marks.map(({ day, cx, cy }) => (
-  <Diamond key={day} cx={cx} cy={cy} size={10} />
+  <Diamond key={day} cx={cx} cy={cy} size={16} />
 ))
 
 // The "x3" of each day with more than one meal (the last day's buy), placed clear of every
@@ -249,7 +250,7 @@ const YouMarks = ({ marks }) => marks.map(({ day, cx, cy }) => (
     className='lt-plan-pop'
     cx={cx}
     cy={cy}
-    r={7}
+    r={6}
     fill={COLOURS.you}
     stroke='var(--paper)'
     strokeWidth={2.5}
@@ -348,7 +349,7 @@ const labelsPlacedOf = ({ lines, y, width, blocks, counts, beside }) => lines
 const AverageLabels = ({ labels }) => labels.map(({ key, top, text, right }) => (
   <span
     key={key}
-    className='lt-plan-line absolute whitespace-nowrap rounded-md px-1.5 text-[11px] font-black'
+    className='absolute whitespace-nowrap rounded-md px-1.5 text-[11px] font-black'
     style={{
       right,
       top: 0,
@@ -395,6 +396,7 @@ const BuyNote = ({ note, days, x, y }) => {
 
 /**
  * @param {{ days: { close: number }[], round: Object, width: number, height: number,
+ *   running?: boolean, daySeconds?: number,
  *   note?: { day: number, who: 'you'|'plan', text: string }|null, beside?: number[],
  *   rival?: { label: string, paid: number, buys?: { day: number, usd: number }[] }|null }} props
  *   `note` labels a buy on the first round (buyNoteOf in lib/plan/words). `beside` is every
@@ -405,6 +407,7 @@ const PlanChartView = (props) => {
   const { days, round, width, height, note = null, beside: given = null, rival = null } = props
   if (!width || !height || days.length === 0) return null
 
+  const { running, daySeconds = 1 } = props
   const { x, y, seen, averages } = scalesOf({ days, round, width, height, rival })
   const beside = given ?? shownPricesOf(days, round)
   const points = seen.map((close, index) => [x(index), y(close)])
@@ -423,8 +426,23 @@ const PlanChartView = (props) => {
   const lines = linesOf({ averages, rival })
   const labels = labelsPlacedOf({ lines, y, width, blocks, counts: countBoxes, beside })
 
+  const landed = plan.at(-1)?.day === round.day
+  const bill = Math.max(0, Math.min(width - 60, Math.round(x(round.day)) - 30))
+  const pace = {
+    '--hen-x': `${ bill }px`,
+    '--strut': `${ Math.min(360, Math.round(daySeconds * 700)) }ms`
+  }
+
   return (
     <div className='relative' style={{ width, height }}>
+      {running && (
+        <div className='plan-hen' style={pace} aria-hidden='true'>
+          <div key={round.day} data-peck={landed || undefined}>
+            <PlanHen px={3} />
+            <PlanHen px={3} step />
+          </div>
+        </div>
+      )}
       <svg width={width} height={height} className='absolute inset-0' aria-hidden='true'>
         <Ticks days={days} round={round} x={x} top={bottom + 8} />
         <ScaleLines seen={seen} y={y} width={width} />
@@ -433,16 +451,16 @@ const PlanChartView = (props) => {
           x2={today[0]}
           y1={PAD.top - 8}
           y2={bottom}
-          stroke='var(--line)'
+          stroke='var(--ink-soft)'
           strokeWidth={2}
           strokeDasharray='3 4'
         />
-        <path d={area} fill='color-mix(in srgb, var(--ink) 6%, transparent)' />
+        <path d={area} fill='color-mix(in srgb, var(--accent) 17%, transparent)' />
         <path
           d={pathOf(points)}
           fill='none'
-          stroke='var(--ink-soft)'
-          strokeWidth={2.5}
+          stroke='var(--ink)'
+          strokeWidth={3}
           strokeLinejoin='round'
           strokeLinecap='round'
         />
@@ -468,6 +486,14 @@ const PlanChartView = (props) => {
         <YouMarks marks={you} />
         <Counts counts={counts} />
       </svg>
+      {running && landed && (
+        <span
+          key={round.day}
+          className='plan-drop'
+          style={{ left: Math.round(today[0]) - 6, top: Math.round(today[1]) - 6 }}
+          aria-hidden='true'
+        />
+      )}
       <ScaleLabels labels={scaleLabels} />
       <AverageLabels labels={labels} />
       <BuyNote key={note?.text} note={note} days={days} x={x} y={y} />

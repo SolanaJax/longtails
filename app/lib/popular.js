@@ -1,3 +1,4 @@
+import { POPULAR_WALLET } from '@/app/lib/habitat/paths'
 import { DAY } from '@/app/lib/format'
 
 // The popular coins habitat: well-known Solana coins with live Coingecko data, so people see
@@ -7,7 +8,7 @@ import { DAY } from '@/app/lib/format'
 // Every mint is the one Coingecko lists for the coin (its Solana platform entry, checked against
 // the onchain token's coin id), pinned by coingecko/fixtures/popular-coins-dec9.json.
 
-export const POPULAR_WALLET = 'popular'
+export { POPULAR_WALLET }
 
 // What the screens say where the sample says "Sample habitat", and under the worth line.
 export const POPULAR_TITLE = 'Popular coins: pretend bags, live prices'

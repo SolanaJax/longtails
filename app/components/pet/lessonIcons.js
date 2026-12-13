@@ -3,54 +3,6 @@
 // Icons.js draws them; this file has no JSX so tests and plain code can read the rows.
 export const LESSON_ICONS = {
   // A balance scale with gold on both pans.
-  average: [
-    '.....JJ.....',
-    '....JiiJ....',
-    'JJJJJiiJJJJJ',
-    'JiiiiiIIIIjJ',
-    'JJJJJIjJJJJJ',
-    '..J..Ij..J..',
-    '..J..Ij..J..',
-    'JggGJIjJggGJ',
-    '.JJJ.Ij.JJJ.',
-    '....JIjJ....',
-    '..JJiIIjJJ..',
-    '..JJJJJJJJ..'
-  ],
-
-  // A price line that dips, bounces and falls into an arrow.
-  dips: [
-    '............',
-    '............',
-    '.X...X......',
-    'XRX.XRX.....',
-    'XxRXRxRX..X.',
-    '.XxRxXxRXXRX',
-    '..XxX.XxXRRX',
-    '...X...XRRxX',
-    '......XRRRxX',
-    '.....XRxxxxX',
-    '......XXXXX.',
-    '............'
-  ],
-
-  // A calendar page with a day ticked off.
-  plans: [
-    '..JJ....JJ..',
-    'XXJJXXXXJJXX',
-    'XrRRRRRRRRxX',
-    'XxxxxxxxxxxX',
-    'vPPPPPPPPPqv',
-    'vPvPvPvPPLqv',
-    'vPPPPPPPLBqv',
-    'vPvPvPPLBLqv',
-    'vPPPLPLBLPqv',
-    'vPvPBLBLPPqv',
-    'vqqqqLLqqqqv',
-    'vvvvvvvvvvvv'
-  ],
-
-  // A smiling face.
   mood: [
     '...YYYYYY...',
     '..YggGGGGY..',
@@ -99,6 +51,54 @@ export const LESSON_ICONS = {
   ],
 
   // A water drop.
+  average: [
+    '.....JJ.....',
+    '....JiiJ....',
+    'JJJJJiiJJJJJ',
+    'JiiiiiIIIIjJ',
+    'JJJJJIjJJJJJ',
+    '..J..Ij..J..',
+    '..J..Ij..J..',
+    'JggGJIjJggGJ',
+    '.JJJ.Ij.JJJ.',
+    '....JIjJ....',
+    '..JJiIIjJJ..',
+    '..JJJJJJJJ..'
+  ],
+
+  // A calendar page with a day ticked off.
+  plans: [
+    '..JJ....JJ..',
+    'XXJJXXXXJJXX',
+    'XrRRRRRRRRxX',
+    'XxxxxxxxxxxX',
+    'vPPPPPPPPPqv',
+    'vPvPvPvPPLqv',
+    'vPPPPPPPLBqv',
+    'vPvPvPPLBLqv',
+    'vPPPLPLBLPqv',
+    'vPvPBLBLPPqv',
+    'vqqqqLLqqqqv',
+    'vvvvvvvvvvvv'
+  ],
+
+  // A price line that dips, bounces and falls into an arrow.
+  dips: [
+    '............',
+    '............',
+    '.X...X......',
+    'XRX.XRX.....',
+    'XxRXRxRX..X.',
+    '.XxRxXxRXXRX',
+    '..XxX.XxXRRX',
+    '...X...XRRxX',
+    '......XRRRxX',
+    '.....XRxxxxX',
+    '......XXXXX.',
+    '............'
+  ],
+
+  // A smiling face.
   pools: [
     '.....LL.....',
     '.....LL.....',

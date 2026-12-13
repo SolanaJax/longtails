@@ -52,7 +52,7 @@ const HAT_CLIP = { clipPath: 'inset(0 0 58% 0)' }
 
 const Dropping = ({ state, look, size }) => (
   <span aria-hidden='true' className='animate-hat-drop absolute inset-0' style={HAT_CLIP}>
-    <Pet state={state} size={size} wear={look} withStyles={false} />
+    <Pet state={state} size={size} wear={look} />
   </span>
 )
 
@@ -63,7 +63,7 @@ const Model = ({ state, look, stage, size = PET_SIZE }) => {
   return (
     <span className='relative inline-block'>
       <span key={stage} className={dressed ? 'animate-bump inline-block' : 'inline-block'}>
-        <Pet state={glad} size={size} wear={dressed ? look : BARE} withStyles={false} />
+        <Pet state={glad} size={size} wear={dressed ? look : BARE} />
       </span>
       {stage === 'falling' && <Dropping state={glad} look={look} size={size} />}
     </span>
@@ -144,7 +144,7 @@ const useDrops = (count, still) => {
       return [
         window.setTimeout(() => setStep({ dropped: index, falling: index }), start),
         window.setTimeout(() => {
-          play('land')
+          play('hat', index)
           setStep({ dropped: index + 1, falling: -1 })
         }, start + FALL_MS)
       ]
@@ -197,7 +197,7 @@ export const UnitReveal = ({ unit, look, models, pick = null, children }) => {
   const stageAt = (index) => stageOf({ index, dropped, falling })
 
   return (
-    <div className='relative flex w-full flex-col items-center gap-5 text-center'>
+    <div className='school-hats relative flex w-full flex-col items-center gap-5 text-center'>
       {done && !still && <Confetti />}
       {pick
         ? (

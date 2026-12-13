@@ -316,7 +316,8 @@ describe('the easy treats', SLOW, () => {
     ]
 
     const firstHurtOf = (level, botOf) => {
-      const { events } = walkLevel(level, botOf(level))
+      const { events, state } = walkLevel(level, botOf(level), { until: safeTime })
+      expect(state.time).toBeGreaterThanOrEqual(safeTime - 1e-9)
 
       return events.find(isHurt)?.time ?? Infinity
     }

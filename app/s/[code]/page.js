@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
-import { PetArt } from '@/app/components/pet/PetArt'
+import { LivePet } from '@/app/components/pet/sprite/LivePet'
 import { DailyAnswerView, DailyPlay } from '@/app/components/share/DailyPlay'
 import { AnswerView, DuelPlay } from '@/app/components/share/DuelPlay'
 import { PostcardDoor, VisitDoor } from '@/app/components/share/FriendDoors'
@@ -9,7 +9,7 @@ import { WalletStep } from '@/app/components/share/WalletStep'
 import { Attribution } from '@/app/components/shell/Attribution'
 import { Frame } from '@/app/components/shell/Frame'
 import { HowItWorks } from '@/app/components/start/HowItWorks'
-import { SLEEPY_EGG } from '@/app/lib/demo'
+import { SLEEPY_EGG } from '@/app/lib/pet/sleepyEgg'
 import { cardViewOf } from '@/app/lib/share/view'
 
 // A shared moment of the game, from a link like /s/<code>. The code is the whole card, so the
@@ -70,7 +70,7 @@ const hasMainButton = (view) => {
 
 const Broken = ({ view }) => (
   <div className='toy-card flex flex-col items-center gap-2 p-6 text-center'>
-    <PetArt state={SLEEPY_EGG} size={128} withStyles={false} />
+    <LivePet state={SLEEPY_EGG} size={128} />
     <h1 className='font-display text-3xl font-bold'>{view.title}</h1>
     <p className='font-bold' style={{ color: 'var(--ink-soft)' }}>{view.line}</p>
   </div>

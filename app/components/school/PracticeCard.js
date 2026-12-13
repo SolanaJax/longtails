@@ -120,7 +120,7 @@ const ChartKey = ({ hasNow }) => (
 const Head = ({ state, wear, aside = null }) => (
   <div className='flex items-center gap-3'>
     <span className='pointer-events-none shrink-0'>
-      <Pet state={state} size={PET_SIZE} wear={wear} withStyles={false} />
+      <Pet state={state} size={PET_SIZE} wear={wear} />
     </span>
     <span className='flex min-w-0 flex-1 flex-col'>
       <span className='flex items-center gap-1.5 font-display text-xl font-bold'>

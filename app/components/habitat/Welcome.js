@@ -10,6 +10,7 @@ import { Sheet } from '@/app/components/sheet/Sheet'
 import { moodChangeText, moodTrendOf } from '@/app/components/sheet/playWords'
 import { topSharePetOf } from '@/app/components/shell/sharePets'
 import { play } from '@/app/lib/sound'
+import { tourOf } from '@/app/lib/school/path'
 
 // The welcome back card: the news since the last visit (a pet got worse, a coin stopped
 // trading), up to three mood changes as pet faces, the guess results to collect,
@@ -27,7 +28,6 @@ const Face = ({ state, mood, wear, size = FACE_SIZE }) => (
     state={{ ...state, mood, conditions: [], appetite: null }}
     size={size}
     wear={wear}
-    withStyles={false}
   />
 )
 
@@ -174,7 +174,14 @@ const byMintOf = (pets) => new Map(pets.map((pet) => [pet.state.address, pet]))
  * changed): then it is not shown at all (QuietWelcome). A week in review still opens the sheet.
  * @param {Object|null} welcome game.welcome
  */
-export const isQuietWelcome = (welcome) => Boolean(welcome?.quiet) && !welcome.week
+export const isQuietWelcome = (welcome) => {
+  return Boolean(welcome?.quiet) && !welcome.week && !welcome.returning
+}
+
+// A short way back in, even on quiet days. A completed path offers a practice round.
+export const returnLessonOf = (school) => {
+  return tourOf(school.path).find((lesson) => !lesson.done) ?? school.practice
+}
 
 /**
  * The quiet welcome has nothing to tell, so it shows nothing and closes itself.
@@ -197,6 +204,7 @@ export const QuietWelcome = ({ onClose }) => {
  */
 export const Welcome = ({ game, pets, onFeed, onLesson, onWeekTest }) => {
   const { welcome } = game
+  const resume = welcome.returning ? returnLessonOf(game.school) : null
   const [jarTreats, setJarTreats] = useState(null)
   const counter = useRef(null)
   const due = game.meals?.due ?? []
@@ -272,6 +280,18 @@ export const Welcome = ({ game, pets, onFeed, onLesson, onWeekTest }) => {
             <TreatCounter treats={game.treats} />
           </span>
         </div>
+        {resume && (
+          <div className='flex flex-col gap-2'>
+            <p>Your progress is here. Start with one short round.</p>
+            <button
+              type='button'
+              className='toy-button toy-button-primary'
+              onClick={() => goToLesson(resume.key)}
+            >
+              {resume.done === false ? 'Learn' : 'Practice'} · {resume.title}
+            </button>
+          </div>
+        )}
         {welcome.week && (
           <WeekCard
             week={welcome.week}

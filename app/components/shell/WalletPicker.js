@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useSyncExternalStore } from 'react'
+import { play } from '@/app/lib/sound'
 import { useWallet } from '@/app/lib/solana/wallet'
 
 const NO_WALLET = {
@@ -55,8 +56,10 @@ export const WalletPicker = ({ onConnected, askFirst = true, justLooking = false
 
     try {
       const address = await connect(name)
+      if (address) play('hello')
       if (address) onConnected?.(address)
     } catch {
+      play('nope')
       setProblem(CANCELLED)
     }
   }
@@ -77,8 +80,10 @@ export const WalletPicker = ({ onConnected, askFirst = true, justLooking = false
           disabled={connecting}
           onClick={() => pick(wallet.name)}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={wallet.icon} alt='' width={24} height={24} className='rounded-md' />
+          {wallet.icon?.startsWith('data:image/') && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={wallet.icon} alt='' width={24} height={24} className='rounded-md' />
+          )}
           {wallet.name}
         </button>
       ))}

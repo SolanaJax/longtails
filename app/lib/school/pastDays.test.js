@@ -3,6 +3,7 @@ import {
   bestDayOf,
   dateOf,
   dayAfterOf,
+  finishedDaysOf,
   pastDaysOf,
   worstDayOf
 } from '@/app/lib/school/pastDays'
@@ -67,6 +68,25 @@ describe('a coin\'s past days', () => {
     expect(pastDaysOf(gappy)).toEqual([])
     expect(worstDayOf({})).toBeNull()
     expect(bestDayOf({ dailyPrices: [] })).toBeNull()
+  })
+
+  // From 22:00 UTC the price now is a day from today's first price, within the 2 hour slack.
+  it('tells a finished day from a today that is only nearly over', () => {
+    const late = { dailyPrices: [...PET.dailyPrices.slice(0, -1), { t: at('07', 23), close: 120 }] }
+    const days = pastDaysOf(late)
+    const finished = finishedDaysOf(late)
+
+    expect(days.at(-1).day).toBe('2026-12-07')
+    expect(finished.map((past) => past.day)).toEqual([
+      '2026-12-03',
+      '2026-12-04',
+      '2026-12-05',
+      '2026-12-06'
+    ])
+
+    expect(finished.every((past, index) => past === days[index])).toBe(true)
+    expect(finishedDaysOf(PET)).toEqual(pastDaysOf(PET))
+    expect(finishedDaysOf({})).toEqual([])
   })
 
   it('has no worst day when nothing fell', () => {

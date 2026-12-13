@@ -1,0 +1,77 @@
+.trail {
+  --valley: url('/trail-day.webp');
+  --soil: #b9db6a;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+.trail::before {
+  content: '';
+  position: absolute;
+  inset: 80% 0 -100vh;
+  background: var(--soil);
+}
+
+.trail > div {
+  position: absolute;
+  bottom: -16px;
+  will-change: transform;
+  display: flex;
+}
+
+.trail-valley { height: calc(144 * var(--cell)) }
+.trail-valley::before {
+  content: '';
+  position: absolute;
+  inset: -130px 0 100%;
+  background: var(--sky-cap, #78cff7);
+}
+.trail-valley span { flex: 1; background: var(--valley) center / calc(264 * var(--cell)) auto }
+.trail-valley span:nth-child(2) { transform: scaleX(-1) }
+.trail-trees { height: calc(52 * var(--cell)) }
+.trail-trees span { position: relative; flex-shrink: 0 }
+.trail-trees i {
+  position: absolute;
+  bottom: 0;
+  height: 100%;
+  background-position: center bottom;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+.trail-apple {
+  height: calc(42 * var(--cell)) !important;
+  background-image: url('/farm-apple.webp');
+  left: 52%;
+  aspect-ratio: 1;
+}
+.trail-pines {
+  background-image: url('/farm-evergreens.webp');
+  left: 1%;
+  aspect-ratio: 40 / 52;
+}
+.trail-pines:last-child { left: 84% }
+.trail .trail-rail {
+  bottom: calc(10 * var(--cell));
+  height: calc(13 * var(--cell));
+  background: url('/farm-fence.webp') left bottom / calc(26 * var(--cell)) auto repeat-x;
+}
+
+.trail[data-sky='cloudy'] { filter: saturate(0.76) }
+.trail[data-sky='rainy'] { filter: saturate(0.65) brightness(0.88) }
+.trail[data-sky='stormy'] { filter: saturate(0.5) brightness(0.72) }
+
+.lt-run [data-run-pet] {
+  filter: drop-shadow(2px 0 #fff6cf) drop-shadow(-2px 0 #fff6cf) drop-shadow(0 2px #321932);
+}
+
+.lt-run [data-treat], .lt-run [data-thorn] {
+  filter: drop-shadow(0 1px #351935) drop-shadow(0 -1px #fffada);
+}
+.trail-rock { opacity: 0.68 }
+@media (prefers-color-scheme: dark) {
+  .trail { --valley: url('/trail-night.webp'); --soil: #356369; --sky-cap: #202347 }
+  .trail-trees, .trail-rail { filter: brightness(0.55) hue-rotate(35deg) }
+  .trail-rock { opacity: 0.36 }
+}

@@ -199,11 +199,11 @@ describe('walks', () => {
     expect(care.A?.bond ?? 0).toBe(0)
   })
 
-  it('are a bonus: no goal and no flame', () => {
+  it('count a paid catch as care and light the flame', () => {
     const { change, game } = finishWalkIn(worldOf(), 'A', { treats: 3 })
 
-    expect(game.today).toMatchObject({ walk: true, learn: false, care: false, guess: false })
-    expect(game.flame.days).toBe(0)
+    expect(game.today).toMatchObject({ walk: true, learn: false, care: true, guess: false })
+    expect(game.flame.days).toBe(1)
     expect(change).toMatchObject({ giftPacked: false, milestone: null })
   })
 
@@ -524,14 +524,14 @@ describe('goals and the gift', () => {
     const opened = openGiftIn({ ...done, now: Date.UTC(2026, 11, 8) })
 
     expect(opened.change).toEqual({ ok: true, treats: 5 })
-    expect(opened.game.gift).toEqual({ step: 0, packedDay: null })
+    expect(opened.game.gift).toEqual({ step: 1, packedDay: null })
   })
 
-  it('waits forever, and holds the same 5 treats every time', () => {
+  it('waits forever, then pays 7 on the seventh jar and starts a fresh page', () => {
     const waiting = { gift: { step: 6, packedDay: '2026-11-01' } }
     const opened = openGiftIn(worldOf({ game: waiting }))
 
-    expect(opened.change.treats).toBe(5)
+    expect(opened.change.treats).toBe(7)
     expect(opened.game.gift.step).toBe(0)
   })
 
@@ -710,5 +710,74 @@ describe('a refused action', () => {
 
     expect(result.game).toBe(world.game)
     expect(result.care).toBe(world.care)
+  })
+})
+
+describe('daily rewards', () => {
+  it.each([[3, 1], [7, 1], [14, 1], [30, 2], [60, 3], [100, 5]])(
+    'awards day %i once, even after a break',
+    (days, prize) => {
+      const flame = { days: days - 1, lastDay: '2026-10-10' }
+      const start = worldOf({ game: { flame } })
+      const catchOne = { treats: 1, active: true }
+      const walked = finishWalkIn(start, 'A', catchOne)
+      const guess = guessIn({ ...start, game: walked.game }, 'B', 'up')
+
+      expect(walked.change.milestone).toBe(days)
+      expect(walked.game.treats).toBe(start.game.treats + 1 + prize)
+      expect(guess.game.treats).toBe(walked.game.treats)
+      expect(guess.change.milestone).toBeNull()
+    }
+  )
+
+  it('does not light twice when the clock goes back', () => {
+    const flame = { days: 6, lastDay: '2026-12-08' }
+    const start = worldOf({ game: { flame } })
+    const answer = answerPetQuizIn(start, 'A', { right: true })
+
+    expect(answer.game.flame).toEqual(flame)
+    expect(answer.change.milestone).toBeNull()
+    expect(answer.game.treats).toBe(start.game.treats)
+  })
+
+  it('seals a full jar with a walk and pays a care answer milestone', () => {
+    const flame = { days: 29, lastDay: '2026-12-05' }
+    const start = worldOf({ game: { flame } })
+    const answer = answerPetQuizIn(start, 'A', { right: false })
+    expect(answer.game.treats).toBe(start.game.treats + 2)
+    expect(answer.change.milestone).toBe(30)
+
+    const lesson = [finishLessonIn, 'average', { mistakes: 1 }]
+    const done = play(worldOf(), lesson, [guessIn, 'B', 'up'])
+    const walked = finishWalkIn(done, 'A', { treats: 1, active: true })
+    expect(walked.change.giftPacked).toBe(true)
+    expect(walked.game.gift.packedDay).toBe('2026-12-07')
+  })
+
+  it('excludes idle walks, automatic walks and replays from care', () => {
+    const start = worldOf()
+    const idle = finishWalkIn(start, 'A', { treats: 0 })
+    const bot = finishWalkIn(start, 'B', { treats: 2, active: false })
+    const replay = finishWalkIn({ ...start, game: idle.game }, 'A', { treats: 1 })
+
+    for (const result of [idle, bot, replay]) {
+      expect(result.game.today.care).toBe(false)
+      expect(result.game.flame.days).toBe(0)
+    }
+  })
+
+  it('counts only opened jars toward a bigger jar', () => {
+    const prizes = []
+    let game = newGameBook()
+
+    for (let index = 0; index < 14; index += 1) {
+      const gift = { ...game.gift, packedDay: '2026-11-10' }
+      const opened = openGiftIn(worldOf({ game: { ...game, gift } }))
+      prizes.push(opened.change.treats)
+      game = opened.game
+      expect(openGiftIn(worldOf({ game })).change.ok).toBe(false)
+    }
+
+    expect(prizes).toEqual([5, 5, 5, 5, 5, 5, 7, 5, 5, 5, 5, 5, 5, 7])
   })
 })

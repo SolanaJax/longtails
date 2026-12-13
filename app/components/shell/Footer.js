@@ -17,8 +17,8 @@ export const Footer = ({ credit = true }) => (
         </p>
       </div>
       <nav className='flex gap-4 text-xs font-bold' style={{ color: 'var(--muted)' }}>
-        <Link href='/' className='hover:underline'>Home</Link>
-        <Link href='/lab' className='hover:underline'>Pet lab</Link>
+        <Link prefetch={false} href='/' className='hover:underline'>Home</Link>
+        <Link prefetch={false} href='/lab' className='hover:underline'>Pet lab</Link>
       </nav>
     </div>
   </footer>

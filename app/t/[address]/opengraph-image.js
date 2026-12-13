@@ -1,7 +1,7 @@
 import { planOf } from '@/app/lib/coingecko'
 import { cachedLogoPixelsOf, paletteOf } from '@/app/lib/palette'
 import { tokenViewOf } from '@/app/lib/habitat/summary'
-import { LOGO_STATE } from '@/app/components/shell/LogoPet'
+import { LOGO_STATE } from '@/app/lib/share/logoState'
 import { isUnlistedCard } from '@/app/lib/care/book'
 import { CARD_SIZE, shareCardSvg } from '@/app/lib/share/card'
 import { logoDataUrl } from '@/app/lib/share/logo'

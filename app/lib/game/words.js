@@ -208,7 +208,7 @@ export const NEXT_WORDS = {
   basket: ({ usd, count }) => `Basket meal: ${ formatUsd(usd) } across ${ plural(count, 'pet') }.`,
   frog: 'Mood question: one tap.',
 
-  // Something worth showing a friend (next.js shareStep): "New badge: Week of flame. Show a
+  // Something worth showing a friend (next.js shareStep): "New achievement: Week of flame. Show a
   // friend?"
   share: ({ what }) => `${ what } Show a friend?`,
   bonusLesson: ({ title }) => `Goals done. Bonus: the ${ title } lesson.`,
@@ -228,7 +228,7 @@ export const NEXT_WORDS = {
 
 // What the share step says is worth showing (next.js shareStep).
 export const SHARE_WORDS = {
-  badge: ({ name }) => `New badge: ${ name }.`,
+  badge: ({ name }) => `New achievement: ${ name }.`,
   month: ({ number }) => `You cleared month ${ number } of the ladder.`,
   weekTest: ({ week, right, of }) => `Week ${ week } test: ${ right } of ${ of } right.`
 }
@@ -245,10 +245,6 @@ export const SOCIAL_WORDS = {
 
 // The lines of game.tomorrow, and the short `soon` the done line uses.
 export const TOMORROW_WORDS = {
-  unit: ({ unit, title }) => ({
-    line: sentenceOf(`Unit ${ unit } opens: ${ title }`),
-    soon: `unit ${ unit } opens`
-  }),
   guess: ({ name }) => ({ line: `${ name }'s guess settles.`, soon: `${ name }'s guess settles` }),
   jar: ({ treats }) => ({
     line: `The treat jar opens: ${ plural(treats, 'treat') }.`,
@@ -262,7 +258,11 @@ export const TOMORROW_WORDS = {
     line: `${ name }'s planned meal: ${ formatUsd(usd) }.`,
     soon: `${ name }'s planned meal is due`
   }),
-  thing: ({ toGo, a }) => ({ line: `${ plural(toGo, 'more treat') }: ${ a }.`, soon: null })
+  thing: ({ toGo, a }) => ({ line: `${ plural(toGo, 'more treat') }: ${ a }.`, soon: null }),
+  lesson: ({ title }) => ({
+    line: `Your next lesson: ${ title }.`,
+    soon: `your next lesson is ${ title }`
+  })
 }
 
 // The week in review (game/week.js): one line a part, then one lesson line picked from the

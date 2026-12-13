@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import {
   BUTTERFLY,
   BUTTERFLY_TONES,
@@ -46,36 +46,10 @@ export const MOTION = `
 .sc-b { animation-name: sc-b }
 @keyframes sc-a { 0% { opacity: 1 } 50% { opacity: 0 } }
 @keyframes sc-b { 0% { opacity: 0 } 50% { opacity: 1 } }
-.sc-bird { animation: sc-bird 52s steps(480, end) infinite }
-@keyframes sc-bird {
-  0% { transform: translateX(0) }
-  30%, 100% { transform: translateX(var(--sc-fly)) }
-}
 ${ FLUTTERS.map(([name, points]) => flutterOf(name, points)).join('\n') }
 .sc-flutter-a { animation: sc-flutter-a 6s steps(1, end) infinite }
 .sc-flutter-b { animation: sc-flutter-b 7.5s steps(1, end) infinite }
 .sc-flutter-c { animation: sc-flutter-c 5.2s steps(1, end) infinite }
-.sc-buzz { animation: sc-buzz 0.9s steps(1, end) infinite }
-@keyframes sc-buzz {
-  0% { transform: ${ at(0, 0) } }
-  25% { transform: ${ at(1, -1) } }
-  50% { transform: ${ at(2, 0) } }
-  75% { transform: ${ at(1, 1) } }
-}
-.sc-crawl { animation-name: sc-crawl; animation-iteration-count: infinite }
-@keyframes sc-crawl {
-  0% { transform: translateX(0) }
-  100% { transform: translateX(var(--sc-crawl)) }
-}
-.sc-smoke { opacity: 0; animation: sc-smoke 3.6s steps(1, end) infinite }
-@keyframes sc-smoke {
-  0% { opacity: 0.9; transform: ${ at(0, 0) } }
-  20% { opacity: 0.8; transform: ${ at(0, -2) } }
-  40% { opacity: 0.6; transform: ${ at(1, -4) } }
-  60% { opacity: 0.4; transform: ${ at(1, -6) } }
-  80% { opacity: 0.2; transform: ${ at(2, -8) } }
-  100% { opacity: 0; transform: ${ at(2, -9) } }
-}
 .sc-glow { animation: sc-glow 5s steps(1, end) infinite }
 @keyframes sc-glow {
   0%, 90%, 100% { opacity: 0; transform: ${ at(0, 0) } }
@@ -83,16 +57,6 @@ ${ FLUTTERS.map(([name, points]) => flutterOf(name, points)).join('\n') }
   35% { opacity: 1; transform: ${ at(1, -2) } }
   55% { opacity: 1; transform: ${ at(2, -2) } }
   75% { opacity: 0.5; transform: ${ at(3, -1) } }
-}
-.sc-twinkle { animation: sc-twinkle 3.2s steps(1, end) infinite }
-@keyframes sc-twinkle { 0% { opacity: 1 } 60% { opacity: 0.35 } }
-.sc-shoot { opacity: 0; animation: sc-shoot 27s steps(1, end) infinite }
-@keyframes sc-shoot {
-  0% { opacity: 1; transform: ${ at(0, 0) } }
-  0.4% { opacity: 1; transform: ${ at(-4, 4) } }
-  0.8% { opacity: 1; transform: ${ at(-8, 8) } }
-  1.2% { opacity: 0.6; transform: ${ at(-12, 12) } }
-  1.6%, 100% { opacity: 0; transform: ${ at(-16, 16) } }
 }
 .sc-fish { opacity: 0; animation: sc-fish 11s steps(1, end) infinite }
 @keyframes sc-fish {
@@ -125,8 +89,8 @@ ${ FLUTTERS.map(([name, points]) => flutterOf(name, points)).join('\n') }
   .sc-dim { filter: brightness(0.7) saturate(0.8) }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sc-a, .sc-b, .sc-bird, .sc-flutter-a, .sc-flutter-b, .sc-flutter-c, .sc-buzz, .sc-crawl,
-  .sc-smoke, .sc-glow, .sc-twinkle, .sc-shoot, .sc-fish, .sc-splash, .sc-jump,
+  .sc-a, .sc-b, .sc-flutter-a, .sc-flutter-b, .sc-flutter-c,
+  .sc-glow, .sc-fish, .sc-splash, .sc-jump,
   .sc-jump-splash { animation: none }
 }
 `
@@ -205,10 +169,11 @@ export const useWidthOf = () => {
   const box = useRef(null)
   const [width, setWidth] = useState(0)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = box.current
     if (!node) return
 
+    setWidth(node.clientWidth)
     const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)))
     observer.observe(node)
 

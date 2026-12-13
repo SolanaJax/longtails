@@ -23,8 +23,8 @@ const CARD_CLASS = 'mx-5 flex flex-col gap-3 rounded-3xl border-2 p-4'
 // A look not earned yet: the pet wearing it, as a dark outline.
 const SILHOUETTE = { filter: 'var(--silhouette)' }
 
-const NEXT_SIZE = 64
-const TILE_SIZE = 64
+const NEXT_SIZE = 88
+const TILE_SIZE = 88
 
 const percentOf = ({ into, need }) => (need ? Math.min(100, Math.round((into / need) * 100)) : 100)
 
@@ -50,7 +50,7 @@ const NextLook = ({ state, level }) => {
   return (
     <div className='flex shrink-0 flex-col items-center' role='img' aria-label={label}>
       <span style={SILHOUETTE}>
-        <Pet state={state} size={NEXT_SIZE} wear={level.nextLook} withStyles={false} />
+        <Pet state={state} size={NEXT_SIZE} wear={level.nextLook} />
       </span>
       <span className='text-[11px] font-extrabold' style={{ color: 'var(--muted)' }}>
         Level {level.level + 1}
@@ -384,7 +384,6 @@ const Tile = ({ state, look, ladder, worn, locked, onPick }) => (
           state={state}
           size={TILE_SIZE}
           wear={look}
-          withStyles={false}
           className='pointer-events-none'
         />
       </span>
@@ -413,7 +412,7 @@ export const Wardrobe = ({ state, pet, onWear, titled = true }) => {
   return (
     <section aria-label='Wardrobe' className='flex flex-col gap-2 px-5'>
       {titled && <h3 className='font-display text-lg font-bold'>Wardrobe</h3>}
-      <ul className='grid grid-cols-5 gap-1.5'>
+      <ul className='grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-1.5'>
         {tiles.map((look) => (
           <Tile
             key={look}

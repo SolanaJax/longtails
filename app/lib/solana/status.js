@@ -25,7 +25,7 @@ const OUTCOME_ROWS = [
 ]
 
 /**
- * @param {{ status: Object|null, blockHeight: bigint, lastValidBlockHeight: bigint|null }} input
+ * @param {{ status: Object|null, blockHeight: ?bigint, lastValidBlockHeight: ?bigint }} input
  * @returns {'failed'|'confirmed'|'pending'|'expired'}
  */
 export const outcomeOf = (input) => {
@@ -41,12 +41,16 @@ export const outcomeOf = (input) => {
  */
 export const checkSignatures = async ({ signatures, lastValidBlockHeight }) => {
   const rpc = getRpc()
-  const [{ value: statuses }, blockHeight] = await Promise.all([
-    rpc
-      .getSignatureStatuses(signatures.map(toSignature), { searchTransactionHistory: true })
-      .send(),
-    rpc.getBlockHeight({ commitment: 'confirmed' }).send()
-  ])
+  const { value: statuses } = await rpc
+    .getSignatureStatuses(signatures.map(toSignature), { searchTransactionHistory: true })
+    .send()
+
+  // Height only decides expiry for a missing signature. An unrelated height failure
+  // must not hide an already confirmed result.
+  const checkExpiry = lastValidBlockHeight !== null && statuses.includes(null)
+  const blockHeight = checkExpiry
+    ? await rpc.getBlockHeight({ commitment: 'confirmed' }).send()
+    : null
 
   return signatures.map((signature, index) => ({
     signature,

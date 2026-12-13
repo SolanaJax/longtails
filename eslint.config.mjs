@@ -23,8 +23,9 @@ const eslintConfig = defineConfig([
     languageOptions: { globals: { ...globals.node, ...globals.vitest } }
   },
 
-  // Replaces the default ignores of eslint-config-next with the same list.
+  // The untracked demo video has its own rendering scripts outside the app.
   globalIgnores([
+    'video/**',
     '.next/**',
     'out/**',
     'build/**',

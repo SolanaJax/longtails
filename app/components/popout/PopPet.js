@@ -6,7 +6,7 @@ import { Pet } from '@/app/components/pet/Pet'
 import { appetiteLevelOf, firstReasonOf, popOrder } from '@/app/lib/attention'
 import { bagValueText } from '@/app/lib/bag'
 import { stateOf } from '@/app/lib/care/book'
-import { SLEEPY_EGG } from '@/app/lib/demo'
+import { SLEEPY_EGG } from '@/app/lib/pet/sleepyEgg'
 import { moodLabelOf } from '@/app/lib/pet/engine/mood'
 import { APPETITE_WORDS } from '@/app/lib/words'
 
@@ -63,11 +63,11 @@ export const PopPet = ({ pets, sample = false, wearOf = () => null, onPick }) =>
     <button
       type='button'
       onClick={() => onPick(state.address)}
-      className='flex h-full w-full flex-col items-center gap-1 p-3 text-center'
+      className='pet-window flex h-full w-full flex-col items-center gap-1 p-3 text-center'
       style={{ background: 'var(--bg)', color: 'var(--ink)' }}
       title='Open this pet in Longtails'
     >
-      <span className='pointer-events-none'>
+      <span className='farm-view window-view pointer-events-none'>
         <Pet
           state={shown}
           size={160}
@@ -75,7 +75,7 @@ export const PopPet = ({ pets, sample = false, wearOf = () => null, onPick }) =>
           wear={wearOf(state.address)}
         />
       </span>
-      <span className='font-display text-xl font-bold leading-tight'>
+      <span className='window-name font-display text-xl font-bold leading-tight'>
         {state.symbol}
         <span className='ml-2 text-sm' style={{ color: 'var(--ink-soft)' }}>
           {state.holding && bagValueText(state.holding)}
@@ -98,7 +98,7 @@ export const PopPet = ({ pets, sample = false, wearOf = () => null, onPick }) =>
         </span>
       )}
       <span className='line-clamp-3 text-sm font-bold leading-snug'>{shown.headline}</span>
-      <span className='mt-auto text-[10px]' style={{ color: 'var(--muted)' }}>
+      <span className='mt-auto text-[11px]' style={{ color: 'var(--muted)' }}>
         {position + 1} of {ordered.length} · {sample ? CREDIT.sample : CREDIT.live}
       </span>
     </button>

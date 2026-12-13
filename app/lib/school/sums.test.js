@@ -890,6 +890,9 @@ const petsOn = (day) => Object.values(demoCardsOn(day)).map((card) => card.state
 
 const utcDayOf = (day) => `2026-12-${ String(day).padStart(2, '0') }`
 
+// These fixtures and question seeds are identical in the coverage and arithmetic checks.
+const HABITATS = [...SAMPLE_DAYS.map((day) => [day, petsOn(day)]), [1, []]]
+
 // Every question each checked maker builds over the sample days, its own pets and, with no pets
 // at all, the example pets.
 const questionsOf = (id) => {
@@ -897,9 +900,7 @@ const questionsOf = (id) => {
   const make = LESSONS.find((lesson) => lesson.key === key)?.makers[name]
   if (!make) return []
 
-  const habitats = [...SAMPLE_DAYS.map((day) => [day, petsOn(day)]), [1, []]]
-
-  return habitats.flatMap(([day, pets]) => SEEDS.map((seed) => {
+  return HABITATS.flatMap(([day, pets]) => SEEDS.map((seed) => {
     return make(pets, utcDayOf(day), { rng: rngOf(`${ id }|${ day }|${ seed }`) })
   })).filter(Boolean)
 }
@@ -908,8 +909,10 @@ const questionsOf = (id) => {
  * The sums each question gets wrong, as lines: "trims.quarter: rest $111.66, sum 111.67 in
  * <why>". A template that no longer reads is a problem too, so a change to the words is caught.
  */
-const sumProblemsOf = (checks = CHECKS) => Object.entries(checks).flatMap(([id, check]) => {
-  return questionsOf(id).flatMap((question) => {
+const sumProblemsOf = (id, questions) => {
+  const check = CHECKS[id]
+
+  return questions.flatMap((question) => {
     const where = `in "${ question.prompt } ${ question.why }"`
 
     try {
@@ -920,7 +923,7 @@ const sumProblemsOf = (checks = CHECKS) => Object.entries(checks).flatMap(([id, 
       return [`${ id }: ${ error.message }`]
     }
   })
-})
+}
 
 // The idea cards that print a sum, checked the same way.
 const IDEA_CHECKS = {
@@ -1002,14 +1005,12 @@ describe('every printed sum', () => {
     expect(tagged).toEqual([])
   })
 
-  it('builds every checked maker on the sample days', () => {
-    const unbuilt = Object.keys(CHECKS).filter((id) => questionsOf(id).length === 0)
+  it.each(Object.keys(CHECKS))('builds and checks the printed sums of %s on every seed', (id) => {
+    const questions = questionsOf(id)
+    const problems = sumProblemsOf(id, questions)
 
-    expect(unbuilt).toEqual([])
-  })
-
-  it('comes out from the numbers it prints, in every maker, day and seed', () => {
-    expect([...new Set(sumProblemsOf())].slice(0, 30)).toEqual([])
+    expect(questions.length).toBeGreaterThan(0)
+    expect([...new Set(problems)].slice(0, 30)).toEqual([])
   })
 
   it('rounds half up, the way a person does', () => {

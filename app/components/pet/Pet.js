@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { MEALS } from '@/app/components/pet/lib/appetite'
-import { PetArt } from '@/app/components/pet/PetArt'
+import { LivePet } from '@/app/components/pet/sprite/LivePet'
 import { buzz, play } from '@/app/lib/sound'
 
 const REACTION_MS = 1500
@@ -128,7 +128,7 @@ const useMeal = (meal, onMealEnd) => {
  * @param {number} [props.size] Pixels, 56 to 320. Default 160
  * @param {boolean} [props.sulking] Turns its back on its owner
  * @param {{ size: 'crumb'|'snack'|'meal', key: number|string }|null} [props.meal] Set it after
- *   a feed goes through and it eats: the food flies in, it chomps, then a happy beat. Use
+ *   a feed goes through and it chews. Use
  *   mealSizeOf(usd) from pet/lib/appetite for the size ($1 crumb, $5 snack, $20 meal). Give a
  *   new key (like Date.now()) for every feed; the same key never plays twice. With reduced
  *   motion it shows a still "just ate" face for the same time
@@ -138,9 +138,8 @@ const useMeal = (meal, onMealEnd) => {
  * @param {() => void} [props.onPet] Called once per tap or stroke
  * @param {() => void} [props.onLuckyPat] Called on every tenth pat of a combo (pats less than
  *   1.2 s apart). Only a pet with `onPet` counts combos
- * @param {string|null} [props.wear] A look it wears, passed on to PetArt
+ * @param {string|null} [props.wear] A look it wears
  * @param {string} [props.className]
- * @param {boolean} [props.withStyles] Set false when the page renders PetStyles once
  */
 export const Pet = ({
   state,
@@ -152,8 +151,7 @@ export const Pet = ({
   onPet,
   onLuckyPat,
   wear = null,
-  className = '',
-  withStyles = true
+  className = ''
 }) => {
   const [reactionKey, setReactionKey] = useState(0)
   const [reacting, setReacting] = useState(false)
@@ -225,7 +223,7 @@ export const Pet = ({
       onPointerCancel={endStroke}
       onKeyDown={interactive ? onKeyDown : undefined}
     >
-      <PetArt
+      <LivePet
         state={state}
         size={size}
         sulking={sulking}
@@ -234,7 +232,6 @@ export const Pet = ({
         meal={eating}
         gift={gift}
         wear={wear}
-        withStyles={withStyles}
       />
       {combo.lucky > 0 && <LuckyBurst key={combo.lucky} />}
       {combo.count > 1 && <ComboBadge count={combo.count} />}

@@ -48,18 +48,18 @@ describe('rowLessonOf', () => {
   const path = [
     {
       lessons: [
-        { key: 'mood', title: 'Mood', open: true },
-        { key: 'pools', title: 'Pools', open: false }
+        { key: 'mood', title: 'Mood' },
+        { key: 'pools', title: 'Pools' }
       ]
     }
   ]
 
-  it('names the lesson for a row once it is open', () => {
+  it('names the lesson for a row, from the first day: no lesson is locked', () => {
     expect(rowLessonOf('change24h', path)).toEqual({ key: 'mood', title: 'Mood' })
+    expect(rowLessonOf('liquidity', path)).toEqual({ key: 'pools', title: 'Pools' })
   })
 
-  it('says nothing for a locked lesson, a row with no lesson, or no school', () => {
-    expect(rowLessonOf('liquidity', path)).toBe(null)
+  it('says nothing for a row with no lesson, or no school', () => {
     expect(rowLessonOf('gtScore', path)).toBe(null)
     expect(rowLessonOf('change24h', null)).toBe(null)
   })

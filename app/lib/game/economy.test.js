@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { demoHabitat } from '@/app/lib/demo'
 import { DAY } from '@/app/lib/format'
 import { newGameBook, petGameIn } from '@/app/lib/game/book'
+import { demoStartOf } from '@/app/lib/game/demo'
 import { levelOf, LEVEL_STARTS } from '@/app/lib/game/levels'
 import {
   answerWalkIn,
@@ -23,9 +24,10 @@ import { THINGS } from '@/app/lib/game/things'
 import { visitIn } from '@/app/lib/game/visit'
 import { utcDayOf } from '@/app/lib/pet/care'
 import { LESSONS } from '@/app/lib/school/lessons'
-import { isLessonDone, isLessonOpen, practicePickOf } from '@/app/lib/school/path'
+import { NEW_LESSONS_A_DAY, pathOf, practicePickOf, tourOf } from '@/app/lib/school/path'
 import { answerPetQuizIn } from '@/app/lib/school/petQuiz'
 import {
+  LESSON_TREATS,
   finishLessonIn,
   finishPlanIn,
   finishPracticeIn,
@@ -88,6 +90,9 @@ const roundOf = (key, misses) => {
 
 const TRIES_A_DAY = 2
 
+// Every lesson is open from the first day. These players take the lesson Next leads to and two
+// more: three new lessons a day, a unit's worth.
+
 // Gives treats to the pet closest to its next look first, as a careful player would.
 const feedAll = (world, pets) => {
   const day = utcDayOf(world.now)
@@ -131,13 +136,13 @@ const playDay = (start, player, day, rng) => {
   world = apply(world, openGiftIn(world))
   world = apply(world, greetIn(world, pets[0].address))
 
-  // A unit can open the moment the one before is done, so the lessons are played until none
-  // is open.
+  // The day's lessons in the order Next leads to them, until the day's three are passed or
+  // tried twice.
   const tries = {}
-  const openNow = () => LESSONS.filter((lesson) => {
-    return isLessonOpen(world.game.school, lesson.key, today) &&
-      !isLessonDone(world.game.school, lesson.key) &&
-      (tries[lesson.key] ?? 0) < TRIES_A_DAY
+  const openNow = () => tourOf(pathOf(world.game.school)).filter((lesson) => {
+    const hasRoom = lesson.key in tries || Object.keys(tries).length < NEW_LESSONS_A_DAY
+
+    return !lesson.done && hasRoom && (tries[lesson.key] ?? 0) < TRIES_A_DAY
   })
 
   let played = 0
@@ -221,12 +226,12 @@ const seasonOf = (player, length = DAYS) => {
 
 // The day each thing is bought by a player who spends every treat on the next thing, cheapest
 // first, as soon as it can. What a day earns does not hang on what was bought.
-const buyDaysOf = (season) => {
+const buyDaysOf = (season, petBudget = 0) => {
   const bought = {}
-  let bank = 0
+  let bank = season.initial ?? 0
 
   for (const { day, earned } of season.days) {
-    bank += earned
+    bank = Math.max(0, bank + earned - petBudget)
 
     for (const thing of THINGS.filter((item) => !bought[item.key])) {
       if (bank < thing.price) break
@@ -237,6 +242,23 @@ const buyDaysOf = (season) => {
   }
 
   return bought
+}
+
+// Isolate a short session. Start with the real sample balance and finish just one
+// new lesson a day. No gift, daily quiz, walk, guess or other rewards.
+const lessonDaysOf = (mistakes) => {
+  const start = demoStartOf({ care: {}, now: NOON })
+  let world = { ...start, pets: new Map() }
+  const days = LESSONS.map((_, index) => {
+    const before = world.game.treats
+    const { key } = tourOf(pathOf(world.game.school)).find((lesson) => !lesson.done)
+    world.now = NOON + index * DAY
+    world = apply(world, finishLessonIn(world, key, roundOf(key, mistakes)))
+
+    return { day: index + 1, earned: world.game.treats - before }
+  })
+
+  return { initial: start.game.treats, days }
 }
 
 describe('the treat economy over 30 sample days', () => {
@@ -278,12 +300,47 @@ describe('the treat economy over 30 sample days', () => {
     expect(buyDaysOf(careless).rainbow).toBeUndefined()
   })
 
+  it('measures how feeding competes with the first shop purchase', () => {
+    expect(buyDaysOf(careless).ball).toBe(5)
+    expect(buyDaysOf(careless, 2)).toEqual({ ball: 10, flowers: 26 })
+    expect(buyDaysOf(careless, 5)).toEqual({})
+    expect(buyDaysOf(careful, 2).rainbow).toBe(19)
+    expect(buyDaysOf(careful, 5).rainbow).toBe(23)
+    expect(buyDaysOf(careful, 10).rainbow).toBeUndefined()
+  })
+
+  it('compares short sessions with and without two treats a day for pets', () => {
+    const perfect = lessonDaysOf(0)
+    const oneMiss = lessonDaysOf(1)
+
+    expect(buyDaysOf(perfect).ball).toBe(2)
+    expect(buyDaysOf(perfect, 2).ball).toBe(4)
+    expect(buyDaysOf(oneMiss).ball).toBe(3)
+    expect(buyDaysOf(oneMiss, 2).ball).toBeUndefined()
+  })
+
   // The treehouse, the fountain and the balloon are what a month of treats saves up for.
   it('leaves the three big things for after the first month', () => {
     const bought = buyDaysOf(careful)
 
     expect(BIG_THINGS.map((key) => bought[key])).toEqual([undefined, undefined, undefined])
     expect(THINGS.at(-1).key).toBe('balloon')
+  })
+
+  // With every lesson open, a player can take all of them on the first day. Each pays once, so
+  // the day is big and the month is not: no more treats than three lessons a day earn in a week.
+  it('pays each lesson once, however fast a player goes', () => {
+    const start = { game: newGameBook(), care: {}, pets: new Map(), now: NOON }
+    const allAtOnce = LESSONS.reduce((world, lesson) => {
+      return { ...world, ...finishLessonIn(world, lesson.key, roundOf(lesson.key, 0)) }
+    }, start)
+
+    const again = LESSONS.reduce((world, lesson) => {
+      return { ...world, ...finishLessonIn(world, lesson.key, roundOf(lesson.key, 0)) }
+    }, allAtOnce)
+
+    expect(allAtOnce.game.treats).toBe(LESSONS.length * LESSON_TREATS.perfect)
+    expect(again.game.treats).toBe(allAtOnce.game.treats)
   })
 
   it('lists the numbers', () => {
@@ -296,37 +353,38 @@ describe('the treat economy over 30 sample days', () => {
 })
 
 // [sample day, careful earned, careless earned]. Update it on purpose when the pay changes.
+// Three new lessons a day in the order Next leads to them, so the path takes 7 days.
 // Practice takes the lesson whose next star is due first, so careful play earns a star
 // bonus (+2) on a few more days.
 const ECONOMY_SNAPSHOT = [
-  [1, 24, 1],
+  [1, 16, 1],
   [2, 26, 2],
-  [3, 26, 2],
+  [3, 27, 3],
   [4, 21, 1],
   [5, 26, 2],
   [6, 24, 3],
-  [7, 14, 2],
-  [8, 19, 4],
-  [9, 17, 4],
+  [7, 22, 3],
+  [8, 21, 4],
+  [9, 15, 4],
   [10, 16, 4],
-  [11, 17, 3],
+  [11, 19, 3],
   [12, 21, 3],
-  [13, 18, 2],
-  [14, 19, 1],
-  [15, 15, 0],
+  [13, 16, 2],
+  [14, 20, 2],
+  [15, 19, 0],
   [16, 16, 5],
-  [17, 21, 1],
+  [17, 19, 1],
   [18, 21, 3],
-  [19, 20, 6],
+  [19, 22, 6],
   [20, 15, 1],
-  [21, 21, 1],
-  [22, 20, 2],
-  [23, 15, 0],
+  [21, 19, 1],
+  [22, 22, 2],
+  [23, 17, 0],
   [24, 21, 4],
-  [25, 20, 7],
+  [25, 18, 7],
   [26, 19, 7],
-  [27, 21, 4],
+  [27, 23, 4],
   [28, 16, 2],
   [29, 19, 2],
-  [30, 19, 3]
+  [30, 21, 5]
 ]

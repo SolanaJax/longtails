@@ -1,12 +1,10 @@
+import { arcFrames } from '@/app/components/habitat/arc'
+
 // Things that fly across the screen: a treat to a pet, "+3" to the treat counter, "+1" to the
 // bond bar. Plain DOM on top of everything, so a flight can leave a sheet and land in the header.
 // With reduced motion nothing travels: the landing still happens, a moment later.
 
-const FLIGHT_MS = 620
-const QUIET_LAND_MS = 120
-
-// How high the arc rises over the straight line between the two points, in pixels.
-const ARC_LIFT = 70
+const FLIGHT_MS = 420
 
 const prefersLessMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -57,19 +55,6 @@ const shipOf = ({ node, text, icon = null }) => {
   return ship
 }
 
-const keyframesOf = (from, to) => {
-  const middle = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - ARC_LIFT }
-  const at = (point, scale) => `translate(${ point.x }px, ${ point.y }px) ` +
-    `translate(-50%, -50%) scale(${ scale })`
-
-  return [
-    { transform: at(from, 0.7), opacity: 0 },
-    { transform: at(from, 1.15), opacity: 1, offset: 0.15 },
-    { transform: at(middle, 1), opacity: 1, offset: 0.55 },
-    { transform: at(to, 0.8), opacity: 0.9 }
-  ]
-}
-
 /**
  * Flies a copy of `node` (or the text) from one place to another along a small arc, then calls
  * `onLand`. A place is an element or a DOMRect. Missing places land right away.
@@ -81,29 +66,40 @@ export const fly = ({ from, to, node = null, text = '', delay = 0, onLand }) => 
   if (typeof window === 'undefined') return land()
 
   if (!from || !to || prefersLessMotion()) {
-    setTimeout(land, delay + QUIET_LAND_MS)
+    queueMicrotask(land)
     return
   }
 
   const ship = shipOf({ node, text })
   document.body.appendChild(ship)
 
-  const animation = ship.animate(keyframesOf(centreOf(from), centreOf(to)), {
+  const bounds = ship.getBoundingClientRect()
+  const width = Math.round(bounds.width / 2)
+  const height = Math.round(bounds.height / 2)
+  const originOf = (element) => {
+    const { x, y } = centreOf(element)
+
+    return { x: x - width, y: y - height }
+  }
+
+  const animation = ship.animate(arcFrames(originOf(from), originOf(to)), {
     duration: FLIGHT_MS,
     delay,
-    easing: 'cubic-bezier(0.4, 0, 0.6, 1)',
     fill: 'both'
   })
 
-  animation.onfinish = () => {
+  const finish = () => {
     ship.remove()
     land()
   }
+
+  animation.onfinish = finish
+  animation.oncancel = finish
 }
 
 // How many copies fly for a gain, so a big gain looks big without filling the screen.
 const MAX_SHIPS = 6
-const SHIP_GAP_MS = 70
+const SHIP_GAP_MS = 55
 
 /**
  * A gain of `amount`: up to six copies of `node` fly one after another. `onEach(share)` runs as
@@ -135,21 +131,20 @@ export const flyMany = ({ amount, from, to, node, onLand, onEach }) => {
 export const popText = ({ at, text, icon = null }) => {
   if (typeof window === 'undefined' || !at) return
 
+  if (prefersLessMotion()) return
+
   const point = centreOf(at)
   const ship = shipOf({ text, icon })
   document.body.appendChild(ship)
 
-  const place = (dy, scale) => `translate(${ point.x }px, ${ point.y + dy }px) ` +
-    `translate(-50%, -50%) scale(${ scale })`
+  ship.style.left = `${ Math.round(point.x - ship.offsetWidth / 2) }px`
+  ship.style.top = `${ Math.round(point.y - ship.offsetHeight / 2) }px`
 
-  const frames = prefersLessMotion()
-    ? [{ transform: place(0, 1), opacity: 1 }, { transform: place(0, 1), opacity: 0 }]
-    : [
-      { transform: place(0, 0.7), opacity: 0 },
-      { transform: place(-10, 1.1), opacity: 1, offset: 0.2 },
-      { transform: place(-40, 1), opacity: 0 }
-    ]
+  const animation = ship.animate([
+    { transform: 'translateY(0)' },
+    { transform: 'translateY(-32px)' }
+  ], { duration: 640, easing: 'steps(8)', fill: 'both' })
 
-  const animation = ship.animate(frames, { duration: 900, easing: 'ease-out', fill: 'both' })
   animation.onfinish = () => ship.remove()
+  animation.oncancel = () => ship.remove()
 }

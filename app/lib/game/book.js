@@ -13,9 +13,7 @@ import { LADDER, LADDER_TWO } from '@/app/lib/plan/ladder'
 // gift, the last visit and each pet's play, keyed by mint. Pure: storage lives in
 // care/store.js, the rules in game/rules.js. Bond is not here: it lives in the care record.
 
-export const GAME_PREFIX = 'longtails:game:'
-
-export const gameKeyOf = (scope) => `${ GAME_PREFIX }${ scope }`
+export { GAME_PREFIX, gameKeyOf } from '@/app/lib/habitat/paths'
 
 // A guess says how a coin moves by tomorrow: up, flat or down (rules.js GUESS_LINE_PERCENT).
 export const GUESS_CHOICES = ['up', 'flat', 'down']
@@ -111,7 +109,9 @@ const isSeenMap = (value) => {
 }
 
 const isVisit = (value) => {
-  return isPlainObject(value) && isTime(value.at) && isMoodMap(value.moods) && isSeenMap(value.seen)
+  return isPlainObject(value) && isTime(value.at) &&
+    (value.realAt === undefined || isTime(value.realAt)) &&
+    isMoodMap(value.moods) && isSeenMap(value.seen)
 }
 
 const isMint = (value) => typeof value === 'string' && value.length > 0
@@ -153,6 +153,7 @@ const isPractice = (value) => {
 const isWelcome = (value) => {
   return isPlainObject(value) &&
     isTime(value.since) &&
+    (value.returning === undefined || isFlag(value.returning)) &&
     (value.news === undefined || isListOf(isNewsLine)(value.news)) &&
     isListOf(isMoodLine)(value.moods) &&
     isListOf(isGuessLine)(value.guesses) &&

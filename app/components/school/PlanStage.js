@@ -139,7 +139,6 @@ export const PlanPicker = (props) => {
                   state={pet.state}
                   size={PICK_PET}
                   wear={game.pets[pet.state.address]?.wear ?? null}
-                  withStyles={false}
                   className='pointer-events-none'
                 />
                 {pet.state.symbol}

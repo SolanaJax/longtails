@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { play } from '@/app/lib/sound'
 
 const COPIED_MS = 2500
 
@@ -18,6 +19,7 @@ export const ShareButton = ({ path, title, text, className = 'toy-button' }) => 
 
     try {
       await navigator.clipboard.writeText(url)
+      play('pickup')
       setCopied(true)
       setTimeout(() => setCopied(false), COPIED_MS)
     } catch {

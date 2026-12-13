@@ -23,12 +23,22 @@ export const clockOf = (game, now) => {
 
 // "Next day": the sample's clock moves on 24 hours.
 export const nextDayIn = (world) => {
-  const game = { ...world.game, sampleDays: world.game.sampleDays + 1 }
+  const game = { ...withRealVisit(world.game), sampleDays: world.game.sampleDays + 1 }
 
   return { game, care: world.care, change: { ok: true, day: sampleDayOf(game) } }
 }
 
 const daysFrom = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / DAY)
+
+// Older saves contain only sample time. Recover the real visit before the offset changes.
+const withRealVisit = (game) => {
+  const visit = game.lastVisit
+  if (!visit || visit.realAt !== undefined) return game
+
+  const offset = clockOf(game, 0)
+
+  return { ...game, lastVisit: { ...visit, realAt: visit.at - offset } }
+}
 
 /**
  * The sample opened at the real time `now`: on a new real UTC day it moves on one sample day,
@@ -40,13 +50,13 @@ const daysFrom = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 
 export const realDayIn = (game, now) => {
   const today = utcDayOf(now)
   const seen = game.sampleSeenDay ?? null
-  if (seen === today) return game
+  if (seen === today) return clockOf(game, 0) ? withRealVisit(game) : game
 
   const away = seen === null ? 0 : daysFrom(seen, today)
   if (away < 1) return { ...game, sampleSeenDay: today }
 
   return {
-    ...game,
+    ...withRealVisit(game),
     sampleSeenDay: today,
     sampleDays: game.sampleDays + 1,
     sampleBackDays: (game.sampleBackDays ?? 0) + away

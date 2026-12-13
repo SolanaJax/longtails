@@ -28,7 +28,7 @@ export const metadata = {
 export default function Page() {
   return (
     <main
-      className='flex min-h-screen flex-col gap-6 p-6'
+      className='pet-lab flex min-h-screen flex-col gap-6 p-3 sm:p-6'
       style={{ ...LAB_THEME, background: 'var(--lab-bg)', color: 'var(--lab-ink)' }}
     >
       <header className='flex flex-col gap-1'>

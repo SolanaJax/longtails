@@ -1,5 +1,8 @@
 'use client'
 
+import { HabitatThing } from '@/app/components/pet/HabitatThing'
+import { GiftIcon } from '@/app/components/sheet/DockIcons'
+import { FarmBanner } from '@/app/components/world/FarmBanner'
 import { useCallback, useState, useSyncExternalStore } from 'react'
 import { Pet } from '@/app/components/pet/Pet'
 import { Sheet } from '@/app/components/sheet/Sheet'
@@ -55,16 +58,19 @@ export const useIntro = () => {
 
 const STEPS = [
   {
+    place: 'barn',
     title: 'Each coin is a pet',
     text: 'Its face shows how the coin is doing today. The numbers are live from CoinGecko.'
   },
   {
+    place: 'gate',
     title: 'Tap a pet to check on it',
     text: 'A check-up tells you what is going on with the coin, in plain words.'
   },
   {
+    place: 'picnic',
     title: 'Do one small thing a day',
-    text: 'Follow NEXT at the top: a quiz, a walk or a short lesson. You earn treats and ' +
+    text: 'Tap NEXT for a quiz, a walk or a short lesson. You earn treats and ' +
       'learn to invest.'
   }
 ]
@@ -83,23 +89,57 @@ const Dots = ({ at }) => (
   </div>
 )
 
-/**
- * @param {{ states: Object[], onDone: () => void }} props states: the habitat's pets as it
- *   shows them, one picture per card
- */
-export const Intro = ({ states, onDone }) => {
+// The sample starts with a real game action. It uses today's pet and pays the usual bond.
+const FirstQuestion = ({ state, onDone, onPlay }) => (
+  <Sheet label='Meet your pets' onClose={onDone}>
+    <div className='farm-panel tour flex flex-col items-center gap-4 pb-6 text-center'>
+      <FarmBanner place='barn'>
+        <Pet state={state} size={144} />
+      </FarmBanner>
+      <h2 className='font-display text-3xl font-bold'>Can you read their faces?</h2>
+      <p className='max-w-sm text-base' style={{ color: 'var(--ink-soft)' }}>
+        These pets use made-up prices. The happier pet had the better day.
+        Get one question right to grow your bond.
+      </p>
+      <button
+        type='button'
+        className='toy-button toy-button-primary !min-h-[52px] w-full text-lg sm:w-56'
+        onClick={onPlay}
+      >
+        Try one question
+      </button>
+      <button type='button' className='toy-link min-h-11 font-bold' onClick={onDone}>
+        Explore the farm
+      </button>
+    </div>
+  </Sheet>
+)
+
+export const Intro = ({ states, onDone, demo = false, firstPet, onPlay }) => {
   const [at, setAt] = useState(0)
+  if (demo && firstPet) {
+    return <FirstQuestion state={firstPet} onDone={onDone} onPlay={onPlay} />
+  }
+
   const step = STEPS[at]
+  const text = demo && at === 0
+    ? 'These pets use made-up prices. Try a lesson or feed a pet with pretend money.'
+    : step.text
+
   const last = at === STEPS.length - 1
   const state = states[at % states.length]
 
   return (
     <Sheet label='How it works' onClose={onDone}>
-      <div className='flex flex-col items-center gap-4 px-6 pb-7 pt-10 text-center'>
-        <Pet state={state} size={128} withStyles={false} />
+      <div className='farm-panel tour flex flex-col items-center gap-4 pb-6 text-center'>
+        <FarmBanner place={step.place} key={step.place}>
+          {at === 1 && <HabitatThing thing='flowers' scale={3} />}
+          <Pet state={state} size={144} />
+          {last && <GiftIcon size={48} />}
+        </FarmBanner>
         <div className='flex min-h-28 flex-col gap-2'>
-          <h2 className='font-display text-2xl font-bold'>{step.title}</h2>
-          <p className='text-base' style={{ color: 'var(--ink-soft)' }}>{step.text}</p>
+          <h2 className='font-display text-3xl font-bold'>{step.title}</h2>
+          <p className='text-base' style={{ color: 'var(--ink-soft)' }}>{text}</p>
         </div>
         <Dots at={at} />
         <button

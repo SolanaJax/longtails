@@ -33,7 +33,7 @@ export const MoodJar = ({ value, px, onOpen }) => {
     <button
       type='button'
       aria-label={`Market mood: ${ label }, ${ value } of 100`}
-      className='absolute z-10 block leading-[0] transition-transform active:translate-y-[2px]'
+      className='mood-gauge absolute z-10 block leading-[0] transition-transform active:translate-y-[2px]'
       style={{ left: px * 3, top: px * TOP }}
       onClick={onOpen}
     >

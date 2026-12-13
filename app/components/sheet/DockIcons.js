@@ -23,6 +23,21 @@ const LEGEND = {
   u: PIXEL_COLOURS.purple
 }
 
+const CUP = [
+  '..kkkkkkkkk..',
+  'kkkYYYYYYYkkk',
+  'kYkYwyyyyGkYk',
+  'kykYyyyyyGkyk',
+  '.kkYyyyyyGkk.',
+  '..kkYyyyGkk..',
+  '....kkGkk....',
+  '.....kyk.....',
+  '....kYYYk....',
+  '...kkkkkkk...',
+  '...krYYYRk...',
+  '...kkkkkkk...'
+]
+
 const SUN = [
   '.....k.....',
   '.k...k...k.',
@@ -85,6 +100,8 @@ const GIFT = [
 const DOCK_PX = 3
 
 const Icon = ({ rows, px = DOCK_PX }) => <PixelArt rows={rows} legend={LEGEND} px={px} />
+
+export const CupIcon = ({ px = DOCK_PX }) => <Icon rows={CUP} px={px} />
 
 export const SunIcon = ({ px = DOCK_PX }) => <Icon rows={SUN} px={px} />
 
@@ -222,3 +239,31 @@ const BASKET = [
 ]
 
 export const BasketIcon = ({ px = DOCK_PX }) => <Icon rows={BASKET} px={px} />
+
+const ADDRESS = [
+  '..kkkkkkk..',
+  '..kwwwwkkk.',
+  '..kwkkwwwk.',
+  '..kwwwwwwk.',
+  '..kwkkkkwk.',
+  '..kwwwwwwk.',
+  '..kwkkkwwk.',
+  '..kwwwwwwk.',
+  '..kkkkkkkk.'
+]
+
+const WALLET = [
+  '...kkkkkk..',
+  '..kYYYYYk..',
+  '.kkkkkkkkk.',
+  '.kYyyyyyyk.',
+  '.kyyyykkkkk',
+  '.kyyyykbwwk',
+  '.kyyyykkkkk',
+  '.kGGGGGGGk.',
+  '.kkkkkkkkk.'
+]
+
+export const AddressIcon = () => <Icon rows={ADDRESS} px={2} />
+
+export const WalletIcon = () => <Icon rows={WALLET} px={2} />

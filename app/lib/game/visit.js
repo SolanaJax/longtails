@@ -25,9 +25,9 @@ import { dayNumberOf, withLadderTwoStarted } from '@/app/lib/school/rules'
 // whose first was all cleared before there was a second one.
 
 export const WELCOME_AFTER_MS = 6 * HOUR
+const RETURN_AFTER_MS = 7 * DAY
 
-// The screens call a visit at least this often while the habitat is open, so a long open tab
-// counts as being there.
+// Only a visible habitat counts as a visit.
 export const VISIT_EVERY_MS = 10 * MINUTE
 
 export const WELCOME_MOOD_LINES = 3
@@ -129,13 +129,14 @@ const guessLinesOf = (game) => {
     .map(([mint, petGame]) => ({ mint, ...petGame.result }))
 }
 
-const welcomeOf = (game, pets, now) => {
+const welcomeOf = (game, pets, now, returning = false) => {
   const gift = giftOf(game.gift, now)
   const news = newsLinesOf(game.lastVisit.seen, pets)
   const isWithoutNews = (line) => !news.some((item) => item.mint === line.mint)
 
   const welcome = {
     since: game.lastVisit.at,
+    ...(returning && { returning: true }),
     news,
     moods: moodLinesOf(game.lastVisit.moods, pets).filter(isWithoutNews),
     guesses: guessLinesOf(game),
@@ -146,7 +147,7 @@ const welcomeOf = (game, pets, now) => {
   const awayDay = now - game.lastVisit.at >= DAY
   if (lines > 0 || welcome.gift) return { ...welcome, quiet: false, line: null }
 
-  return awayDay
+  return awayDay || returning
     ? { ...welcome, quiet: true, line: WELCOME_QUIET_LINE }
     : null
 }
@@ -254,7 +255,7 @@ const seenPetsOf = (pets) => {
  * One visit to the habitat. `pets` is a Map of mint to pet state. Pets missing from this visit
  * keep their saved mood, since a habitat loads in waves. Returns the new game book.
  */
-export const visitIn = ({ game, care, pets, now }) => {
+export const visitIn = ({ game, care, pets, now, realNow = now }) => {
   if (pets.size === 0) return game
 
   const day = utcDayOf(now)
@@ -262,11 +263,22 @@ export const visitIn = ({ game, care, pets, now }) => {
   const noted = withPlayDayIn(seenPets, day)
   const plan = withLadderTwoStarted(noted.plan, dayNumberOf(day))
   const settled = resolveGuessesIn({ ...noted, plan }, pets, now)
-  const welcome = isWelcomeDue(settled, now) ? welcomeOf(settled, pets, now) : settled.welcome
+
+  // Seven presses of Next day are not a week away. Keep elapsed time separate from
+  // the sample clock, which advances just one day even after a long absence.
+  const previous = game.lastVisit?.realAt ?? game.lastVisit?.at
+  const returning = Number.isFinite(previous) && realNow - previous >= RETURN_AFTER_MS
+  const welcome = returning
+    ? welcomeOf(settled, pets, now, true)
+    : isWelcomeDue(settled, now) ? welcomeOf(settled, pets, now) : settled.welcome
+
   const moods = { ...settled.lastVisit?.moods, ...moodsOf(pets) }
   const seen = { ...settled.lastVisit?.seen, ...seenPetsOf(pets) }
 
-  return { ...settled, welcome, lastVisit: { at: now, moods, seen } }
+  const lastVisit = { at: now, moods, seen }
+  if (realNow !== now) lastVisit.realAt = realNow
+
+  return { ...settled, welcome, lastVisit }
 }
 
 // Closing the card takes the guesses it showed, so a result never waits on the pet for days

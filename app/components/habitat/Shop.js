@@ -1,5 +1,6 @@
 'use client'
 
+import { FarmBanner } from '@/app/components/world/FarmBanner'
 import { useEffect, useRef, useState } from 'react'
 import { flyMany, popText } from '@/app/components/habitat/flight'
 import { TreatCounter } from '@/app/components/habitat/TreatCounter'
@@ -14,7 +15,7 @@ import { play } from '@/app/lib/sound'
 // treats to the thing. Once the last buy has landed the shop closes, so the things drop into the
 // habitat, so a second buy right after the first is kept, never lost.
 
-const ART_SIZE = 80
+const ART_SIZE = 68
 
 // How long the bought card shows after the last buy lands before the shop closes.
 const CLOSE_AFTER_MS = 900
@@ -46,7 +47,7 @@ const CARD_CLASS = 'flex items-center gap-3 rounded-3xl border-2 p-3'
 
 const CARD_STYLE = { borderColor: 'var(--line)', background: 'var(--paper)' }
 
-const ART_CLASS = 'grid shrink-0 place-items-center rounded-2xl'
+const ART_CLASS = 'shop-tile grid shrink-0 place-items-center rounded-2xl'
 
 const ART_STYLE = { width: ART_SIZE + 12, height: ART_SIZE + 12, background: 'var(--grass)' }
 
@@ -124,7 +125,7 @@ const SavingFor = ({ saving }) => {
   )
 }
 
-const AskRow =({ item, onYes, onNo }) => (
+const AskRow = ({ item, onYes, onNo }) => (
   <span role='group' aria-label='Sure?' className='flex flex-col gap-2 pt-1'>
     <span className='text-sm font-extrabold'>{askLineOf(item)}</span>
     <span className='flex gap-2'>
@@ -239,16 +240,20 @@ export const Shop = ({ game, onClose, onBought }) => {
 
   return (
     <Sheet label='Shop' onClose={close}>
-      <div className='flex flex-col gap-3 px-5 pb-5'>
+      <div className='farm-panel stall flex flex-col gap-3 pb-5'>
+        <FarmBanner title='Shop' place='stall'>
+          <HabitatThing thing='flowers' scale={3} />
+          <HabitatThing thing='ball' scale={3} />
+          <HabitatThing thing='mushrooms' scale={3} />
+        </FarmBanner>
         <div className='flex items-center justify-between gap-3'>
-          <h2 className='font-display text-2xl font-bold'>Shop</h2>
+          <p className='text-sm font-bold' style={{ color: 'var(--ink-soft)' }}>
+            Things for the habitat. Yours for good.
+          </p>
           <span ref={counter}>
             <TreatCounter treats={game.treats} named />
           </span>
         </div>
-        <p className='text-sm font-bold' style={{ color: 'var(--ink-soft)' }}>
-          Things for the habitat. Yours for good.
-        </p>
         <SavingFor saving={game.things?.saving ?? null} />
         <ul className='flex flex-col gap-2' aria-label='Things'>
           {shop.map((item) => (

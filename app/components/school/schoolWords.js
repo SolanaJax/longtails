@@ -1,3 +1,4 @@
+import { prizeLine } from '@/app/lib/game/flame'
 import { formatChange, formatCount, formatPrice } from '@/app/lib/format'
 
 // Words and small sums for the school screens. Pure, so every case is tested. The lessons'
@@ -81,15 +82,6 @@ export const flameLineOf = ({ days, litToday }) => {
   return `Your flame rested. Still ${ count }. Do one goal to light it.`
 }
 
-const isOpenLesson = (lesson) => lesson.open && !lesson.done
-
-// The lesson to do next: the first open one not done, in path order, or null.
-export const nextLessonOf = (path) => {
-  const lessons = path.flatMap((unit) => unit.lessons)
-
-  return lessons.find(isOpenLesson)?.key ?? null
-}
-
 /**
  * The screens after a lesson: "Lesson done" always, then the unit reveal when a unit was
  * finished. Everything else (a new rank, the flame, the jar, a new game) is a line on one of
@@ -119,7 +111,10 @@ export const endLinesOf = (change, screen, rank) => {
 
   const rows = [
     { isMatch: newRank, line: () => `New rank: ${ rank.name }` },
-    { isMatch: flame, line: () => `${ change.milestone } day flame!` },
+    {
+      isMatch: flame,
+      line: () => `${ change.milestone } day flame! ${ prizeLine(change.milestone) }`
+    },
     { isMatch: jar, line: () => 'All three goals done. The jar opens tomorrow.' }
   ]
 
@@ -231,6 +226,33 @@ export const clueGivesAway = (question) => {
 }
 
 const COMBO_AT = 3
+
+// The number keys that answer: 1 to 7, as many as a chart has days.
+const NUMBER_KEYS = 7
+
+/**
+ * The place a number key picks, from 0, or null for any other key. A place past the question's
+ * own options picks nothing (keyValuesOf has no value there).
+ * @param {string} key A keydown's `key`
+ */
+export const keyPositionOf = (key) => {
+  const number = Number(key)
+  const isPick = Number.isInteger(number) && number >= 1 && number <= NUMBER_KEYS
+
+  return isPick ? number - 1 : null
+}
+
+/**
+ * The pet a number key places in an order question, from 0, or null: never while the "Leave?"
+ * check is up (`paused`), and never past the pets shown.
+ * @param {{ key: string, count: number, paused: boolean }} press
+ */
+export const orderKeyPositionOf = ({ key, count, paused }) => {
+  const position = keyPositionOf(key)
+  const isPlaced = !paused && position !== null && position < count
+
+  return isPlaced ? position : null
+}
 
 // "3 in a row!" from the third right answer in a row, or null.
 export const comboTextOf = (streak) => (streak >= COMBO_AT ? `${ streak } in a row!` : null)

@@ -1,5 +1,9 @@
 'use client'
 
+import { sendTreats, TreatCounter } from '@/app/components/habitat/TreatCounter'
+import { AnswerMark } from '@/app/components/world/AnswerMark'
+import { play } from '@/app/lib/sound'
+import { FarmBanner } from '@/app/components/world/FarmBanner'
 import { useState } from 'react'
 import { FrogBadge, WeatherFrog, moodOf } from '@/app/components/mood/WeatherFrog'
 import { PIXEL_COLOURS } from '@/app/components/pet/pixel/scale'
@@ -17,7 +21,7 @@ import {
 const MUTED = { color: 'var(--muted)' }
 const SOFT = { color: 'var(--ink-soft)' }
 
-const FROG = 200
+const FROG = 168
 const STRIP_HEIGHT = 96
 const DOT = 8
 const TODAY_DOT = 13
@@ -133,7 +137,7 @@ const Picks = ({ onPick, disabled }) => (
         className={PICK_CLASS}
         style={{ borderColor: 'var(--edge)', background: 'var(--paper)' }}
         disabled={disabled}
-        onClick={() => onPick(row.pick)}
+        onClick={(event) => onPick(row.pick, event.currentTarget)}
       >
         <FrogBadge value={row.value} size={36} className='shrink-0' />
         {row.words}
@@ -189,7 +193,12 @@ const paidRowsOf = (quiz) => {
 
 const Reveal = ({ quiz, symbol, result }) => (
   <>
-    {result && <p role='status' className='text-lg font-black'>{resultLineOf(result)}</p>}
+    {result && (
+      <p role='status' className='flex items-center gap-2 text-lg font-black'>
+        <AnswerMark right={result.right} />
+        {resultLineOf(result)}
+      </p>
+    )}
     <div className='flex flex-col gap-1'>
       <p className='text-sm font-bold' style={SOFT}>{QUIZ_WORDS.paidHead(symbol)}</p>
       <ul
@@ -208,10 +217,12 @@ const Quiz = ({ quiz, symbol, game }) => {
   const [result, setResult] = useState(null)
   const done = Boolean(result) || game.frogDone
 
-  const pick = (choice) => {
+  const pick = (choice, from) => {
     const right = isRightPick(quiz.answer, choice)
     const change = game.answerFrog({ right })
 
+    play(right ? 'right' : 'wrong')
+    sendTreats({ amount: change?.treats, from })
     setResult({ answer: quiz.answer, right, treats: change?.treats ?? 0 })
   }
 
@@ -269,11 +280,12 @@ export const MoodSheet = ({ mood, coin, game, onClose }) => {
   const quiz = mood.quiz?.coinId === coin.coinId ? mood.quiz : null
 
   return (
-    <Sheet label='Market mood' onClose={onClose}>
-      <div className='flex flex-col gap-5 px-5 pb-8 pt-1'>
-        <h2 className='font-display text-2xl font-bold'>Market mood</h2>
+    <Sheet label='Market mood' onClose={onClose} tools={<TreatCounter treats={game.treats} />}>
+      <div className='farm-panel weather-panel flex flex-col gap-4 pb-8'>
+        <FarmBanner title='Market mood' place='pond'>
+          <WeatherFrog value={mood.value} size={FROG} />
+        </FarmBanner>
         <div className='flex flex-col items-center gap-1.5 text-center'>
-          <WeatherFrog value={mood.value} size={FROG} className='mb-2' />
           <p className='text-xl font-black leading-tight'>{moodHeadOf(kind, mood.value)}</p>
           <p className='text-base font-bold' style={SOFT}>{MOOD_WORDS[kind]?.line}</p>
         </div>

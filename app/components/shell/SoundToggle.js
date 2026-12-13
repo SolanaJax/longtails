@@ -14,14 +14,8 @@ const subscribe = (listener) => {
 
 const soundOnServer = () => false
 
-const BUTTON_CLASS = 'pixel-box pixel-key grid h-10 w-10 shrink-0 place-items-center'
-
-const BUTTON_STYLE = {
-  '--px': '2px',
-  '--pb-bg': 'var(--paper)',
-  '--pb-edge': 'var(--pixel-edge)',
-  color: 'var(--ink)'
-}
+// The same key as the wallet button next to it, so the two stand at one height.
+const BUTTON_CLASS = 'toy-button w-11 shrink-0 !px-0'
 
 // Sound on or off, saved in the browser. Turning it on plays a small note, so you hear it works.
 export const SoundToggle = () => {
@@ -41,7 +35,6 @@ export const SoundToggle = () => {
       aria-label={muted ? 'Sound is off. Turn it on' : 'Sound is on. Turn it off'}
       title={muted ? 'Sound off' : 'Sound on'}
       className={BUTTON_CLASS}
-      style={BUTTON_STYLE}
     >
       <SpeakerIcon muted={muted} />
     </button>

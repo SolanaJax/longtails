@@ -49,7 +49,7 @@ const Ghost = ({ state, px, onOpen }) => (
       aria-label={`${ state.name } is a ghost. Open its sheet.`}
     >
       <span className='pet-art pointer-events-none block'>
-        <Pet state={state} size={tightSizeOf(px)} withStyles={false} />
+        <Pet state={state} size={tightSizeOf(px)} />
       </span>
       <span
         className='pet-tag pixel-box max-w-20 truncate px-1.5 text-center text-[11px] font-extrabold'
@@ -84,7 +84,7 @@ export const Graveyard = ({
   const canLayToRest = isOwner && !demo
 
   return (
-    <Ground grave px={px} className='px-3 pb-4 pt-3 sm:px-5'>
+    <Ground grave px={px} className='ranch-graves px-3 pb-4 pt-3 sm:px-5'>
       <Fence px={px} />
       <div className='mt-3 flex flex-wrap items-center justify-between gap-2'>
         <div className='pixel-box px-2 py-1' style={SIGN_STYLE}>

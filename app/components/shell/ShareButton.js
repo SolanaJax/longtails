@@ -1,5 +1,6 @@
 'use client'
 
+import { FarmBanner } from '@/app/components/world/FarmBanner'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Sheet } from '@/app/components/sheet/Sheet'
@@ -16,7 +17,7 @@ const LAYER_CLASS = 'relative z-[90]'
 
 const BUTTON_CLASSES = {
   normal: 'toy-button !min-h-10 !gap-1.5 !px-4 text-base',
-  small: 'toy-button !min-h-8 !gap-1 !px-2.5 !py-0.5 text-sm'
+  small: 'toy-button !min-h-11 !gap-1 !px-2.5 !py-0.5 text-sm'
 }
 
 const loadShare = async () => {
@@ -55,21 +56,18 @@ export const ShareIcon = () => (
     width='16'
     height='16'
     viewBox='0 0 12 12'
-    fill='none'
-    stroke='currentColor'
-    strokeWidth='1.8'
-    strokeLinecap='round'
-    strokeLinejoin='round'
+    fill='currentColor'
+    shapeRendering='crispEdges'
   >
-    <path d='M6 8V1.5M3.5 4 6 1.5 8.5 4M2 7v3.5h8V7' />
+    <path d='M5 0h2v1h1v1h1v1h1v2H8V4H7v4H5V4H4v1H2V3h1V2h1V1h1zM0 7h2v3h8V7h2v5H0z' />
   </svg>
 )
 
 const ShareLayer = ({ ShareSheet, card, wallet, onClose }) => createPortal(
   <div className={LAYER_CLASS}>
     <Sheet label='Share' onClose={onClose}>
-      <div className='flex flex-col gap-3 px-5 pb-5 pt-1 text-left'>
-        <h2 className='font-display text-2xl font-bold'>Share</h2>
+      <div className='farm-panel post-office flex flex-col gap-4 pb-4 text-left'>
+        <FarmBanner place='post' title='Share' />
         <ShareSheet card={card} wallet={wallet} />
       </div>
     </Sheet>

@@ -1,11 +1,13 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Pet } from '@/app/components/pet/Pet'
+import { LivePet } from '@/app/components/pet/sprite/LivePet'
 import { Sheet } from '@/app/components/sheet/Sheet'
 import { ShareButton } from '@/app/components/shell/ShareButton'
 import { useFriends } from '@/app/components/shell/useFriends'
+import { useSoundWhen } from '@/app/components/shell/useSoundWhen'
 import { HOUR, plural } from '@/app/lib/format'
 import { drawnStateOf, drawnWearOf } from '@/app/lib/share/draw'
 
@@ -14,7 +16,7 @@ import { drawnStateOf, drawnWearOf } from '@/app/lib/share/draw'
 // "Send one back": the thanks postcard (share/friends.js thanksCardOf) that counts for the friend.
 
 const TAG_CLASS = [
-  'pixel-box flex max-w-full flex-col items-center px-2 py-0.5',
+  'pet-tag pixel-box flex max-w-full flex-col items-center px-2 py-0.5',
   'text-xs font-extrabold leading-tight'
 ].join(' ')
 
@@ -49,7 +51,7 @@ const VisitorCard = ({ visitor, state, wear, now, onClose }) => {
   return createPortal(
     <Sheet label='Visiting' onClose={onClose}>
       <div className='flex flex-col items-center gap-3 px-5 pb-6 pt-1 text-center'>
-        <Pet state={state} size={120} wear={wear} withStyles={false} />
+        <Pet state={state} size={120} wear={wear} />
         <h2 className='font-display text-2xl font-bold'>{nameOf(visitor)} is visiting</h2>
         <p className='text-sm font-bold' style={{ color: 'var(--ink-soft)' }}>
           A friend sent their pet to say hello. It needs no care here.
@@ -68,29 +70,8 @@ const VisitorCard = ({ visitor, state, wear, now, onClose }) => {
   )
 }
 
-// After the arrival moment the pet walks in from the left, in pixel steps.
-const WALK_IN = [
-  { transform: 'translateX(-160px)', opacity: 0 },
-  { transform: 'translateX(0)', opacity: 1 }
-]
-
-const WALK_IN_TIMING = { duration: 900, easing: 'steps(9, end)' }
-
-const useWalkIn = (walkIn) => {
-  const art = useRef(null)
-
-  useEffect(() => {
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (!walkIn || still) return
-
-    art.current?.animate?.(WALK_IN, WALK_IN_TIMING)
-  }, [walkIn])
-
-  return art
-}
-
 /**
- * A guest's spot in the field, one more grid cell after the pets: the pet, its name and a tag
+ * A guest's spot in the field, after the pets: the pet, its name and a tag
  * under it ("Visiting", "Stray"). A tap calls `onOpen`, and `children` is the card it opened.
  * @param {{ label: string, name: string, tag: string, state: Object, wear?: string|string[]|null,
  *   size: number, walkIn?: boolean, onOpen: () => void, children?: React.ReactNode }} props
@@ -107,14 +88,13 @@ export const GuestSpot = ({
   onOpen,
   children
 }) => {
-  const art = useWalkIn(walkIn)
+  useSoundWhen(walkIn, 'hello')
 
   return (
-    <li className='flex justify-center'>
+    <>
       <button type='button' className={SPOT_CLASS} aria-label={label} onClick={onOpen}>
-        <span className='h-11' />
-        <span ref={art} className='pet-art pointer-events-none block'>
-          <Pet state={state} size={size} wear={wear} withStyles={false} />
+        <span className='pet-art pointer-events-none block'>
+          <LivePet state={state} size={size} wear={wear} />
         </span>
         <span className={TAG_CLASS} style={TAG_STYLE}>
           <span>{name}</span>
@@ -122,7 +102,7 @@ export const GuestSpot = ({
         </span>
       </button>
       {children}
-    </li>
+    </>
   )
 }
 

@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { FlameIcon } from '@/app/components/pet/Icons'
 import { useOwnKeys } from '@/app/components/sheet/WalkOverlay'
 import { ShareButton } from '@/app/components/shell/ShareButton'
+import { prizeLine } from '@/app/lib/game/flame'
 import { play } from '@/app/lib/sound'
 
 // A day flame milestone ("7 day flame!") from any action: a guess, a walk. It shows after that
@@ -50,7 +51,7 @@ export const FlameCard = ({ days, children }) => (
     </span>
     <p className='font-display text-3xl font-bold'>{days} day flame!</p>
     <p className='text-sm font-bold' style={{ color: 'var(--ink-soft)' }}>
-      {days} days with at least one goal done.
+      {prizeLine(days)} for {days} days of play.
     </p>
     {children}
   </div>

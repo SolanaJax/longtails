@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { PlanRun } from '@/app/components/plan/PlanRun'
 import { HeadToHead, NotCounted, isCounted } from '@/app/components/share/HeadToHead'
 import { ShareSheet } from '@/app/components/share/ShareSheet'
-import { LOGO_STATE } from '@/app/components/shell/LogoPet'
+import { LOGO_STATE } from '@/app/lib/share/logoState'
 import { dailyRevealOf } from '@/app/lib/daily'
 import { buysOf, paidOfBuys } from '@/app/lib/share/buys'
 import {

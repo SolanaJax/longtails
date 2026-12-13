@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { pretendBuyOf } from '@/app/lib/pet/meals'
+import { play } from '@/app/lib/sound'
 
 // How long the pretend feed "waits for the network", so the steps read like the real one.
 const PRETEND_SEND_MS = 1_200
@@ -35,6 +36,7 @@ export const useSampleFeed = ({ mint, priceUsd, liquidityUsd = null, onFed }) =>
 
     timer.current = setTimeout(() => {
       setStep({ kind: 'finished', outcome: 'confirmed', quote })
+      play('feed')
       onFed({
         outcome: 'confirmed',
         signature: null,

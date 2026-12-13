@@ -419,7 +419,7 @@ describe('the card view', () => {
   it('draws the unit\'s hat, the calendar hat, and nothing on a ghost', () => {
     const view = (card) => cardViewOf(codeOf(card))
 
-    expect(view({ kind: 'unit', unit: 1, pet: SAMPLE_PET }).wear).toBe('chefHat')
+    expect(view({ kind: 'unit', unit: 1, pet: SAMPLE_PET }).wear).toBe('gradCap')
     expect(view({ kind: 'ladder', ladder: 1, pet: SAMPLE_PET }).wear).toBe('calendarHat')
     expect(view({ kind: 'level', pet: { ...SAMPLE_PET, wear: 'crown' } }).wear).toBe('crown')
     expect(view({ kind: 'ghost', down: 9, pet: { ...ghostOf(SAMPLE_PET), wear: 'crown' } }).wear)

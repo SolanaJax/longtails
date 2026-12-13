@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import { outcomeOf } from '@/app/lib/solana/status'
+import { describe, expect, it, vi } from 'vitest'
+import { getRpc } from '@/app/lib/solana/rpc'
+import { checkSignatures, outcomeOf } from '@/app/lib/solana/status'
 
 describe('outcomeOf', () => {
   const base = { status: null, blockHeight: 1_000n, lastValidBlockHeight: 1_000n }
@@ -31,4 +32,25 @@ describe('outcomeOf', () => {
   it('keeps waiting when the expiry is unknown', () => {
     expect(outcomeOf({ ...base, blockHeight: 9_999n, lastValidBlockHeight: null })).toBe('pending')
   })
+})
+
+vi.mock('@/app/lib/solana/rpc', () => ({ getRpc: vi.fn() }))
+
+it('only reads height for a missing signature with a known expiry', async () => {
+  const confirmed = { confirmationStatus: 'confirmed', err: null }
+  const signatures = ['1'.repeat(64)]
+  const getBlockHeight = vi.fn(() => ({ send: async () => 2000n }))
+  const check = async (status, lastValidBlockHeight) => {
+    const getSignatureStatuses = () => ({ send: async () => ({ value: [status] }) })
+    getRpc.mockReturnValue({ getBlockHeight, getSignatureStatuses })
+    const [result] = await checkSignatures({ signatures, lastValidBlockHeight })
+
+    return result.outcome
+  }
+
+  expect(await check(confirmed, 1000n)).toBe('confirmed')
+  expect(await check(null, null)).toBe('pending')
+  expect(getBlockHeight).not.toHaveBeenCalled()
+  expect(await check(null, 1000n)).toBe('expired')
+  expect(getBlockHeight).toHaveBeenCalledTimes(1)
 })

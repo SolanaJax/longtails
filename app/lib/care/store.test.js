@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { keyOf } from '@/app/lib/care/book'
-import { hasGame, readBook, readGame, subscribe, writeGame } from '@/app/lib/care/store'
+import {
+  hasGame, hasUnsaved, readBook, readGame, retrySave, subscribe, writeGame
+} from '@/app/lib/care/store'
 import { newGameBook } from '@/app/lib/game/book'
 
 const RECORD = {
@@ -104,5 +106,32 @@ describe('care store', () => {
     writeGame('full', newer)
 
     expect(readGame('full').treats).toBe(1)
+  })
+
+  it('warns when storage itself is blocked and can retry the latest progress', () => {
+    const storage = window.localStorage
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get: () => { throw new Error('Blocked') }
+    })
+
+    writeGame('blocked', { ...newGameBook(), treats: 9 })
+    expect(hasUnsaved('blocked')).toBe(true)
+    expect(hasUnsaved('other')).toBe(false)
+    Object.defineProperty(window, 'localStorage', { value: storage })
+    expect(readGame('blocked').treats).toBe(9)
+    retrySave('blocked')
+    expect(hasUnsaved('blocked')).toBe(false)
+    expect(readGame('blocked').treats).toBe(9)
+  })
+
+  it('does not resurrect a cleared book from memory', () => {
+    const stop = subscribe(() => {})
+    writeGame('cleared', { ...newGameBook(), treats: 42 })
+    window.localStorage = fakeWindow().localStorage
+    window.dispatchEvent(storageEvent(null))
+    expect(hasGame('cleared')).toBe(false)
+    expect(readGame('cleared')).toEqual(newGameBook())
+    stop()
   })
 })

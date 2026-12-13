@@ -13,6 +13,7 @@ import { feedResultOf, holdsSheet } from '@/app/components/flows/results'
 import { isPast, useExpired } from '@/app/components/flows/useExpiry'
 import { FEED_AMOUNT_RULE, FEED_INTRO, FEED_QUOTE_LIFETIME } from '@/app/components/flows/words'
 import { useHoldSheet } from '@/app/components/sheet/Sheet'
+import { play } from '@/app/lib/sound'
 import { feedUsdOf } from '@/app/lib/solana/amounts'
 import { FEED_LIMITS, QUOTE_LIFETIME_MS } from '@/app/lib/solana/constants'
 import { feedTransactionProblem } from '@/app/lib/solana/inspect'
@@ -197,6 +198,7 @@ export const useFeed = ({ mint, onFed }) => {
     })
 
     setStep({ kind: 'finished', built, signature, outcome })
+    play(outcome === 'confirmed' ? 'feed' : 'nope')
     onFed?.(feedResultOf({ outcome, signature, mint, quote: built.quote }))
   }
 
@@ -214,6 +216,7 @@ export const useFeed = ({ mint, onFed }) => {
       const unsure = sent !== false
 
       setStep({ kind: unsure ? 'unsure' : 'failed', message })
+      play('nope')
       if (unsure) onFed?.(feedResultOf({ outcome: 'unknown', mint, quote: step.built.quote }))
     } finally {
       busy.current = false

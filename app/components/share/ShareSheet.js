@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useState, useSyncExternalStore } from 'react'
 import { IMAGE_SIZE, postTextOf, shareUrlOf, xIntentOf } from '@/app/lib/share/links'
 import { codeOf } from '@/app/lib/share/payload'
+import { play } from '@/app/lib/sound'
 import { shortAddress } from '@/app/lib/solana/address'
 
 // What a screen shows to share a card: the picture that will show on X, and the ways to send
@@ -110,6 +111,7 @@ export const ShareSheet = ({ card, wallet = null }) => {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url)
+      play('pickup')
       showFlash('Link copied')
     } catch {
       window.prompt('Copy this link', url)

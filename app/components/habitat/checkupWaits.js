@@ -76,4 +76,8 @@ export const withoutConditions = (state) => ({ ...state, conditions: [] })
  * @param {Object} state
  * @param {string} words checkupWordsOf
  */
-export const waitingStateOf = (state, words) => ({ ...withoutConditions(state), headline: words })
+export const waitingStateOf = (state, words) => ({
+  ...withoutConditions(state),
+  headline: words,
+  vitals: state.vitals?.filter((row) => row.key !== 'change24h')
+})

@@ -1,5 +1,7 @@
 'use client'
 
+import { sendTreats, TreatCounter } from '@/app/components/habitat/TreatCounter'
+import { FarmBanner } from '@/app/components/world/FarmBanner'
 import Link from 'next/link'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -53,18 +55,25 @@ const StrayCard = ({ stray, game, onClose }) => {
   const { state } = stray
   const asks = Boolean(question) && (Boolean(result) || !game.strayDone)
 
-  const answer = (right) => {
+  const answer = (right, from) => {
     const change = game.answerStray({ right })
+    sendTreats({ amount: change?.treats, from })
     setResult({ right, treats: change?.treats ?? 0 })
 
     return { bond: 0 }
   }
 
   return createPortal(
-    <Sheet label={STRAY_WORDS.label} onClose={onClose}>
-      <div className='flex flex-col items-center gap-3 px-5 pb-6 pt-1 text-center'>
-        <Pet state={state} size={120} withStyles={false} />
-        <h2 className='font-display text-2xl font-bold'>{STRAY_WORDS.title(state.symbol)}</h2>
+    <Sheet
+      label={STRAY_WORDS.label}
+      onClose={onClose}
+      tools={<TreatCounter treats={game.treats} />}
+    >
+      <div className='farm-panel stray-panel flex flex-col items-center gap-3 pb-6 text-center'>
+        <FarmBanner place='gate'>
+          <Pet state={state} size={120} />
+        </FarmBanner>
+        <h2 className='font-display text-3xl font-bold'>{STRAY_WORDS.title(state.symbol)}</h2>
         <p className='text-sm font-bold' style={SOFT}>{STRAY_WORDS.about(state.name)}</p>
         <Facts stray={stray} />
         {asks && <p className='text-sm font-bold' style={SOFT}>{STRAY_WORDS.ask}</p>}

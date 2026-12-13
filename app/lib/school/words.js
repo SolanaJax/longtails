@@ -64,8 +64,8 @@ export const CHECKUP_QUIZ = {
 }
 
 export const UNIT_TITLES = [
-  'Buying well',
   'Read your pet',
+  'Buying well',
   'Can you get out?',
   'Selling well',
   'Staying calm',
@@ -146,6 +146,9 @@ export const nextStarLine = ({ star, needDays, inDays, playedToday }) => {
 
 export const TRUE_FALSE = { true: 'True', false: 'False' }
 
+// A chart question's why: the day and its move, then the runner-up, so the gap can be seen.
+const chartNextLine = (next) => (next ? ` Next was ${ next.date }: ${ next.change }.` : '')
+
 // The faces, as the pets wear them.
 export const FACE_WORDS = {
   ecstatic: 'Dancing',
@@ -182,6 +185,24 @@ export const MOOD = {
     prompt: ({ name, other }) => `Who had the better day, ${ name } or ${ other }? Read their faces.`,
     voice: ({ other }) => `Who had the better day, me or ${ other }? Read our faces.`,
     why: ({ lines }) => `${ listOf(lines) } The happier face had the better day.`
+  },
+  faceOrder: {
+    prompt: 'Put them in order by their last 24 hours, the best first. Read their faces.',
+    why: ({ lines }) => `${ listOf(lines) } The happier the face, the better the last 24 hours.`
+  },
+  chartBest: {
+    prompt: ({ name, days }) => {
+      return `The line is ${ name }'s price over its last ${ days } days. Tap its best day: ` +
+        'the one it rose the most.'
+    },
+    voice: ({ days }) => {
+      return `The line is my price over my last ${ days } days. Tap my best day: the one I rose ` +
+        'the most.'
+    },
+    why: ({ name, date, size, next }) => {
+      return `${ date }: ${ name } rose ${ size }, the steepest step up on the chart.` +
+        `${ chartNextLine(next) } A face shows one day. The line shows them in a row.`
+    }
   },
   isUp: {
     prompt: ({ name }) => `${ name } costs more now than 24 hours ago.`,
@@ -339,6 +360,19 @@ export const SIZE = {
         'is $500K: the same percent is far more dollars on a bigger coin.'
     }
   },
+  supply: {
+    prompt: 'A coin has 500M coins out. Its makers can put out 500M more later. If its worth ' +
+      'in all stays the same, what happens to the price of one coin?',
+    options: {
+      halves: 'It halves: the same worth over twice the coins',
+      same: 'Nothing: new coins do not touch the ones already out',
+      doubles: 'It doubles: twice the coins make the coin twice as big'
+    },
+    why: () => {
+      return 'Market cap is price times coins out. The same worth over twice the coins is ' +
+        'half the price each. Not every coin has all its coins out yet.'
+    }
+  },
   note: ({ price, coins }) => `${ price } a coin, ${ coins } coins out`,
   idea: ({ name, cap }) => {
     return 'Market cap is one coin\'s price times the coins out, so a cheap coin can still be ' +
@@ -353,6 +387,13 @@ export const SIZE = {
     prompt: 'Which one is the smaller coin, worth less in all?',
     why: ({ lines }) => listOf(lines),
     line: ({ name, cap }) => `${ name }: ${ cap }`
+  },
+  capOrder: {
+    prompt: 'Put them in order, the coin worth the most in all first. K is a thousand, M is a ' +
+      'million, B is a billion.',
+    note: ({ cap }) => `Worth ${ cap } in all`,
+    line: ({ name, cap }) => `${ name }: ${ cap }`,
+    why: ({ lines }) => `${ listOf(lines) } 1B is 1,000M, and 1M is 1,000K.`
   },
   overBillion: {
     prompt: ({ name, price, coins }) => {
@@ -784,6 +825,19 @@ export const DIPS = {
 
       return `${ name } is ${ change }${ scaled }. Here down 8% or more is a dip, and down 24% or ` +
         'more is a crash. Nobody knows where a crash lands.'
+    }
+  },
+  chartWorst: {
+    prompt: ({ name, days }) => {
+      return `The line is ${ name }'s price over its last ${ days } days. Tap the day it fell ` +
+        'the most.'
+    },
+    voice: ({ days }) => {
+      return `The line is my price over my last ${ days } days. Tap the day I fell the most.`
+    },
+    why: ({ name, date, size, next }) => {
+      return `${ date }: ${ name } fell ${ size }, the steepest step down on the chart.` +
+        `${ chartNextLine(next) } The steeper the step, the bigger the day's move.`
     }
   },
   fellMore: {
@@ -1396,6 +1450,20 @@ export const SWINGS = {
     },
     why: ({ change, worth }) => `$50 and ${ change } of it is ${ worth }.`
   },
+  chartSwing: {
+    prompt: ({ name, days }) => {
+      return `The line is ${ name }'s price over its last ${ days } days. Tap the day it swung ` +
+        'the most, up or down.'
+    },
+    voice: ({ days }) => {
+      return `The line is my price over my last ${ days } days. Tap the day I swung the most, ` +
+        'up or down.'
+    },
+    why: ({ name, date, change, next }) => {
+      return `${ date }: ${ name } moved ${ change }, the steepest step on the chart, up or ` +
+        `down.${ chartNextLine(next) } A big swing one day says nothing for sure about the next.`
+    }
+  },
   swungMore: {
     prompt: 'Which one swung more today? Read their faces.',
     why: ({ lines }) => listOf(lines)
@@ -1945,6 +2013,19 @@ export const STABLECOINS = {
     },
     why: () => 'A stablecoin aims to stay at $1. Staying still is the point, so it is not for ' +
       'growing.'
+  },
+  stockToken: {
+    prompt: 'A tokenized stock is a token made to follow the price of a company\'s share. ' +
+      'What does that say about its price?',
+    options: {
+      drifts: 'It aims for the share\'s price, but trades can move it off',
+      same: 'It is the share itself, so the two prices can never differ',
+      dollar: 'It stays at $1, since every token that follows a price does'
+    },
+    why: () => {
+      return 'A tokenized stock aims for a share\'s price the way a stablecoin aims for $1. ' +
+        'It trades in its own pools, so it can drift, and it rises and falls with the share.'
+    }
   },
   pegMeans: {
     prompt: 'A stablecoin is meant to stay at $1. What does that say about its price?',

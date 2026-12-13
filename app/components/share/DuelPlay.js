@@ -5,7 +5,7 @@ import { StampIcon } from '@/app/components/pet/Icons'
 import { PlanRun } from '@/app/components/plan/PlanRun'
 import { HeadToHead, NotCounted, isCounted } from '@/app/components/share/HeadToHead'
 import { ShareSheet } from '@/app/components/share/ShareSheet'
-import { LOGO_STATE } from '@/app/components/shell/LogoPet'
+import { LOGO_STATE } from '@/app/lib/share/logoState'
 import { buysOf } from '@/app/lib/share/buys'
 import { drawnStateOf, drawnWearOf } from '@/app/lib/share/draw'
 import {

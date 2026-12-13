@@ -22,7 +22,8 @@ const REASON_NEEDS = ['meal', 'skip']
 
 const BUBBLE_CLASS = 'relative flex flex-col gap-3 rounded-3xl border-[2.5px] px-4 pb-4 pt-3'
 
-const TAIL_CLASS = 'absolute -top-[9px] left-9 h-4 w-4 rotate-45 border-l-[2.5px] border-t-[2.5px]'
+const TAIL_CLASS = 'pixel-tail pixel-tail-up left-9'
+const TAIL_STYLE = { '--tail-bg': 'var(--ask-bg)', '--tail-edge': 'var(--ask-edge)' }
 
 const Bubble = ({ children }) => (
   <div
@@ -32,7 +33,7 @@ const Bubble = ({ children }) => (
     <span
       aria-hidden='true'
       className={TAIL_CLASS}
-      style={{ background: 'var(--ask-bg)', borderColor: 'var(--ask-edge)' }}
+      style={TAIL_STYLE}
     />
     {children}
   </div>
@@ -42,7 +43,7 @@ const Bubble = ({ children }) => (
 // The pet's one current need, in its own words, with one main button.
 const Ask = ({ need, ask, symbol, reason, canLayToRest, onAct, onAnyway }) => (
   <Bubble>
-    <p className='text-xs font-extrabold uppercase tracking-wide opacity-60'>
+    <p className='text-xs font-extrabold uppercase tracking-wide opacity-80'>
       {symbol} says
     </p>
     <p className='font-display -mt-2 text-xl font-bold leading-snug'>

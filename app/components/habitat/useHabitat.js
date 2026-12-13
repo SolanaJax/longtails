@@ -1,9 +1,12 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { isWaiting } from '@/app/lib/care/book'
 import { DEMO_WALLET, demoHabitat } from '@/app/lib/demo'
-import { useSampleDay } from '@/app/lib/game'
+import { readGame, subscribe } from '@/app/lib/care/store'
+import { clockOf, sampleDayOf } from '@/app/lib/game/sample'
+import { useNow } from '@/app/lib/useNow'
+import { pollWhileVisible } from '@/app/lib/visiblePoll'
 import { keepPalettes } from '@/app/lib/habitat/keep'
 import { plainMessage, readLines, serverError } from '@/app/lib/lines'
 
@@ -47,7 +50,11 @@ const errorOf = async (response) => {
  * say when check-ups take unusually long.
  */
 export const useHabitat = (wallet, { demo = false } = {}) => {
-  const sampleDay = useSampleDay(demo ? DEMO_WALLET : null)
+  const realNow = useNow()
+  const saved = () => demo ? readGame(DEMO_WALLET) : null
+  const game = useSyncExternalStore(subscribe, saved, () => null)
+  const sampleDay = sampleDayOf(game)
+  const now = demo && realNow !== null ? clockOf(game, realNow) : realNow
   const sample = useMemo(() => (demo ? demoHabitat(sampleDay) : null), [demo, sampleDay])
   const [loaded, setHabitat] = useState(null)
   const habitat = demo ? sample : loaded
@@ -57,7 +64,6 @@ export const useHabitat = (wallet, { demo = false } = {}) => {
   const [startedAt, setStartedAt] = useState(null)
   const busy = useRef(false)
   const catchUps = useRef(0)
-  const timer = useRef(null)
   const abort = useRef(null)
   const latest = useRef(null)
 
@@ -74,12 +80,14 @@ export const useHabitat = (wallet, { demo = false } = {}) => {
     abort.current = controller
 
     const onLine = (line) => {
+      if (controller.signal.aborted) return
       if (line.error) throw serverError(line.error)
 
       latest.current = keepPalettes(latest.current, line)
       setHabitat(latest.current)
       setError(null)
       setStartedAt((first) => first ?? Date.now())
+      setLoadedAt(Date.now())
     }
 
     try {
@@ -91,9 +99,8 @@ export const useHabitat = (wallet, { demo = false } = {}) => {
       if (!response.ok) throw serverError(await errorOf(response))
 
       await readLines(response, onLine)
-      setLoadedAt(Date.now())
     } catch (problem) {
-      if (problem.name !== 'AbortError') setError(plainMessage(problem, LOAD_FAILED))
+      if (!controller.signal.aborted) setError(plainMessage(problem, LOAD_FAILED))
     } finally {
       if (abort.current === controller) {
         busy.current = false
@@ -132,38 +139,23 @@ export const useHabitat = (wallet, { demo = false } = {}) => {
       return catchUps.current === 1 ? FIRST_CATCH_UP_MS : CATCH_UP_MS
     }
 
-    const schedule = () => {
-      clearTimeout(timer.current)
-
-      timer.current = setTimeout(async () => {
-        if (document.visibilityState === 'visible') await reload()
-
-        schedule()
-      }, nextWait())
-    }
-
-    const onVisible = () => {
-      const stale = Date.now() - (latest.current?.updatedAt ?? 0) > POLL_MS
-      if (document.visibilityState === 'visible' && stale) reload()
-    }
-
-    const start = async () => {
-      await load()
-      schedule()
-    }
-
-    start()
-    document.addEventListener('visibilitychange', onVisible)
+    const stop = pollWhileVisible(() => latest.current ? reload() : load(), nextWait)
 
     return () => {
-      clearTimeout(timer.current)
+      stop()
       abort.current?.abort()
-      document.removeEventListener('visibilitychange', onVisible)
+
+      // The stopped load only says it is done a moment later. React can start this effect again
+      // before that (always in dev, and when a kept page is shown again), and that load must run.
+      busy.current = false
     }
   }, [demo, load, reload])
 
   return {
     habitat,
+    now,
+    realNow,
+    sampleDay,
     error,
     loading,
     loadedAt,

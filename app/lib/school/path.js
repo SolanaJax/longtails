@@ -3,10 +3,9 @@ import { SCHOOL_LOOKS } from '@/app/lib/game/levels'
 import { LESSONS } from '@/app/lib/school/lessons'
 import { RANK_NAMES, UNIT_TITLES, nextStarLine } from '@/app/lib/school/words'
 
-// The path: seven units of three lessons. Units 1 and 2 are both for the first day: unit 1 is
-// open from the start and unit 2 the moment unit 1 is done. From unit 3 a unit opens on the UTC
-// day after the one before it was done, so a new unit comes each day. Lessons inside an open
-// unit go in any order. Pure: progress comes in as the game book's `school` part,
+// The path: seven units of three lessons, every one open from the start, in any order. The
+// lesson the game leads to next goes round the units (tourOf), so lessons in a row are about
+// different things. Pure: progress comes in as the game book's `school` part,
 // { lessons: { [key]: { days, firstDay, lastDay, perfect } }, quizDay, missed, asked }, and the
 // day as 'YYYY-MM-DD' (the sample's own day in the sample).
 
@@ -23,16 +22,24 @@ export const STAR_DAYS = [1, 3, 10]
 
 export const PLAN_LESSON = 'plans'
 
-export const UNIT_COUNT = UNIT_TITLES.length
+// The game leads to this many new lessons a day at most: the day's lesson and two bonus ones.
+// The school itself opens any lesson, any day.
+export const NEW_LESSONS_A_DAY = 3
 
-// Units up to this one open the moment the unit before is done, with no day to wait.
-const SAME_DAY_UNITS = 2
+export const UNIT_COUNT = UNIT_TITLES.length
 
 const keysOfUnit = (unit) => {
   return LESSONS.filter((lesson) => lesson.unit === unit).map((lesson) => lesson.key)
 }
 
 export const isLessonDone = (school, key) => (school.lessons[key]?.days ?? 0) > 0
+
+// How many lessons were finished for the first time on this day.
+export const newLessonsOn = (school, day) => {
+  const isNewThatDay = (lesson) => lesson.firstDay === day
+
+  return Object.values(school.lessons ?? {}).filter(isNewThatDay).length
+}
 
 export const doneKeysOf = (school) => {
   return LESSONS.map((lesson) => lesson.key).filter((key) => isLessonDone(school, key))
@@ -42,45 +49,26 @@ export const isUnitDone = (school, unit) => {
   return keysOfUnit(unit).every((key) => isLessonDone(school, key))
 }
 
-// The day a unit was done: the last first finish of its lessons. Null when it is not done, or
-// when a lesson was finished before first days were kept (long ago, so it counts as open).
-const unitDoneDayOf = (school, unit) => {
-  if (!isUnitDone(school, unit)) return null
+/**
+ * The order the game leads through the lessons: the first lesson of each unit in turn, then
+ * the second of each, then the third. So the first seven lessons are seven different ideas,
+ * and a lesson still comes after the ones before it in its own unit.
+ * @param {{ lessons: Object[] }[]} units Units in path order, each with its lessons in order
+ * @returns {Object[]} The lessons, in tour order
+ */
+export const tourOf = (units) => {
+  const longest = Math.max(0, ...units.map((unit) => unit.lessons.length))
+  const turns = Array.from({ length: longest }, (unused, turn) => turn)
 
-  const days = keysOfUnit(unit).map((key) => school.lessons[key].firstDay ?? null)
-  if (days.includes(null)) return null
-
-  return days.reduce((last, day) => (day > last ? day : last))
+  return turns.flatMap((turn) => units.map((unit) => unit.lessons[turn]).filter(Boolean))
 }
 
 /**
- * Why a unit is locked on `day`: 'previous' while the unit before is not done, 'tomorrow' on
- * the day the unit before was done (from unit 3), or null when it is open.
+ * The lesson to do next from the path as the screens show it (pathOf): the first one on the
+ * tour that is not done, or null with every lesson done.
+ * @param {{ lessons: { key: string, done: boolean }[] }[]} path
  */
-export const unitLockOf = (school, unit, day) => {
-  if (unit === 1) return null
-  if (!isUnitDone(school, unit - 1)) return 'previous'
-  if (unit <= SAME_DAY_UNITS) return null
-
-  const doneDay = unitDoneDayOf(school, unit - 1)
-
-  return doneDay !== null && doneDay >= day ? 'tomorrow' : null
-}
-
-export const isUnitOpen = (school, unit, day) => unitLockOf(school, unit, day) === null
-
-export const isLessonOpen = (school, key, day) => {
-  const lesson = LESSONS.find((row) => row.key === key)
-
-  return Boolean(lesson) && isUnitOpen(school, lesson.unit, day)
-}
-
-// The first unit that is not open yet because its day has not come, or null.
-export const unitOpeningTomorrowOf = (school, day) => {
-  const units = UNIT_TITLES.map((title, index) => index + 1)
-
-  return units.find((unit) => unitLockOf(school, unit, day) === 'tomorrow') ?? null
-}
+export const nextLessonOf = (path) => tourOf(path).find((lesson) => !lesson.done)?.key ?? null
 
 export const isPathDone = (school) => doneKeysOf(school).length === LESSONS.length
 
@@ -140,11 +128,11 @@ const byPracticeTurn = (school, day) => (a, b) => {
 /**
  * The lesson to practice: of the finished ones, the one whose next star a round brings soonest
  * (nextStarOf inDays), then the one played longest ago, path order on a tie. A lesson played
- * yesterday waits while another is done. `stars` it has, of STAR_DAYS.length. A practice on a
- * new UTC day counts towards the next star, so `days` is the lesson's day count once a round
- * today is played, and `needDays` the days the next star needs (null with all stars): "Day 2 of
- * 3 for star 2." `nextStar` says when that star can come (nextStarOf). Null before any lesson is
- * done.
+ * today waits while another is done, then one played yesterday. `stars` it has, of
+ * STAR_DAYS.length. A practice on a new UTC day counts towards the next star, so `days` is the
+ * lesson's day count once a round today is played, and `needDays` the days the next star needs
+ * (null with all stars): "Day 2 of 3 for star 2." `nextStar` says when that star can come
+ * (nextStarOf). Null before any lesson is done.
  * @param {Object} school
  * @param {string} [day] 'YYYY-MM-DD', today
  * @returns {{ key: string, title: string, stars: number, of: number, days: number,
@@ -153,8 +141,14 @@ const byPracticeTurn = (school, day) => (a, b) => {
 export const practicePickOf = (school, day) => {
   const done = doneKeysOf(school)
   const isRested = (key) => !isPlayedYesterday(school, key, day)
-  const rested = done.filter(isRested)
-  const [key] = (rested.length > 0 ? rested : done).sort(byPracticeTurn(school, day))
+  const isNotToday = (key) => school.lessons[key].lastDay !== day
+  const fresh = done.filter(isNotToday)
+
+  // A lesson played today brings no star and no practice treat today, so another finished one
+  // comes first.
+  const pools = [fresh.filter(isRested), fresh, done.filter(isRested), done]
+  const hasAny = (pool) => pool.length > 0
+  const [key] = (pools.find(hasAny) ?? []).sort(byPracticeTurn(school, day))
   if (!key) return null
 
   const lesson = LESSONS[pathIndexOf(key)]
@@ -189,14 +183,13 @@ export const schoolLooksOf = (school) => {
   return UNIT_LOOKS.filter((look, index) => isUnitDone(school, index + 1))
 }
 
-const lessonView = (school, day) => (lesson) => {
+const lessonView = (school) => (lesson) => {
   const saved = school.lessons[lesson.key]
   const days = saved?.days ?? 0
 
   return {
     key: lesson.key,
     title: lesson.words.title,
-    open: isLessonOpen(school, lesson.key, day),
     done: days > 0,
     perfect: saved?.perfect === true,
     stars: starsOf(days)
@@ -204,24 +197,19 @@ const lessonView = (school, day) => (lesson) => {
 }
 
 /**
- * The path as the screens show it: the units in order, each with its lessons. `locked` is
- * null, 'previous' (the unit before is not done) or 'tomorrow' (it opens tomorrow).
+ * The path as the screens show it: the units in order, each with its lessons.
  * @param {{ lessons: Object }} school
- * @param {string} day 'YYYY-MM-DD'
  */
-export const pathOf = (school, day) => {
+export const pathOf = (school) => {
   return UNIT_TITLES.map((title, index) => {
     const unit = index + 1
-    const locked = unitLockOf(school, unit, day)
 
     return {
       unit,
       title,
-      open: locked === null,
-      locked,
       done: isUnitDone(school, unit),
       look: UNIT_LOOKS[index],
-      lessons: LESSONS.filter((lesson) => lesson.unit === unit).map(lessonView(school, day))
+      lessons: LESSONS.filter((lesson) => lesson.unit === unit).map(lessonView(school))
     }
   })
 }

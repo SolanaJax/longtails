@@ -201,9 +201,9 @@ export const SAMPLE_CARDS = [
       popular: true
     }
   },
-  { label: 'Badge: full marks', card: { kind: 'badge', badge: 'fullMarks' } },
-  { label: 'Badge: nobody knows', card: { kind: 'badge', badge: 'nobodyKnows' } },
-  { label: 'Badge: rest in peace', card: { kind: 'badge', badge: 'laidToRest' } },
+  { label: 'Achievement: full marks', card: { kind: 'badge', badge: 'fullMarks' } },
+  { label: 'Achievement: nobody knows', card: { kind: 'badge', badge: 'nobodyKnows' } },
+  { label: 'Achievement: rest in peace', card: { kind: 'badge', badge: 'laidToRest' } },
   {
     label: 'Duel, sender paid less',
     card: {

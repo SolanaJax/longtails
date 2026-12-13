@@ -1,6 +1,7 @@
 import { createElement } from 'react'
-import { LOGO_STATE } from '@/app/components/shell/LogoPet'
-import { PetArt } from '@/app/components/pet/PetArt'
+import { Logo } from '@/app/components/shell/LogoPet'
+import { LOGO_STATE } from '@/app/lib/share/logoState'
+import { StaticPet } from '@/app/components/pet/sprite/StaticPet'
 import { badgeArtOf } from '@/app/lib/share/badge'
 import { IMAGE_SIZE } from '@/app/lib/share/links'
 import { escapeText, renderNode } from '@/app/lib/share/markup'
@@ -19,15 +20,14 @@ import { worldMarkup } from '@/app/lib/share/world'
 // theme colours, because link previews show on all kinds of backgrounds.
 
 
-// At 470 pixels one pet grid pixel is 16 screen pixels, and the world is drawn on that grid,
-// the same as the token card (card.js).
+// Leave a 15px gutter around the 44 cells at 10 pixels per cell.
 const PET = { left: 60, top: 90, size: 470 }
 
 const COLOURS = {
-  ink: '#2b2233',
+  ink: '#392137',
   inkSoft: '#5d5368',
-  paper: '#fffaf1',
-  accent: '#7142cf',
+  paper: '#fff2ce',
+  accent: '#893321',
   chip: '#f3e9d8',
   loss: '#b4442c',
   bought: '#3fae5a',
@@ -91,7 +91,7 @@ const bigBadgeMarkup = (badge) => {
 }
 
 const oneMarkup = ({ pet, wear }, { left, top, size }) => {
-  const art = renderNode(createElement(PetArt, { state: pet, wear, size, withStyles: false }))
+  const art = renderNode(createElement(StaticPet, { state: pet, wear, size, withStyles: false }))
 
   return `<g transform="translate(${ left } ${ top })">${ art }</g>`
 }
@@ -163,7 +163,7 @@ const chipWidth = (label) => 32 + Math.ceil(textWidth(label, CHIP.size))
 
 const chipMarkup = (label, { x, y }) => {
   return `<rect x="${ x }" y="${ y }" width="${ chipWidth(label) }" height="${ CHIP.height }" ` +
-    `rx="22" fill="${ COLOURS.chip }" stroke="${ COLOURS.ink }" stroke-width="3"/>` +
+    `rx="4" fill="${ COLOURS.chip }" stroke="${ COLOURS.ink }" stroke-width="3"/>` +
     text(label, { x: x + 16, y: y + 31, size: CHIP.size, weight: 800 })
 }
 
@@ -299,9 +299,9 @@ const footer = () => {
 
 const panel = (view) => {
   return `<rect x="${ PANEL.x }" y="${ PANEL.y }" width="${ PANEL.width }" ` +
-    `height="${ PANEL.height }" rx="36" fill="${ COLOURS.paper }" stroke="${ COLOURS.ink }" ` +
+    `height="${ PANEL.height }" rx="6" fill="${ COLOURS.paper }" stroke="${ COLOURS.ink }" ` +
     'stroke-width="4"/>' +
-    text('LONGTAILS', { x: LEFT, y: 96, size: 26, weight: 800, fill: COLOURS.accent }) +
+    `<g transform="translate(618 48)">${ renderNode(createElement(Logo)) }</g>` +
     badgeMarkup(view.badge) +
     wordsMarkup(view, 160) +
     footer()

@@ -1,30 +1,26 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { BookIcon, FlameIcon, PlanIcon, StampIcon } from '@/app/components/pet/Icons'
 import { Pet } from '@/app/components/pet/Pet'
 import { TreatCounter } from '@/app/components/habitat/TreatCounter'
 import { dailyRowLineOf, nextDailyTagOf } from '@/app/components/school/dailyWords'
 import { LessonMark } from '@/app/components/school/LessonMark'
-import { nextLessonOf, prizeTextOf, rankViewOf } from '@/app/components/school/schoolWords'
+import { prizeTextOf, rankViewOf } from '@/app/components/school/schoolWords'
 import { TickIcon, TreatIcon } from '@/app/components/sheet/DockIcons'
 import { plural } from '@/app/lib/format'
-import { STAR_DAYS } from '@/app/lib/school/path'
+import { STAR_DAYS, nextLessonOf } from '@/app/lib/school/path'
 import { PRACTICE_TREATS, QUIZ_TREATS } from '@/app/lib/school/rules'
+import '@/app/components/school/trail.css'
 
-// The school's home: the rank, today's quiz and the plan game, then the six units of three
-// lessons. The next lesson breathes. A done lesson shows its stars and plays as practice. Once
-// every lesson is done, the practice pick is the top card.
-
-const NODE_SIZE = 76
-const PRIZE_PET = 64
+const PRIZE_PET = 88
 
 const TopBar = ({ game, onClose, flameRef }) => {
   const view = rankViewOf(game.school.rank)
   const flame = game.flame
 
   return (
-    <div className='flex shrink-0 flex-col gap-2 border-b-2 px-4 pb-3 pt-3' style={LINE}>
+    <div className='rank-bar flex shrink-0 flex-col gap-2 border-b-2 px-4 pb-3 pt-3' style={LINE}>
       <div className='flex items-center gap-3'>
         <h2 className='font-display flex-1 text-2xl font-bold'>School</h2>
         <span
@@ -238,30 +234,17 @@ const PracticeCard = ({ practice, onStart }) => (
   </button>
 )
 
-const NODE_LOOKS = {
-  done: { background: 'var(--good-soft)', borderColor: 'var(--good)' },
-  next: { background: 'var(--accent-soft)', borderColor: 'var(--accent)' },
-  open: { background: 'var(--paper)', borderColor: 'var(--edge)' },
-  locked: { background: 'var(--paper-2)', borderColor: 'var(--line)', opacity: 0.5 }
-}
-
-const NODE_CLASS = 'grid place-items-center rounded-full border-[3px]'
-
-const PERFECT_RING = { boxShadow: '0 0 0 4px var(--sun)' }
-
 const nodeKindOf = (lesson, nextKey) => {
   if (lesson.done) return 'done'
-  if (lesson.key === nextKey) return 'next'
 
-  return lesson.open ? 'open' : 'locked'
+  return lesson.key === nextKey ? 'next' : 'open'
 }
 
 const nodeLabelOf = (lesson, kind) => {
   const words = {
     done: `${ lesson.title }, done, ${ lesson.stars } of ${ STAR_DAYS.length } stars. Practice it`,
     next: `${ lesson.title }, next lesson`,
-    open: lesson.title,
-    locked: `${ lesson.title }, locked`
+    open: lesson.title
   }
 
   return words[kind]
@@ -277,122 +260,115 @@ const SmallStars = ({ stars }) => (
 
 const Node = ({ lesson, nextKey, onOpen }) => {
   const kind = nodeKindOf(lesson, nextKey)
-  const ring = lesson.perfect ? PERFECT_RING : null
 
   return (
-    <li className='flex w-24 flex-col items-center gap-1.5 text-center'>
+    <li data-kind={kind}>
       <button
         type='button'
-        disabled={kind === 'locked'}
         aria-label={nodeLabelOf(lesson, kind)}
-        className={kind === 'next' ? `${ NODE_CLASS } animate-breathe` : NODE_CLASS}
-        style={{ width: NODE_SIZE, height: NODE_SIZE, ...NODE_LOOKS[kind], ...ring }}
+        className='lesson-node font-extrabold'
+        data-perfect={lesson.perfect}
         onClick={() => onOpen(lesson.key, kind === 'done')}
       >
-        {kind === 'done' ? <TickIcon px={4} /> : <LessonMark lesson={lesson.key} size={36} />}
+        {kind === 'next' && <span className='trail-next'>Next</span>}
+        <span className='trail-disc'>
+          <LessonMark lesson={lesson.key} size={36} />
+          {kind === 'done' && <span><TickIcon px={2} /></span>}
+        </span>
+        <span className='trail-caption'>
+          {lesson.title}
+          <SmallStars stars={lesson.stars} />
+        </span>
       </button>
-      <span className='text-sm font-extrabold leading-tight'>{lesson.title}</span>
-      <SmallStars stars={lesson.stars} />
     </li>
   )
 }
 
 const Prize = ({ unit, model }) => (
-  <div className='flex items-center gap-3'>
-    {model && (
-      <span style={unit.done ? null : { filter: 'grayscale(1)', opacity: 0.45 }}>
-        <Pet state={model} size={PRIZE_PET} wear={unit.look} withStyles={false} />
-      </span>
-    )}
-    <span className='text-sm font-extrabold' style={{ color: 'var(--ink-soft)' }}>
-      {prizeTextOf(unit.look, { won: unit.done })}
-    </span>
+  <div className='trail-prize font-extrabold'>
+    {model && <Pet state={model} size={PRIZE_PET} wear={unit.look} />}
+    <span>{prizeTextOf(unit.look, { won: unit.done })}</span>
   </div>
 )
 
-
-// A unit that opens tomorrow is a promise, not a wall: its prize pet in colour, and in the
-// sample a way to get there now.
-const Tomorrow = ({ unit, model, onNextDay }) => (
-  <div className='flex items-center gap-3'>
-    {model && (
-      <span className='animate-bob shrink-0'>
-        <Pet state={model} size={PRIZE_PET + 16} wear={unit.look} withStyles={false} />
-      </span>
-    )}
-    <span className='flex flex-col gap-1'>
-      <span className='font-display text-lg font-bold'>Opens tomorrow</span>
-      <span className='text-sm font-extrabold' style={{ color: 'var(--ink-soft)' }}>
-        {prizeTextOf(unit.look)}
-      </span>
-      {onNextDay && (
-        <button
-          type='button'
-          className='self-start text-sm font-extrabold underline'
-          style={{ color: 'var(--accent)' }}
-          onClick={onNextDay}
-        >
-          Skip to tomorrow
-        </button>
-      )}
-    </span>
-  </div>
+const Trail = () => (
+  <svg aria-hidden='true' viewBox='0 0 360 320' preserveAspectRatio='none'>
+    <g fill='none' strokeLinejoin='round'>
+      {[26, 20, 4].map((width) => (
+        <path
+          key={width}
+          d='M108 -5 V68 L60 113 V171 L180 230 L300 171 V224 L257 267 H163 L108 310 V325'
+          strokeWidth={width}
+          strokeDasharray={width === 4 ? '6 9' : undefined}
+        />
+      ))}
+    </g>
+  </svg>
 )
 
-// `locked` says why a unit is shut: the one before is not done, or it opens tomorrow (one unit
-// a day).
-const Unit = ({ unit, nextKey, model, onOpen, onNextDay }) => {
-  const lock = unit.locked
+const Unit = ({ unit, nextKey, model, onOpen }) => (
+  <section
+    aria-label={`Unit ${ unit.unit }: ${ unit.title }`}
+    className='school-unit'
+    style={{ backgroundImage: `url(/school-${ unit.unit }.webp)` }}
+  >
+    <Trail />
+    <h3 className='font-display'><span>Unit {unit.unit}</span>{unit.title}</h3>
+    <ul>
+      {unit.lessons.map((lesson) => (
+        <Node key={lesson.key} lesson={lesson} nextKey={nextKey} onOpen={onOpen} />
+      ))}
+    </ul>
+    <Prize unit={unit} model={model} />
+  </section>
+)
 
-  return (
-    <section
-      aria-label={`Unit ${ unit.unit }: ${ unit.title }`}
-      className='toy-card flex flex-col gap-4 p-4'
-      style={lock === 'previous' ? { opacity: 0.6 } : null}
-    >
-      <div className='flex items-baseline justify-between gap-2'>
-        <h3 className='font-display text-xl font-bold'>{unit.title}</h3>
-        <span className='text-xs font-extrabold' style={{ color: 'var(--muted)' }}>
-          Unit {unit.unit}
-        </span>
-      </div>
-      {lock === 'previous' && (
-        <p className='text-sm font-bold' style={{ color: 'var(--ink-soft)' }}>
-          Finish unit {unit.unit - 1} first
-        </p>
-      )}
-      {lock === 'tomorrow' && <Tomorrow unit={unit} model={model} onNextDay={onNextDay} />}
-      <ul className='flex justify-around gap-2'>
-        {unit.lessons.map((lesson) => (
-          <Node key={lesson.key} lesson={lesson} nextKey={nextKey} onOpen={onOpen} />
-        ))}
-      </ul>
-      {lock !== 'tomorrow' && <Prize unit={unit} model={model} />}
-    </section>
-  )
+// Practice shows once the day's lesson is done, or when no lesson is left. Never for a lesson
+// played today: its stars come from coming back another day.
+const showsPractice = ({ school, goals }, nextKey) => {
+  const { practice } = school
+  if (!practice || practice.nextStar?.playedToday) return false
+
+  return !nextKey || goals.learn
 }
 
 /**
  * @param {{ game: Object, model: Object|null, flameRef?: Object,
  *   onLesson: (key: string, practice: boolean) => void, onQuiz: () => void,
  *   onPlan: () => void, onWeek: () => void, onWeekTest: () => void, onClose: () => void,
- *   after?: React.ReactNode, onDaily?: () => void }} props
- *   model: one of the player's pets, to wear each unit's prize. after: under the units (the
- *   badge shelf). onDaily opens today's daily month
+ *   onDaily?: () => void }} props
+ *   model: one of the player's pets, to wear each unit's prize.
  */
 export const Path = (props) => {
   const { game, model, flameRef, onLesson, onQuiz, onPlan, onWeek, onWeekTest, onClose } = props
-  const { after = null, onDaily = null } = props
+  const { onDaily = null } = props
   const { school } = game
   const nextKey = nextLessonOf(school.path)
+
+  const [games, setGames] = useState(false)
+  const map = useRef(null)
+  const total = school.path.flatMap((unit) => unit.lessons).length
+
+  useLayoutEffect(() => {
+    const stop = map.current?.querySelector('[data-kind="next"]')?.closest('section')
+    if (stop) map.current.scrollTop = stop.offsetTop
+  }, [games, nextKey])
 
   return (
     <div className='flex h-full min-h-0 flex-col'>
       <TopBar game={game} onClose={onClose} flameRef={flameRef} />
-      <div
-        className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4 [&>*]:shrink-0'
-      >
-        {!nextKey && school.practice && (
+      <div className='trail-tabs font-extrabold'>
+        <button type='button' aria-pressed={!games} onClick={() => setGames(false)}>
+          <BookIcon size={22} title={null} />
+          Trail {school.rank.done}/{total}
+        </button>
+        <button type='button' aria-pressed={games} onClick={() => setGames(true)}>
+          <PlanIcon size={22} title={null} />
+          Games &amp; review
+        </button>
+      </div>
+      <div hidden={!games} className='school-games'>
+        {showsPractice(game, nextKey) && (
           <PracticeCard practice={school.practice} onStart={(key) => onLesson(key, true)} />
         )}
         <div className='flex flex-col gap-2 sm:flex-row'>
@@ -404,6 +380,8 @@ export const Path = (props) => {
           <WeekTestCard test={school.weekTest} onStart={onWeekTest} />
         )}
         {school.week && <WeekEntry onOpen={onWeek} />}
+      </div>
+      <div ref={map} hidden={games} className='school-map'>
         {school.path.map((unit) => (
           <Unit
             key={unit.unit}
@@ -411,10 +389,8 @@ export const Path = (props) => {
             nextKey={nextKey}
             model={model}
             onOpen={onLesson}
-            onNextDay={game.sample?.nextDay ?? null}
           />
         ))}
-        {after}
       </div>
     </div>
   )

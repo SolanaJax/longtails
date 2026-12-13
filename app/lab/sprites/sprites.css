@@ -1,0 +1,300 @@
+.sprite-lab {
+  width: 100%;
+  max-width: 952px;
+  padding: 18px 10px 60px;
+  margin: 0 auto;
+  color: var(--ink);
+  text-align: center;
+  font-size: 18px;
+  line-height: 1.15;
+  --field: url('/field-day.webp');
+  --cast: #25363450;
+
+  header p {
+    text-transform: uppercase;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+
+  h1 {
+    font-size: clamp(24px, 5vw, 36px);
+    margin: 6px auto 16px;
+    text-shadow: 0 3px var(--inlay);
+  }
+
+  .controls, section {
+    border: 3px solid var(--edge);
+    background: var(--paper);
+    box-shadow: 0 4px var(--rail), inset 0 0 0 3px var(--inlay);
+    border-radius: 6px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    position: sticky;
+    top: 4px;
+    z-index: 1;
+    gap: 8px;
+    padding: 10px 12px 12px;
+  }
+
+  [role='group'] {
+    display: flex;
+    gap: 6px;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 84px;
+    padding: 6px 12px;
+    background: var(--key-face);
+    border: 2px solid var(--pixel-edge);
+    box-shadow: inset 0 -3px var(--key-rim), 0 2px var(--pixel-edge);
+    cursor: pointer;
+    border-radius: 4px;
+
+    i {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--pixel-edge);
+      box-shadow: inset 2px 2px #ffffff66;
+    }
+
+    &[aria-pressed='true'], &:hover {
+      color: var(--on-accent);
+      background: var(--primary);
+      box-shadow: inset 0 -3px var(--primary-rim), 0 2px var(--pixel-edge);
+    }
+
+    &:active { transform: translateY(2px) }
+  }
+
+  section {
+    margin-top: 20px;
+    overflow: hidden;
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--plank);
+    box-shadow: inset 0 3px var(--grain), inset 0 -3px var(--rail);
+    padding: 9px 16px;
+    color: #fff8df;
+    font-size: 20px;
+    text-shadow: 0 2px #492232;
+
+    span {
+      font-size: 14px;
+      color: #ffdf97;
+    }
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 4px;
+    background: var(--edge);
+    border-block: 3px solid var(--edge);
+  }
+
+  .lane {
+    height: calc(50 * var(--unit) + 32px);
+    position: relative;
+    background: var(--field) left bottom / calc(420 * var(--unit)) auto;
+    image-rendering: pixelated;
+    box-shadow: inset 0 4px #34293b29;
+
+    span {
+      background: #35263a;
+      color: #fff6d9;
+      padding: 2px 10px;
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      border-radius: 3px;
+    }
+
+    &:last-child span {
+      background: #18433e;
+      color: #fff097;
+    }
+  }
+
+  .runner {
+    position: absolute;
+    bottom: calc(4 * var(--unit));
+    left: calc(var(--center) - 22 * var(--unit));
+  }
+
+  .cel {
+    position: relative;
+    height: calc(44 * var(--unit));
+    width: calc(44 * var(--unit));
+    isolation: isolate;
+
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      bottom: calc(2 * var(--unit));
+      left: calc((22 - var(--span)) * var(--unit));
+      width: calc(2 * var(--span) * var(--unit));
+      height: calc(4 * var(--unit));
+      background: var(--cast);
+      clip-path: polygon(15% 0,85% 0,85% 25%,100% 25%,100% 75%,85% 75%,85% 100%,
+        15% 100%,15% 75%,0 75%,0 25%,15% 25%);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+
+    svg {
+      position: absolute;
+      left: calc(6 * var(--unit));
+      top: calc(11 * var(--unit));
+    }
+  }
+
+  .samples {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 8px 0 12px;
+    background: linear-gradient(90deg, transparent 60%, var(--paper-2) 60%);
+  }
+
+  figure {
+    display: grid;
+    flex: 0 0 20%;
+    justify-items: center;
+    color: var(--ink-soft);
+  }
+}
+
+@media (max-width: 699px) {
+  .sprite-lab {
+    .controls { padding-inline: 6px }
+    [role='group'] { width: 100% }
+    button {
+      flex: 1;
+      min-width: 0;
+      padding-inline: 2px;
+      font-size: 16px;
+    }
+    .samples { background: none }
+    figure { flex-basis: 33% }
+    figure:nth-child(n+4) { flex-basis: 45% }
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .sprite-lab {
+    --field: url('/field-night.webp');
+    --cast: #00122f82;
+  }
+}
+
+.sprite-lab {
+  --farm: url('/school-barn-day.webp');
+
+  .pasture {
+    image-rendering: pixelated;
+    overflow: hidden;
+  }
+
+  .sky {
+    background: var(--farm) 70% top / auto 100%;
+    height: calc(70 * var(--unit));
+  }
+
+  .grass {
+    position: relative;
+    background: var(--field) 70% top / calc(420 * var(--unit)) auto;
+
+    > div { position: absolute }
+  }
+
+  section h2 button { flex: 0 0 auto }
+
+  h2 button, select {
+    color: var(--ink);
+    font: 16px var(--font-body);
+    font-size-adjust: none;
+    text-shadow: none;
+  }
+
+  select {
+    background: var(--paper);
+    border: 2px solid var(--rail);
+    padding: 5px;
+    border-radius: 3px;
+  }
+
+  .pick {
+    display: flex;
+    gap: 6px;
+  }
+
+  figure {
+    align-items: end;
+    grid-template-rows: 1fr auto;
+  }
+
+  summary, h3 {
+    cursor: pointer;
+    padding: 9px;
+    color: var(--accent);
+    background: var(--paper-2);
+    border-top: 2px solid var(--line);
+  }
+
+  h3 {
+    background: var(--inlay);
+    cursor: auto;
+  }
+
+  .library > div {
+    padding: 10px 0;
+    display: flex;
+    gap: 10px 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .library figure {
+    flex-basis: calc(var(--unit) * 46);
+  }
+
+  .samples:not(:has(figure:nth-child(4))) {
+    background: transparent;
+  }
+
+  .samples:not(:has(figure:nth-child(4))) figure {
+    flex-basis: 33%;
+  }
+}
+
+@media (max-width: 899px) {
+  .sprite-lab .pick {
+    width: 100%;
+
+    select {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .sprite-lab { --farm: url('/school-barn-night.webp') }
+}

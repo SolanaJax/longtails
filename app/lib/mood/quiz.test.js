@@ -47,6 +47,16 @@ describe('reading CoinGecko', () => {
     expect(indexNowOf(null)).toBe(null)
   })
 
+  it('distinguishes missing readings from a real zero and rejects unusable dates', () => {
+    const current = (value) => indexNowOf({ data: { fear_and_greed_index: { value } } })
+    for (const value of [null, '', '  ', false, [], {}]) {
+      expect(current(value)).toBeNull()
+      expect(indexDaysOf([[START, value]])).toEqual([])
+    }
+    expect(current('0')).toEqual({ value: 0 })
+    expect(indexDaysOf([[1e20, 1], [START, 0]])).toEqual([{ t: START, value: 0 }])
+  })
+
   it('keeps the last 30 days for the strip', () => {
     const days = indexOf([...Array(40).keys()])
 

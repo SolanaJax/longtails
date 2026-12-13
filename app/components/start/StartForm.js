@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { EXAMPLE_WALLET } from '@/app/lib/site'
+import { play } from '@/app/lib/sound'
 import { isSolanaAddress } from '@/app/lib/solana/address'
 
 const EMPTY = 'Paste a wallet address first.'
@@ -20,13 +21,13 @@ const PROBLEMS = [
 const SUBMIT_CLASS = 'toy-button !min-h-[52px] shrink-0'
 const PRIMARY_SUBMIT_CLASS = `${ SUBMIT_CLASS } toy-button-primary`
 
-export const problemOf =(text) => PROBLEMS.find((row) => row.isMatch(text))?.problem ?? null
+export const problemOf = (text) => PROBLEMS.find((row) => row.isMatch(text))?.problem ?? null
 
 // One field and one button, and under them a way in for someone with no address to paste. On
 // the start page it only shows after a click, so the field takes the cursor; a page that shows
 // it from the start passes `focus={ false }`. `onBack` adds a way back to where it was opened
 // from. `quiet` makes the button plain, for a page whose main button is another one.
-export const StartForm = ({ onBack, focus = true, quiet = false }) => {
+export const StartForm = ({ onBack, focus = true, quiet = false, example = false }) => {
   const router = useRouter()
   const [text, setText] = useState('')
   const [problem, setProblem] = useState(null)
@@ -37,7 +38,9 @@ export const StartForm = ({ onBack, focus = true, quiet = false }) => {
     const address = text.trim()
     const found = problemOf(address)
     setProblem(found)
-    if (!found) router.push(`/w/${ address }`)
+    if (found) return play('nope')
+
+    router.push(`/w/${ address }`)
   }
 
   return (
@@ -73,10 +76,12 @@ export const StartForm = ({ onBack, focus = true, quiet = false }) => {
           {problem}
         </p>
       )}
-      <p className='text-sm font-bold' style={{ color: 'var(--ink-soft)' }}>
-        No wallet yet?{' '}
-        <Link href={`/w/${ EXAMPLE_WALLET }`} className='toy-link'>See an example wallet</Link>
-      </p>
+      {example && (
+        <p className='text-sm font-bold' style={{ color: 'var(--ink-soft)' }}>
+          No wallet yet?{' '}
+          <Link href={`/w/${ EXAMPLE_WALLET }`} className='toy-link'>See an example wallet</Link>
+        </p>
+      )}
     </form>
   )
 }

@@ -2,7 +2,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { troubleLineOf } from '@/app/components/habitat/HabitatHeader'
-import { spotLabelOf } from '@/app/components/habitat/PetSpot'
+import { PetSpot, spotLabelOf } from '@/app/components/habitat/PetSpot'
 import { bubbleOf, pickBubbles } from '@/app/components/habitat/bubbles'
 import { checkupWordsOf, waitingStateOf } from '@/app/components/habitat/checkupWaits'
 import { CheckupQuestion } from '@/app/components/sheet/CheckupQuestion'
@@ -168,6 +168,8 @@ describe('the sheet while a check-up question waits', () => {
       const question = questionOf(found.world, found.pet.state)
 
       expect(around).not.toContain(markupOf(question.why))
+      expect(around).toContain('<dt>24 hours</dt><dd>Later</dd>')
+      expect(around).not.toContain('data-sign=')
       rowsOf(found.pet, question).forEach((row) => {
         expect(around).not.toContain(markupOf(row.explanation))
       })
@@ -197,6 +199,7 @@ describe('the sheet while a check-up question waits', () => {
     const question = questionOf(found.world, found.pet.state)
     const flagged = rowsOf(found.pet, question).filter(isFlaggedRow)
 
+    expect(sheet).toContain('<dt>24 hours</dt><dd data-sign=')
     expect(sheet).toContain(markupOf(found.pet.state.headline))
     flagged.forEach((row) => {
       expect(sheet).toContain(row.label)
@@ -260,6 +263,28 @@ const WAITING = DAYS.flatMap((found) => {
 })
 
 describe('the habitat while a check-up question waits, sample days 1 to 12', () => {
+  it.each(WAITING)('%s hides the field change and its colours until answered', (_, pet) => {
+    const spot = (state) => renderToStaticMarkup(createElement(PetSpot, {
+      card: pet.card,
+      state,
+      bubble: pet.bubble,
+      size: 96
+    }))
+
+    const waiting = spot(pet.shown)
+    expect(waiting).not.toContain('24 hour change')
+    expect(waiting).not.toContain('field-pulse')
+    expect(waiting).not.toContain('data-feel=')
+
+    const move = pet.state.vitals.find((row) => row.key === 'change24h')
+    if (Number.isFinite(move?.value) && !pet.state.conditions.includes('asleep')) {
+      const shown = spot(pet.state)
+      expect(shown).toContain('24 hour change')
+      expect(shown).toContain('field-pulse')
+      expect(shown).toContain('data-feel=')
+    }
+  })
+
   it('has waiting pets on most days', () => {
     const days = new Set(WAITING.map(([name]) => name.split(' ')[1]))
 

@@ -44,6 +44,9 @@ next-env.d.ts
 # local caches
 /.cache/
 
+# local production review
+/docs/RECOVERY.md
+
 # the demo video is uploaded on its own, not kept in the repo
 /video/
 

@@ -5,7 +5,6 @@ import { PixelArt } from '@/app/components/world/PixelArt'
 import { artOf } from '@/app/components/world/pixels'
 import { PixelSprite } from '@/app/components/run/SpriteIcon'
 import {
-  DIRT_ROWS,
   FLAG_ROWS,
   POST_ROWS,
   SPRING_LEGEND,
@@ -23,21 +22,15 @@ export const SIDE = 200
 // Open sky kept above the highest ground, for the jumps, springs and treats.
 export const AIR = 110
 
-const GRASS_ROWS = 3
+const GRASS_ROWS = 5
 
 // The dirt gets darker in two steps this far under the grass.
 const DEEPER = [16, 40]
 
 const EDGES = {
-  flat: 'var(--grass-edge)',
-  up: 'var(--good)',
-  down: 'var(--bad)'
-}
-
-const DIRT_LEGEND = {
-  s: 'var(--run-speck)',
-  o: 'var(--run-stone)',
-  l: 'var(--run-stone-light)'
+  flat: 'var(--run-flat)',
+  up: 'var(--run-up)',
+  down: 'var(--run-down)'
 }
 
 const sameTone = (tone) => tone
@@ -98,7 +91,7 @@ const Ground = ({ level, dirtId }) => {
 
   const edgeOf = (tint) => runs
     .filter((run) => run.tint === tint)
-    .map((run) => boxPath(run.x0, -run.top, run.x1 - run.x0, 1))
+    .map((run) => boxPath(run.x0, -run.top, run.x1 - run.x0, 2))
     .join('')
 
   return (
@@ -107,10 +100,11 @@ const Ground = ({ level, dirtId }) => {
       {deeper.map(({ depth, d }) => (
         <path key={depth} d={d} fill='var(--run-dirt-deep)' opacity={0.18} />
       ))}
-      <path d={body.join('')} fill={`url(#${ dirtId })`} />
+      <path className='trail-rock' d={body.join('')} fill={`url(#${ dirtId })`} />
       <path d={sidesOf(runs, level.heights).join('')} fill='var(--run-dirt-deep)' />
       <path d={under.join('')} fill='var(--run-dirt-deep)' />
-      <path d={grass.join('')} fill='var(--grass)' />
+      <path d={grass.join('')} fill='var(--run-sod)' />
+      <path d={grass.join('')} fill='var(--run-rim)' transform='translate(0 -1)' />
       {Object.entries(EDGES).map(([tint, fill]) => (
         <path key={tint} d={edgeOf(tint)} fill={fill} />
       ))}
@@ -118,16 +112,17 @@ const Ground = ({ level, dirtId }) => {
   )
 }
 
-const Dirt = ({ id }) => {
-  const width = DIRT_ROWS[0].length
-  const paths = pathsOf(artOf(DIRT_ROWS, DIRT_LEGEND), sameTone)
-
-  return (
-    <pattern id={id} width={width} height={DIRT_ROWS.length} patternUnits='userSpaceOnUse'>
-      {paths.map(({ fill, d }) => <path key={fill} fill={fill} d={d} />)}
-    </pattern>
-  )
-}
+const Dirt = ({ id }) => (
+  <pattern id={id} width={132} height={44} patternUnits='userSpaceOnUse'>
+    <image
+      href='/trail-soil.webp'
+      width={132}
+      height={44}
+      preserveAspectRatio='none'
+      style={{ imageRendering: 'pixelated' }}
+    />
+  </pattern>
+)
 
 // A hole is a dark pit, lighter at its rim.
 const Pit = ({ hole, bottom }) => {
@@ -291,6 +286,8 @@ const Hint = ({ x, y, text, px }) => (
       top: -y * px,
       transform: 'translate(-50%, -100%)',
       color: 'var(--sun)',
+      background: 'var(--edge)',
+      padding: '0 6px',
       textShadow: DARK_OUTLINE
     }}
     aria-hidden='true'

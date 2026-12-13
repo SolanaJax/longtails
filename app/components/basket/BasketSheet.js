@@ -1,5 +1,7 @@
 'use client'
 
+import { BasketIcon } from '@/app/components/sheet/DockIcons'
+import { FarmBanner } from '@/app/components/world/FarmBanner'
 import { useState } from 'react'
 import {
   OwnerMeal,
@@ -8,6 +10,7 @@ import {
   isFeedable,
   turnOf
 } from '@/app/components/basket/BasketRun'
+import { Together } from '@/app/components/basket/Together'
 import { useBacktest } from '@/app/components/basket/useBacktest'
 import { Pet } from '@/app/components/pet/Pet'
 import { usdText } from '@/app/components/sheet/actions'
@@ -91,7 +94,6 @@ const PetFace = ({ pet, wear }) => (
     state={pet.state}
     size={FACE}
     wear={wear}
-    withStyles={false}
     className='pointer-events-none'
   />
 )
@@ -104,7 +106,7 @@ const Heading = ({ children, aside = null }) => (
 )
 
 const PetPicker = ({ pets, picked, wearOf, onTap }) => (
-  <ul className='grid grid-cols-3 gap-2 sm:grid-cols-4'>
+  <ul className='basket-pets grid grid-cols-3 gap-2 sm:grid-cols-4'>
     {pets.map((pet) => {
       const on = picked.includes(pet.state.address)
       const full = !on && picked.length >= BASKET_CAP
@@ -121,7 +123,7 @@ const PetPicker = ({ pets, picked, wearOf, onTap }) => (
           >
             <Tick on={on} />
             <PetFace pet={pet} wear={wearOf(pet.state.address)} />
-            {pet.state.symbol}
+            <span className='basket-name'>{pet.state.symbol}</span>
           </button>
         </li>
       )
@@ -186,9 +188,9 @@ const ScheduleChips = ({ every, onPick }) => (
 )
 
 const Backtest = ({ cards, amountUsd, every, demo }) => {
-  const { test, loading } = useBacktest({ cards, amountUsd, every, demo })
+  const { test, loading, pairs } = useBacktest({ cards, amountUsd, every, demo })
   if (loading) return <p className='text-sm font-bold' style={MUTED}>{LINES.loading}</p>
-  if (!test) return null
+  if (!test && !pairs?.length) return null
 
   const leftOut = leftOutLineOf(test)
 
@@ -197,7 +199,8 @@ const Backtest = ({ cards, amountUsd, every, demo }) => {
       className='flex flex-col gap-1 rounded-2xl border-2 border-dashed px-4 py-3'
       style={{ borderColor: 'var(--line)' }}
     >
-      <p className='text-base font-extrabold'>{backtestLineOf(test, every)}</p>
+      {pairs?.length > 0 && <Together pairs={pairs} />}
+      {test && <p className='text-base font-extrabold'>{backtestLineOf(test, every)}</p>}
       {leftOut && <p className='text-sm font-bold' style={SOFT}>{leftOut}</p>}
       <p className='text-xs font-bold' style={MUTED}>{LINES.source}</p>
     </div>
@@ -412,9 +415,11 @@ export const BasketSheet = (props) => {
 
   return (
     <Sheet label='Basket' onClose={onClose}>
-      <div className='flex flex-col gap-5 px-5 pb-8 pt-1'>
+      <div className='farm-panel basket-panel flex flex-col gap-4 pb-8'>
+        <FarmBanner title='Basket' place='picnic'>
+          <BasketIcon px={5} />
+        </FarmBanner>
         <header className='flex flex-col gap-1.5'>
-          <h2 className='font-display text-2xl font-bold'>Basket</h2>
           <p className='text-base font-bold' style={SOFT}>{basket ? LINES.saved : LINES.intro}</p>
           <p className='text-sm font-bold' style={MUTED}>
             {pretend ? LINES.pretend : LINES.owner}

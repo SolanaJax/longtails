@@ -12,6 +12,7 @@ import {
 import { holdsSheet, saleResultOf } from '@/app/components/flows/results'
 import { isPast, useExpired } from '@/app/components/flows/useExpiry'
 import { useHoldSheet } from '@/app/components/sheet/Sheet'
+import { play } from '@/app/lib/sound'
 import { QUOTE_LIFETIME_MS } from '@/app/lib/solana/constants'
 import { sellTransactionProblem } from '@/app/lib/solana/inspect'
 import { useWallet } from '@/app/lib/solana/wallet'
@@ -215,6 +216,7 @@ export const SellFlow = ({ mint, symbol, onSold, header = null, className = 'px-
     })
 
     setStep({ kind: 'finished', built, signature, outcome })
+    play(outcome === 'confirmed' ? 'right' : 'nope')
     onSold?.(saleResultOf({ outcome, signature, mint }))
   }
 
@@ -232,6 +234,7 @@ export const SellFlow = ({ mint, symbol, onSold, header = null, className = 'px-
       const unsure = sent !== false
 
       setStep({ kind: unsure ? 'unsure' : 'failed', message })
+      play('nope')
       if (unsure) onSold?.(saleResultOf({ outcome: 'unknown', mint }))
     } finally {
       busy.current = false

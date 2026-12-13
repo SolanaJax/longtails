@@ -341,7 +341,7 @@ describe('the share step', () => {
       mint: null,
       key: 'badge|weekFlame',
       card: { kind: 'badge', badge: 'weekFlame' },
-      line: 'New badge: Week of flame. Show a friend?'
+      line: 'New achievement: Week of flame. Show a friend?'
     })
 
 

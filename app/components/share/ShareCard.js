@@ -1,4 +1,5 @@
-import { PetArt } from '@/app/components/pet/PetArt'
+import { Logo } from '@/app/components/shell/LogoPet'
+import { LivePet } from '@/app/components/pet/sprite/LivePet'
 import { BadgeArt } from '@/app/components/share/BadgeArt'
 import { badgeArtOf } from '@/app/lib/share/badge'
 
@@ -19,25 +20,6 @@ const TONE_COLOURS = {
 }
 
 const BIG_BADGE_SIZE = 144
-
-// Hard bands, like the habitat's pixel sky.
-const SKY = {
-  sunny: [
-    'linear-gradient(var(--sky-sunny-top) 0 40%,',
-    'color-mix(in srgb, var(--sky-sunny-top) 50%, var(--sky-sunny-bottom)) 40% 70%,',
-    'var(--sky-sunny-bottom) 70%)'
-  ].join(' '),
-  grave: [
-    'linear-gradient(var(--sky-cloudy-top) 0 40%,',
-    'color-mix(in srgb, var(--sky-cloudy-top) 50%, var(--sky-cloudy-bottom)) 40% 70%,',
-    'var(--sky-cloudy-bottom) 70%)'
-  ].join(' ')
-}
-
-const GROUND = {
-  sunny: { background: 'var(--grass)', borderColor: 'var(--grass-edge)' },
-  grave: { background: 'var(--grave)', borderColor: 'var(--grave-deep)' }
-}
 
 const BADGE_MOST = 56
 
@@ -62,7 +44,7 @@ const Badge = ({ badge }) => {
 }
 
 const Others = ({ others }) => others.map(({ pet, wear }, index) => (
-  <PetArt key={index} state={pet} wear={wear} size={GROUP.other} withStyles={false} />
+  <LivePet key={index} state={pet} wear={wear} size={GROUP.other} />
 ))
 
 const Group = ({ view }) => {
@@ -76,7 +58,7 @@ const Group = ({ view }) => {
       </div>
       <div className='flex items-end justify-center'>
         {left && <Others others={[left]} />}
-        <PetArt state={view.pet} wear={view.wear} size={GROUP.main} withStyles={false} />
+        <LivePet state={view.pet} wear={view.wear} size={GROUP.main} />
         {right && <Others others={[right]} />}
       </div>
     </div>
@@ -95,18 +77,15 @@ const Hero = ({ view }) => {
 
   if (view.others.length > 0) return <Group view={view} />
 
-  return <PetArt state={view.pet} wear={view.wear} size={PET_SIZE} withStyles={false} />
+  return <LivePet state={view.pet} wear={view.wear} size={PET_SIZE} />
 }
 
 const Scene = ({ view }) => {
-  const look = view.pet?.stage === 'ghost' ? 'grave' : 'sunny'
+  const landscape = view.pet?.stage === 'ghost' ? 'ghost-view' : 'farm-view'
 
   return (
-    <div className='flex flex-col justify-end' style={{ background: SKY[look] }}>
-      <div className='flex justify-center pt-6'>
-        <Hero view={view} />
-      </div>
-      <div className='h-6 border-t-[6px]' style={GROUND[look]} />
+    <div className={`share-view flex items-end justify-center pb-4 pt-12 ${ landscape }`}>
+      <Hero view={view} />
     </div>
   )
 }
@@ -186,15 +165,13 @@ const Rows = ({ rows }) => {
  */
 export const ShareCard = ({ view }) => (
   <article
-    className='toy-card grid grid-cols-1 overflow-hidden sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]'
+    className='postcard toy-card grid grid-cols-1 overflow-hidden sm:grid-cols-[5fr_6fr]'
   >
     <Scene view={view} />
     <div className='flex min-w-0 flex-col gap-3 p-5'>
       <div className='flex items-start justify-between gap-3'>
         <div className='flex flex-col gap-1'>
-          <p className='text-xs font-extrabold tracking-widest' style={{ color: 'var(--accent)' }}>
-            LONGTAILS
-          </p>
+          <Logo />
           <h1 className='font-display text-2xl font-bold leading-tight sm:text-3xl'>
             {view.title}
           </h1>

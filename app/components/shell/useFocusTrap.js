@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 // Keyboard focus stays inside the top sheet or dialog: Tab and Shift+Tab wrap around inside it,
 // and focus that lands outside (a click on the page, the browser handing it back) is pulled
@@ -75,6 +75,31 @@ export const returnFocus = (element, quiet) => {
 // The open traps. The top one is the one rendered last: a parent renders before its children,
 // so a walk opened together with its sheet is still on top of it.
 const open = []
+const triggers = new WeakMap()
+
+// A lazy panel replaces its loading sheet. Its original trigger can be several traps back.
+const openerOf = () => {
+  if (typeof document === 'undefined') return null
+
+  return document.activeElement
+}
+
+const listeners = new Set()
+
+const subscribe = (listener) => {
+  listeners.add(listener)
+
+  return () => listeners.delete(listener)
+}
+
+const changed = () => listeners.forEach((listener) => listener())
+
+// Portals such as the stray, visitor and award cards own their own open state.
+export const useDialogOpen = () => useSyncExternalStore(
+  subscribe,
+  () => open.length > 0,
+  () => false
+)
 
 let lastOrder = 0
 
@@ -94,7 +119,7 @@ export const useFocusTrap = (box, { quiet = () => false } = {}) => {
   })
 
   // Where focus was before this opened, read before a button inside takes it (autoFocus).
-  const [opener] = useState(() => (typeof document === 'undefined' ? null : document.activeElement))
+  const [opener] = useState(openerOf)
   const quietRef = useRef(quiet)
 
   useEffect(() => {
@@ -103,7 +128,9 @@ export const useFocusTrap = (box, { quiet = () => false } = {}) => {
 
   useEffect(() => {
     const trap = { order }
+    if (box.current) triggers.set(box.current, opener)
     open.push(trap)
+    changed()
 
     const onKey = (event) => {
       if (event.key !== 'Tab' || !isTop(trap) || !box.current) return
@@ -125,9 +152,12 @@ export const useFocusTrap = (box, { quiet = () => false } = {}) => {
 
     return () => {
       open.splice(open.indexOf(trap), 1)
+      changed()
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('focusin', keepFocus)
-      returnFocus(opener, quietRef.current())
+      let target = opener
+      while (target && !target.isConnected && triggers.has(target)) target = triggers.get(target)
+      returnFocus(target, quietRef.current())
     }
   }, [box, order, opener])
 }

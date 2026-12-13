@@ -118,3 +118,10 @@ describe('burnProofProblemOf', () => {
     })
   })
 })
+
+it('does not erase a conflicting or invalid value when no pool was found', () => {
+  expect(burnProofProblemOf(ghostOf(snapshotOf(), 2))).toContain('Sell it instead')
+  for (const value of [-1, Infinity, NaN]) {
+    expect(checkedValueOf(ghostOf(snapshotOf(), value))).toBeNull()
+  }
+})

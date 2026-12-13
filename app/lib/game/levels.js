@@ -34,8 +34,8 @@ export const LOOKS = [
 
 // The looks a finished school unit gives every pet of the wallet, in unit order.
 export const SCHOOL_LOOKS = [
-  'chefHat',
   'gradCap',
+  'chefHat',
   'detective',
   'captain',
   'nightcap',

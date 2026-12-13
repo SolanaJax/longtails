@@ -61,7 +61,7 @@ const KEYFRAMES = `
 }
 @keyframes lt-rise {
   0% { transform: translate(0, 0); opacity: 1 }
-  33% { transform: translate(0, -1px) }
+  33% { transform: translate(-1px, -1px) }
   66% { transform: translate(0, -2px); opacity: 1 }
   90%, 100% { transform: translate(0, -2px); opacity: 0 }
 }
@@ -92,6 +92,11 @@ const KEYFRAMES = `
   88% { transform: translateX(-1px) }
   94%, 100% { transform: translateX(0) }
 }
+@keyframes lt-chew {
+  0%, 75% { transform: none }
+  25% { transform: translateY(1px) }
+  50% { transform: translateY(2px) }
+}
 @keyframes lt-bite {
   0% { transform: translate(var(--lt-from-x), var(--lt-from-y)); opacity: 0 }
   10% { transform: translate(var(--lt-from-x), var(--lt-from-y)); opacity: 1 }
@@ -116,6 +121,130 @@ const KEYFRAMES = `
 }
 `
 
+// One foot stays down for half a stride. Offset the other three by a quarter
+// cycle each, so only one leg swings past the midline at a time.
+const PAWS = [
+  [4, 0], [3, 0], [2, 0], [1, 0], [0, 0], [-1, 0], [-2, 0], [-3, 0],
+  [-4, 0], [-4, -1], [-3, -2], [-2, -3], [0, -3], [2, -3], [3, -2], [4, -1]
+]
+
+const legAt = (name, [x, y]) => `
+  --${ name }: translate(${ x }px, ${ y }px);
+  --${ name }-knee: translate(${ Math.round(x / 2) }px, ${ Math.round(y / 2) }px);`
+
+const strideOf = (paw, step) => {
+  const phase = Math.floor(step / 2) % 4
+  const other = PAWS[(step + 8) % 16]
+  const front = PAWS[(step + 12) % 16]
+  const back = PAWS[(step + 4) % 16]
+
+  return `{
+    ${ legAt('hind', paw) }${ legAt('fore', other) }
+    ${ legAt('near', front) }${ legAt('far', back) }
+    --rise: ${ [0, -1, -2, -1][phase] }px;
+    --nod: ${ [1, 1, 0, 0][phase] }px;
+    --flap: ${ [0, 1, 1, 0][phase] }px;
+    --sway: ${ [1, 0, -1, -2, -1, 0, 1, 1][Math.floor(step / 2)] }px;
+    --swing: ${ Math.round(other[0] / 2) }px;
+    --lift: ${ Math.abs(other[0]) >= 3 ? -1 : 0 }px;
+    --stride: ${ Math.sign(paw[0]) }px;
+  }`
+}
+
+const STRIDES = PAWS.map((paw, i) => {
+  const half = i % 2 ? '[data-half="1"]' : ''
+
+  return `[data-step="${ Math.floor(i / 2) }"]${ half } .lt-stride ${ strideOf(paw, i) }`
+}).join('\n')
+
+const PARADE = PAWS.map((paw, i) => `${ i * 6.25 }% ${ strideOf(paw, i) }`).join('\n')
+
+const MOTION = `
+@keyframes lt-listen {
+  0%, 62%, 72%, 100% { transform: none }
+  64%, 69% { transform: translateY(1px) }
+  66% { transform: none }
+}
+@keyframes lt-watch {
+  0%, 26%, 58%, 100% { translate: 0 }
+  15% { translate: -1px }
+  44% { translate: 1px }
+}
+@keyframes lt-sigh {
+  0%, 82%, 100% { transform: none }
+  36% { transform: translateY(1px) }
+  52% { transform: translateY(2px) }
+  72% { transform: translateY(1px) }
+}
+@keyframes lt-nuzzle {
+  0% { transform: translateY(1px) }
+  14% { transform: translate(-1px, -1px) }
+  28% { transform: translate(-1px, -3px) }
+  42% { transform: translateY(-2px) }
+  57% { transform: translate(1px, -1px) }
+  71% { transform: translate(1px, 1px) }
+  85%, 100% { transform: none }
+}
+.lt-pet .lt-ears { animation: lt-listen 5.2s step-end var(--lt-delay) infinite }
+.lt-pet .lt-rest-tail { animation: lt-listen 3s step-end var(--lt-delay) infinite }
+.lt-hero:where(.lt-mood-calm, .lt-mood-happy):where(:not(.lt-is-asleep)) .lt-upper {
+  animation: lt-breathe var(--lt-tempo) step-end infinite, lt-watch 7s step-end infinite
+}
+.lt-pet .lt-gaze {
+  animation: lt-blink-open calc(var(--lt-tempo) + 2.6s) step-end infinite,
+    lt-watch 7s step-end infinite
+}
+.lt-is-asleep .lt-ears { animation: none }
+.lt-is-asleep .lt-upper, .lt-mood-sad .lt-upper {
+  animation: lt-sigh 3.8s step-end var(--lt-delay) infinite
+}
+.lt-mood-devastated .lt-ears { transform: translateY(1px); animation: none }
+.lt-reacting .lt-root { animation: lt-nuzzle 0.56s step-end 2 }
+@media (prefers-reduced-motion: no-preference) {
+  ${ STRIDES }
+  @keyframes lt-parade { ${ PARADE } }
+  :is([data-gait], [data-stance]) .lt-pet:has(.lt-stride) { overflow: visible }
+  :is([data-gait], [data-stance]) .lt-stride { display: inline }
+  :is([data-gait], [data-stance]) .lt-jitter:has(.lt-stride) { animation: none }
+  :is([data-gait], [data-stance]) .lt-jitter:has(.lt-stride) > :not(.lt-stride),
+  :is([data-gait], [data-stance]) .lt-pet:has(.lt-stride) .lt-floor { display: none }
+  .ranch-resident .lt-nest { display: inline }
+  .ranch-resident .lt-jitter:has(.lt-nest) > :not(.lt-nest),
+  .lt-nest :is(.lt-left, .lt-right, .lt-front, .lt-back, .lt-trail) { display: none }
+  .lt-nest .lt-trunk { translate: 0 4px; animation: lt-breathe 4s step-end infinite }
+  .lt-nest .lt-nod { translate: 0 3px }
+  [data-west] .lt-bearing { transform: translateX(32px) scaleX(-1) }
+  [data-west] .lt-badge { transform: translateX(24px) scaleX(-1) }
+  .lt-left .lt-thigh { transform: var(--hind-knee) }
+  .lt-left .lt-boot { transform: var(--hind) }
+  .lt-right .lt-thigh { transform: var(--fore-knee) }
+  .lt-right .lt-boot { transform: var(--fore) }
+  .lt-front .lt-thigh { transform: var(--near-knee) }
+  .lt-front .lt-boot { transform: var(--near) }
+  .lt-back .lt-thigh { transform: var(--far-knee) }
+  .lt-back .lt-boot { transform: var(--far) }
+  .lt-trunk { transform: translateY(var(--rise)) }
+  .lt-nod { transform: translateY(var(--nod)) }
+  .lt-flap { transform: translateY(var(--flap)) }
+  .lt-sway { transform: translateY(var(--sway)) }
+  .lt-arm { transform: translateX(var(--swing)) }
+  [data-stance]:not([data-gait]) [data-biped] .lt-left { translate: -3px 0 }
+  [data-stance]:not([data-gait]) [data-biped] .lt-right { translate: 3px 0 }
+  [data-gait] [data-biped] .lt-nod { translate: 1px 0 }
+  [data-gait=walk] [data-biped] .lt-left { translate: var(--stride) 0 }
+  [data-gait=walk] [data-biped] .lt-right { translate: calc(-1 * var(--stride)) 0 }
+  [data-biped] .lt-arm { translate: var(--swing, 0px) calc(2px + var(--lift, 0px)) }
+  [data-gait=run] .lt-nod { transform: translate(1px, var(--nod)) }
+  [data-gait=air][data-step] .lt-stride {
+    --near: translate(3px, -2px); --far: translate(2px, -2px);
+    --fore: translate(4px, -2px); --hind: translate(-4px, -2px);
+    --near-knee: translate(2px, -1px); --far-knee: translate(1px, -1px);
+    --fore-knee: translate(2px, -1px); --hind-knee: translate(-2px, -1px);
+    --rise: -1px; --flap: 0px; --sway: 1px; --swing: -2px; --nod: -1px
+  }
+}
+`
+
 const IDLE = `
 .lt-pet { overflow: hidden; user-select: none; -webkit-tap-highlight-color: transparent }
 .lt-pet .lt-upper { animation: lt-breathe calc(var(--lt-tempo) * 0.9) step-end infinite }
@@ -136,7 +265,7 @@ const MOODS = `
 .lt-mood-happy .lt-root { animation: lt-bounce calc(var(--lt-tempo) * 0.45) step-end infinite }
 .lt-mood-calm .lt-upper { animation-duration: calc(var(--lt-tempo) * 1.4) }
 .lt-mood-worried .lt-root { animation: lt-rock calc(var(--lt-tempo) * 0.6) step-end infinite }
-.lt-mood-sad .lt-upper { animation-duration: calc(var(--lt-tempo) * 1.8) }
+
 .lt-mood-devastated .lt-upper { animation-duration: 0.5s }
 .lt-pet .lt-tear { animation: lt-fall 1.6s step-end infinite }
 .lt-pet .lt-sweat { animation: lt-fall 1.4s step-end infinite }
@@ -146,7 +275,7 @@ const MOODS = `
 
 const CONDITIONS = `
 .lt-is-asleep .lt-root { animation: none }
-.lt-is-asleep .lt-upper { animation-duration: 3.2s }
+
 .lt-pet .lt-z { animation: lt-rise 2.4s step-end infinite }
 .lt-pet .lt-z-late { animation-delay: -1.2s }
 .lt-is-nervous .lt-jitter { animation: lt-shiver 0.16s step-end infinite }
@@ -162,7 +291,7 @@ const STATES = `
 }
 .lt-sulking .lt-root { animation: none }
 .lt-pet .lt-puff { animation: lt-puff calc(var(--lt-tempo) * 1.2) step-end infinite }
-.lt-reacting .lt-root { animation: lt-hop 0.5s step-end 2 }
+
 .lt-pet .lt-heart { animation: lt-heart 1.2s step-end both }
 .lt-pet .lt-heart-1 { animation-delay: 0.12s }
 .lt-pet .lt-heart-2 { animation-delay: 0.24s }
@@ -186,7 +315,7 @@ const mealCss = ([size, { timeline }]) => {
   const landed = biteSeconds * 0.8
   const held = `lt-show ${ fixed((yumAt - landed) * 2) } step-end ${ fixed(landed) } forwards`
   const chomp = `lt-show ${ fixed(chompSeconds) } step-end ${ fixed(chewStart) } ${ chomps }`
-  const chew = `lt-breathe ${ fixed(chompSeconds) } step-end ${ fixed(chewStart) } ${ chomps }`
+  const chew = `lt-chew ${ fixed(chompSeconds) } step-end ${ fixed(chewStart) } ${ chomps }`
   const hop = `lt-yum-hop ${ fixed(yumSeconds * 0.7) } step-end ${ fixed(yumAt) } 1`
   const chin = `lt-appear 0.2s step-end ${ fixed(chewStart + 0.3) } both`
   const yum = `lt-appear 0.2s step-end ${ fixed(yumAt) } both`
@@ -223,6 +352,7 @@ export const PET_CSS = [
   MOODS,
   CONDITIONS,
   STATES,
+  MOTION,
   FEEDING,
   STAGGER,
   CALM

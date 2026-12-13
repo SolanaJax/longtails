@@ -61,6 +61,18 @@ describe('the sample on a new real day', () => {
     expect(clockOf(nextDay(opened), NOON + DAY) - clockOf(opened, NOON + DAY)).toBe(DAY)
   })
 
+  it('recovers real visit time from a legacy save before changing the offset', () => {
+    for (const sampleBackDays of [0, 3, 12]) {
+      const old = { ...first, sampleDays: 3, sampleBackDays }
+      const saved = { ...old, lastVisit: { at: clockOf(old, NOON), moods: {} } }
+      const opened = realDayIn(saved, NOON + 8 * DAY)
+
+      expect(nextDay(saved).lastVisit.realAt).toBe(NOON)
+      expect(opened.lastVisit.realAt).toBe(NOON)
+      expect(realDayIn(opened, NOON + 9 * DAY).lastVisit.realAt).toBe(NOON)
+    }
+  })
+
   it('saves and reads back', () => {
     const opened = realDayIn(first, NOON + 3 * DAY)
 

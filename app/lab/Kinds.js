@@ -112,7 +112,7 @@ export const BrandRow = () => (
     title='Real tokens'
     note='Real logos and the palettes read from them. The kind comes from kindOf on the name.'
   >
-    <div className='grid grid-cols-8 gap-3'>
+    <div className='grid grid-cols-[repeat(auto-fit,minmax(172px,1fr))] gap-3'>
       {BRANDS.map((brand) => {
         const pet = brandPet(brand, { mood: 'happy' })
 

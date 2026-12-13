@@ -23,21 +23,22 @@ const loadMood = async ({ coinId, signal }) => {
  * another coin loads the last answer stays, so the key does not blink; its `quiz.coinId` says
  * which coin the question is about.
  * @param {string|null} coinId
+ * @param {string|null} day Real UTC day
  */
-export const useMood = (coinId) => {
-  const [loaded, setLoaded] = useState({ coinId: null, mood: null })
+export const useMood = (coinId, day) => {
+  const [loaded, setLoaded] = useState(null)
 
   useEffect(() => {
-    if (!coinId) return
+    if (!coinId || !day) return
 
     const controller = new AbortController()
 
     loadMood({ coinId, signal: controller.signal }).then((mood) => {
-      if (!controller.signal.aborted) setLoaded({ coinId, mood })
+      if (!controller.signal.aborted) setLoaded({ day, mood })
     })
 
     return () => controller.abort()
-  }, [coinId])
+  }, [coinId, day])
 
-  return loaded.mood
+  return loaded?.day === day && coinId ? loaded.mood : null
 }

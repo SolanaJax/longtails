@@ -41,10 +41,8 @@ const BUBBLE_STYLE = {
   color: 'var(--ask-ink)'
 }
 
-const TAIL_CLASS = [
-  'absolute -bottom-[10px] left-1/2 h-4 w-4 -translate-x-1/2 rotate-45',
-  'border-b-[2.5px] border-r-[2.5px]'
-].join(' ')
+const TAIL_CLASS = 'pixel-tail left-1/2'
+const TAIL_STYLE = { '--tail-bg': 'var(--ask-bg)', '--tail-edge': 'var(--ask-edge)' }
 
 const CLUE_CLASS = 'mt-1 block font-sans text-base font-extrabold'
 
@@ -141,13 +139,14 @@ export const PetQuiz = ({ game, state, wear, paysBond, findState = null, onDone 
                 <p className={BUBBLE_CLASS} style={BUBBLE_STYLE}>
                   {question.prompt}
                   {showClue && <span className={CLUE_CLASS}>{question.clue}</span>}
-                  <span aria-hidden='true' className={TAIL_CLASS} style={BUBBLE_STYLE} />
+                  <span aria-hidden='true' className={TAIL_CLASS} style={TAIL_STYLE} />
                 </p>
-                <span className='flex justify-center pt-1'>
+                <span className='school-pet-quiz flex justify-center pt-1'>
                   <Reacting answer={answer} count={answer ? 1 : 0}>
                     <QuestionPet
                       state={state}
-                      size={PET_SIZE}
+                      size={answer ? 96 : PET_SIZE}
+                      answer={answer}
                       wear={wear}
                       hidden={hidden}
                       hides={Boolean(question.hidePet)}

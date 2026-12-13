@@ -3,26 +3,24 @@
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { BasketSheet } from '@/app/components/basket/BasketSheet'
+import { createPortal } from 'react-dom'
+import { CupIcon } from '@/app/components/sheet/DockIcons'
+import { panelOf } from '@/app/components/sheet/panelOf'
 import { MoodJar, jarRowsOf } from '@/app/components/mood/MoodJar'
 import { MoodSheet } from '@/app/components/mood/MoodSheet'
 import { useMood } from '@/app/components/mood/useMood'
-import { LayToRest } from '@/app/components/flows/LayToRest'
 import { BadgeNote } from '@/app/components/habitat/BadgeNote'
 import {
   DailyStrip,
   JarReveal,
-  TomorrowList,
   goalsDoneOf
 } from '@/app/components/habitat/DailyStrip'
 import { DoneNote } from '@/app/components/habitat/DoneNote'
 import { Graveyard } from '@/app/components/habitat/Graveyard'
 import { Pen, PenList } from '@/app/components/habitat/Pen'
-import { Ground } from '@/app/components/habitat/Ground'
+import { FarmJar, Ranch } from '@/app/components/habitat/FarmScene'
+import { lifeOf } from '@/app/components/habitat/ranch'
 import { SkyRoom, ThingField } from '@/app/components/habitat/HabitatThings'
-import { GroundScenery } from '@/app/components/habitat/FieldScenery'
-import { BackScenery, PondCell } from '@/app/components/habitat/Scenery'
-import { sceneOf } from '@/app/components/habitat/sceneryLayout'
 import {
   BowlRow,
   HabitatHeader,
@@ -48,11 +46,11 @@ import {
 } from '@/app/components/habitat/scanNotes'
 import { Shop } from '@/app/components/habitat/Shop'
 import { useBoughtToday, useShopSeen, useWonThings } from '@/app/components/habitat/shopMemory'
-import { Sky, skyBackground } from '@/app/components/habitat/Sky'
 import { Intro, useIntro } from '@/app/components/habitat/Intro'
 import { useFirstVisit } from '@/app/components/habitat/useFirstVisit'
 import { useShown } from '@/app/components/habitat/useShown'
 import { useStray } from '@/app/components/habitat/useStray'
+import { useSoundWhen } from '@/app/components/shell/useSoundWhen'
 import { useGhostDetail, withGhostDetails } from '@/app/components/habitat/useGhostDetail'
 import { useHabitat } from '@/app/components/habitat/useHabitat'
 import { StraySpot } from '@/app/components/habitat/Stray'
@@ -62,7 +60,6 @@ import { NoDataList } from '@/app/components/habitat/NoDataList'
 
 import { QuietWelcome, Welcome, isQuietWelcome } from '@/app/components/habitat/Welcome'
 import { eatsOf } from '@/app/components/sheet/actions'
-import { PetDetails } from '@/app/components/sheet/PetDetails'
 import { Sheet } from '@/app/components/sheet/Sheet'
 import { WalkOverlay } from '@/app/components/sheet/WalkOverlay'
 import { useTabTitle } from '@/app/components/habitat/useTabTitle'
@@ -75,21 +72,20 @@ import { InstallHint } from '@/app/components/shell/InstallHint'
 import { ShareButton, ShareOpen } from '@/app/components/shell/ShareButton'
 import { shareLookOf, topPetStateOf, topSharePetOf } from '@/app/components/shell/sharePets'
 import { nextDailyTimeOf } from '@/app/components/school/dailyWords'
-import { FlameMoments, useFlameWaiting } from '@/app/components/school/FlameMoment'
-import { PetQuiz } from '@/app/components/school/PetQuiz'
-import { School } from '@/app/components/school/School'
+import { FlameMoments, showFlameMoment, useFlameWaiting } from '@/app/components/school/FlameMoment'
 import { skyOf } from '@/app/lib/attention'
 import { basketPetsOf } from '@/app/lib/basket/basket'
 import { quizCoinOf } from '@/app/lib/mood/quiz'
 import { isCalling, stateOf } from '@/app/lib/care/book'
+import { SaveNotice } from '@/app/components/shell/SaveNotice'
 import { useLivePets } from '@/app/lib/care/useLivePets'
-import { SLEEPY_EGG } from '@/app/lib/demo'
+import { SLEEPY_EGG } from '@/app/lib/pet/sleepyEgg'
 import { DAY } from '@/app/lib/format'
-import { useGame, useSampleDay } from '@/app/lib/game'
+import { useGame } from '@/app/lib/game'
+import { utcDayOf } from '@/app/lib/pet/care'
 import { isPopularWallet } from '@/app/lib/popular'
 import { habitatCardOf } from '@/app/lib/share/build'
 import { useWallet } from '@/app/lib/solana/wallet'
-import { useNow } from '@/app/lib/useNow'
 
 // Grid pixels of open sky above the field, so the sun, clouds and rain have room of their own.
 // A phone gets less, so the pets start higher up.
@@ -99,10 +95,63 @@ const PHONE_SKY_ROWS = 12
 const POPULAR_LOADING = 'Asking CoinGecko for the live prices of popular coins. Pets show up as ' +
   'soon as their numbers are in.'
 
-const FIELD_CLASS = [
-  'grid grid-cols-3 gap-x-1 gap-y-2 px-1',
-  'sm:grid-cols-4 sm:px-4 lg:grid-cols-5'
-].join(' ')
+const BadgeShelf = panelOf(() => import('@/app/components/share/BadgeShelf')
+  .then((mod) => mod.BadgeShelf), { inside: true })
+
+const Achievements = ({ badges, fresh, onClose }) => {
+  const title = (
+    <h2 className='trophy-title font-display'>
+      <CupIcon />
+      Achievements
+    </h2>
+  )
+
+  return createPortal(
+    <Sheet label='Achievements' wide tools={title} onClose={onClose}>
+      <BadgeShelf badges={badges} fresh={fresh} />
+    </Sheet>,
+    document.body
+  )
+}
+
+const School = panelOf(() => import('@/app/components/school/School').then((mod) => mod.School))
+const BasketSheet = panelOf(() => import('@/app/components/basket/BasketSheet')
+  .then((mod) => mod.BasketSheet))
+
+const LayToRest = panelOf(() => import('@/app/components/flows/LayToRest')
+  .then((mod) => mod.LayToRest))
+
+const PetQuiz = panelOf(() => import('@/app/components/school/PetQuiz')
+  .then((mod) => mod.PetQuiz))
+
+const PetDetails = panelOf(() => import('@/app/components/sheet/PetDetails')
+  .then((mod) => mod.PetDetails), { inside: true })
+
+const FarmDock = ({ children }) => {
+  const dock = useRef(null)
+
+  useEffect(() => {
+    const root = document.documentElement
+    const node = dock.current
+    const panel = node.parentElement
+    const measure = () => {
+      root.style.setProperty('--dock-height', `${ node.offsetHeight }px`)
+      panel.style.setProperty('--panel-height', `${ panel.offsetHeight }px`)
+    }
+
+    const observer = new ResizeObserver(measure)
+    observer.observe(node, { box: 'border-box' })
+    observer.observe(panel, { box: 'border-box' })
+    measure()
+
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--dock-height')
+    }
+  }, [])
+
+  return <div ref={dock} className='farm-dock'>{children}</div>
+}
 
 const WIDE_QUERY = '(min-width: 640px)'
 
@@ -143,8 +192,6 @@ const usePetParam = () => {
 
   return { openMint, open, close }
 }
-
-const PAGE_CLASS = 'mx-auto flex w-full max-w-5xl flex-col gap-2 px-3 pt-2 sm:gap-4 sm:px-4 sm:pt-5'
 
 // What a pet's bubble says about free play, see PetSpot. `asksPlan`: game.planAsk is this pet.
 const playNewsOf = (pet, asksPlan) => {
@@ -235,8 +282,8 @@ const EmptyField = ({ habitat, ghosts, wallet }) => {
   const words = emptyWordsOf({ habitat, ghosts })
 
   return (
-    <div className='flex flex-col items-center gap-2 px-4 pb-8 pt-2 text-center'>
-      <Pet state={SLEEPY_EGG} size={110} withStyles={false} />
+    <div className='toy-card mx-auto flex max-w-md flex-col items-center gap-2 p-4 text-center'>
+      <Pet state={SLEEPY_EGG} size={110} />
       <p className='font-display text-xl font-bold'>{words.title}</p>
       <p className='max-w-sm text-sm font-bold' style={{ color: 'var(--ink-soft)' }}>
         {words.text}
@@ -255,20 +302,18 @@ const EmptyField = ({ habitat, ghosts, wallet }) => {
 export const Habitat = ({ wallet, demo = false }) => {
   const {
     habitat,
+    now,
+    realNow,
+    sampleDay,
     error,
     loading,
     startedAt,
+    loadedAt,
     refresh,
     refreshFresh
   } = useHabitat(wallet, { demo })
 
   const { account } = useWallet()
-  const realNow = useNow()
-  const sampleDay = useSampleDay(demo ? 'demo' : null)
-
-  // The sample keeps its own clock, days ahead after "Next day", so its needs and its "today"
-  // read that clock, the same one its answers and treats are stamped with.
-  const now = demo && realNow !== null ? realNow + (sampleDay - 1) * DAY : realNow
   const wide = useWide()
   const { openMint, open, close } = usePetParam()
   const [flow, setFlow] = useState(null)
@@ -297,12 +342,16 @@ export const Habitat = ({ wallet, demo = false }) => {
 
   // The market mood's question takes the wallet's pets in turn by day (SOL with none).
   const moodCoin = quizCoinOf(live, realNow)
-  const mood = useMood(realNow === null ? null : moodCoin.coinId)
+  const realDay = realNow === null ? null : utcDayOf(realNow)
+  const mood = useMood(habitat ? moodCoin.coinId : null, realDay)
   const moodQuiz = mood?.quiz?.coinId === moodCoin.coinId
-  const game = useGame(scope, live.map(stateOf), { frogAsks: moodQuiz })
+  const states = useMemo(() => live.map(stateOf), [live])
+  const game = useGame(scope, states, {
+    frogAsks: moodQuiz, onMilestone: showFlameMoment, receivedAt: loadedAt
+  })
 
   // The day's stray is asked for once the wallet's own pets are here.
-  const stray = useStray(game.ready && live.length > 0)
+  const stray = useStray(game.ready && live.length > 0 ? realDay : null)
   const firstVisit = useFirstVisit(scope)
   const intro = useIntro()
   const shown = useShown(scope, game)
@@ -310,6 +359,8 @@ export const Habitat = ({ wallet, demo = false }) => {
   const bought = useBoughtToday(scope, now === null ? null : Math.floor(now / DAY))
   const won = useWonThings(scope, game.ready ? game.things?.owned ?? [] : [])
   const [start, setStart] = useState(null)
+  const trophy = useRef(null)
+  const [achievements, setAchievements] = useState(null)
   const [school, setSchool] = useState(null)
   const [walk, setWalk] = useState(null)
   const [quiz, setQuiz] = useState(null)
@@ -351,11 +402,13 @@ export const Habitat = ({ wallet, demo = false }) => {
 
   const closeSchool = () => setSchool(null)
 
+  // The egg hatches: one sound as the pets first show.
+  useSoundWhen(Boolean(habitat), 'hatch')
   useTabTitle(live.filter(isCalling).length)
 
   if (!habitat && error) return <LoadFailed message={error} onRetry={refresh} />
   if (!habitat) {
-    return <LoadingScene note={isPopularWallet(wallet) ? POPULAR_LOADING : undefined} />
+    return <LoadingScene offerSample note={isPopularWallet(wallet) ? POPULAR_LOADING : undefined} />
   }
 
   const isOwner = !demo && account?.address === wallet
@@ -369,7 +422,6 @@ export const Habitat = ({ wallet, demo = false }) => {
   // The weather frog stands in the sky, so a phone's short sky grows to fit its jar.
   const baseSkyRows = wide ? SKY_ROWS : PHONE_SKY_ROWS
   const skyRows = mood ? Math.max(baseSkyRows, jarRowsOf(px)) : baseSkyRows
-  const scene = sceneOf(wallet)
 
   const ghostCount = habitat.ghostsTotal ?? ghosts.length
 
@@ -385,10 +437,11 @@ export const Habitat = ({ wallet, demo = false }) => {
 
   // Someone who never played here gets no "Welcome back": nothing happened while they were away.
   // In the sample, "Next day" counts as being away.
-  const away = !firstVisit || sampleDay > 1
+  const away = !firstVisit || sampleDay > 1 || game.welcome?.returning
   const welcomeWaits = Boolean(game.welcome) && away
   const busyElsewhere = Boolean(
-    opened || flow || school || walk || quiz || shop || basketOpen || moodOpen || penOpen || sharing
+    opened || flow || school || achievements || walk || quiz || shop || basketOpen ||
+    moodOpen || penOpen || sharing
   )
 
   // The intro comes before every other moment, once the pets it explains are on screen.
@@ -473,13 +526,11 @@ export const Habitat = ({ wallet, demo = false }) => {
   const showFriend = friendMoment.showIf(quiet && !flameWaits)
   const visitWaits = friendMoment.moment?.kind === 'visit'
 
-  // The cells the field really fills: the visitor's spot draws nothing without a visitor.
   const visitorShows = game.ready && !visitWaits && Boolean(game.visitor?.pet)
 
   // Never a coin the wallet holds: that one is a pet here already.
   const strayHeld = pets.some((pet) => pet.state.address === stray?.mint)
   const strayShows = game.ready && Boolean(stray) && !strayHeld
-  const fieldCells = pets.length + (visitorShows ? 1 : 0) + (strayShows ? 1 : 0)
 
   const closeFriendMoment = () => {
     if (visitWaits) setWalkedIn(friendMoment.moment.visitor.code)
@@ -487,7 +538,17 @@ export const Habitat = ({ wallet, demo = false }) => {
   }
 
   // The daily month's promise goes in the "All done for today" card only.
-  const tomorrowLines = game.ready ? (game.tomorrow ?? []).map((item) => item.line) : []
+  const showItem = (item) => {
+    if (item.kind === 'thing' && shown.isShown('treats')) return false
+    if (item.kind === 'jar' && game.gift?.packed && shown.isShown('goals')) return false
+
+    return true
+  }
+
+  const tomorrowLines = game.ready
+    ? (game.tomorrow ?? []).filter(showItem).map((item) => item.line)
+    : []
+
   const tomorrow = game.ready
     ? [...tomorrowLines, dailyPromiseOf(game.daily)].filter(Boolean)
     : []
@@ -633,138 +694,150 @@ export const Habitat = ({ wallet, demo = false }) => {
     showNote(runNoteOf(restedResults.current), result)
   }
 
+  const openAchievements = () => setAchievements(game.newBadges.map((badge) => badge.key))
+  const closeAchievements = () => {
+    setAchievements(null)
+    requestAnimationFrame(() => trophy.current?.focus())
+  }
+
+  const bowl = <BowlRow wallet={wallet} demo={demo} pets={headerPets} bowlUsd={bowlUsd} />
+
   return (
-    <div className={PAGE_CLASS}>
-      <HabitatHeader
-        wallet={wallet}
-        demo={demo}
-        habitat={habitat}
-        pets={headerPets}
-        ghosts={ghosts}
-        bowlUsd={bowlUsd}
-        ghostCount={ghostCount}
-        counting={stillChecking}
-        loading={loading}
-        startedAt={startedAt}
-        error={error}
-        now={now}
-        onOpen={openFromHeader}
-        extras={(
-          <PlayBar
-            game={game}
-            shown={shown}
-            onSchool={() => setSchool({ kind: 'path' })}
-            onBasket={canBasketHere ? () => setBasketOpen(true) : null}
-            shopNew={shopSeen.hasNew}
-            onShop={openShop}
-          />
-        )}
-        titleAside={game.ready && <SampleClock sample={game.sample} />}
-        share={(
-          <ShareButton card={habitatCard} wallet={shareWallet} label='Share' small />
-        )}
-      />
-      {step && (
-        <DailyStrip
-          game={game}
-          shown={shown}
-          step={step}
-          tomorrow={tomorrow}
-          faceOf={nextFaceOf}
-          moodValue={mood?.value ?? null}
-          onGo={goNext}
-          onStart={startGoal}
-          onOpenJar={() => setOpening(true)}
-          onShop={openShop}
-          onLater={game.laterStep ? () => game.laterStep() : null}
-        />
-      )}
-      <DoneNote note={done} onClose={() => setDone(null)} />
-      {quietWelcome && <QuietWelcome onClose={game.closeWelcome} />}
-      <PixelFrame px={px} innerStyle={{ background: skyBackground(sky) }}>
-        <Sky kind={sky} px={px} />
-        <div className='relative'>
-          <SkyRoom
-            owned={owned}
-            px={px}
-            rows={skyRows}
-            fresh={dropped}
-            newToday={bought.newToday}
-          />
-          <BackScenery scene={scene} kind={sky} px={px} rows={skyRows} wide={wide} />
-          {mood && <MoodJar value={mood.value} px={px} onOpen={() => setMoodOpen(true)} />}
-        </div>
-        <Ground px={px} className='pb-6 pt-1'>
-          <GroundScenery scene={scene} px={px} wide={wide} />
-          {pets.length === 0
-            ? <EmptyField habitat={habitat} ghosts={ghosts.length} wallet={wallet} />
-            : (
-              <ThingField
-                owned={owned}
-                px={px}
-                fresh={dropped}
-                newToday={bought.newToday}
-                paused={!quiet}
-                className={FIELD_CLASS}
-                cells={fieldCells}
-                filler={(free) => <PondCell key='pond' free={free} scene={scene} px={px} />}
-              >
-                {pets.map((pet) => (
-                  <PetSpot
-                    key={pet.state.address}
-                    card={pet.card}
-                    state={spotStateOf(pet.state)}
-                    size={petSize}
-                    px={px}
-                    wear={wearOf(pet.state.address)}
-                    bubble={spotOf(pet.state.address).bubble}
-                    dot={spotOf(pet.state.address).dot}
-                    planned={Boolean(game.meals?.plans?.[pet.state.address])}
-                    twin={twins.has(pet.state.symbol)}
-                    onOpen={openPet}
-                  />
-                ))}
-                {game.ready && !visitWaits && (
-                  <VisitorSpot
-                    visitor={game.visitor}
-                    size={petSize}
-                    now={now}
-                    walkIn={Boolean(walkedIn) && walkedIn === game.visitor?.code}
-                  />
-                )}
-                {strayShows && <StraySpot stray={stray} size={petSize} game={game} />}
-              </ThingField>
+    <div className='farm-page'>
+      <div className='farm-layout'>
+        <aside className='farm-hud'>
+          <HabitatHeader
+            wallet={wallet}
+            demo={demo}
+            habitat={habitat}
+            pets={headerPets}
+            ghosts={ghosts}
+            ghostCount={ghostCount}
+            counting={stillChecking}
+            loading={loading}
+            startedAt={startedAt}
+            error={error}
+            now={now}
+            onOpen={openFromHeader}
+            titleAside={game.ready && <SampleClock sample={game.sample} />}
+            share={(
+              <ShareButton card={habitatCard} wallet={shareWallet} label='Share' small />
             )}
-        </Ground>
-        <Pen
-          pen={habitat.pen ?? []}
-          total={habitat.totals?.cantSell}
-          px={px}
-          counting={stillChecking}
-          onOpen={() => setPenOpen(true)}
-        />
-        <Graveyard
-          ghosts={ghosts}
-          px={px}
-          total={ghostCount}
-          counting={stillChecking}
-          isOwner={isOwner}
-          demo={demo}
-          onOpen={open}
-          onLayToRest={() => layToRest(null)}
-        />
-      </PixelFrame>
-      <BowlRow
-        wallet={wallet}
-        demo={demo}
-        pets={headerPets}
-        bowlUsd={bowlUsd}
-        className='sm:hidden'
-      />
-      {game.ready && <Postcards friends={game.friends} />}
-      {step?.kind !== 'done' && tomorrowLines.length > 0 && (
-        <TomorrowList lines={tomorrowLines} className='toy-card px-4 py-3' />
-      )}
+          />
+          <SaveNotice scope={scope} />
+          <FarmDock>
+            {step && (
+              <DailyStrip
+                game={game}
+                shown={shown}
+                step={step}
+                tomorrow={step.kind === 'done' ? tomorrow : tomorrowLines}
+                faceOf={nextFaceOf}
+                moodValue={mood?.value ?? null}
+                onGo={goNext}
+                onStart={startGoal}
+                onOpenJar={() => setOpening(true)}
+                onShop={openShop}
+                onLater={game.laterStep ? () => game.laterStep() : null}
+              >
+                <Postcards game={game} pet={topPetStateOf(game, petStates)} />
+              </DailyStrip>
+            )}
+            <div className='wallet-tools'>
+              <PlayBar
+                game={game}
+                shown={shown}
+                onSchool={() => setSchool({ kind: 'path' })}
+                trophy={trophy}
+                onAchievements={openAchievements}
+                onBasket={canBasketHere ? () => setBasketOpen(true) : null}
+                shopNew={shopSeen.hasNew}
+                onShop={openShop}
+              />
+              {bowl}
+            </div>
+          </FarmDock>
+          <DoneNote note={done} onClose={() => setDone(null)} />
+          {quietWelcome && <QuietWelcome onClose={game.closeWelcome} />}
+        </aside>
+        <PixelFrame className='field-rim' px={px}>
+          <Ranch
+            sky={sky}
+            mood={mood?.value}
+            waiting={game.goals?.learn === false}
+            onSchool={game.ready ? () => setSchool({ kind: 'path' }) : null}
+            skyline={(
+              <>
+                <SkyRoom
+                  owned={owned}
+                  px={px}
+                  rows={skyRows}
+                  fresh={dropped}
+                  newToday={bought.newToday}
+                />
+                {mood && <MoodJar value={mood.value} px={px} onOpen={() => setMoodOpen(true)} />}
+                {game.ready && <FarmJar game={game} px={px} onOpen={() => setOpening(true)} />}
+              </>
+            )}
+          >
+            {pets.length === 0
+              ? <EmptyField habitat={habitat} ghosts={ghosts.length} wallet={wallet} />
+              : (
+                <ThingField
+                  owned={owned}
+                  px={px}
+                  fresh={dropped}
+                  newToday={bought.newToday}
+                  paused={!quiet}
+                  gift={game.gift?.ready}
+                >
+                  {pets.map((pet) => (
+                    <PetSpot
+                      key={pet.state.address}
+                      card={pet.card}
+                      state={spotStateOf(pet.state)}
+                      life={lifeOf(pet.state, Boolean(pet.care.needs.length))}
+                      size={petSize}
+                      px={px}
+                      wear={wearOf(pet.state.address)}
+                      bubble={spotOf(pet.state.address).bubble}
+                      dot={spotOf(pet.state.address).dot}
+                      planned={Boolean(game.meals?.plans?.[pet.state.address])}
+                      twin={twins.has(pet.state.symbol)}
+                      onOpen={openPet}
+                    />
+                  ))}
+                  {visitorShows && (
+                    <VisitorSpot
+                      visitor={game.visitor}
+                      size={petSize}
+                      now={now}
+                      walkIn={Boolean(walkedIn) && walkedIn === game.visitor?.code}
+                    />
+                  )}
+                  {strayShows && <StraySpot stray={stray} size={petSize} game={game} />}
+                </ThingField>
+              )}
+          </Ranch>
+          <Pen
+            pen={habitat.pen ?? []}
+            total={habitat.totals?.cantSell}
+            px={px}
+            counting={stillChecking}
+            onOpen={() => setPenOpen(true)}
+          />
+          <Graveyard
+            ghosts={ghosts}
+            px={px}
+            total={ghostCount}
+            counting={stillChecking}
+            isOwner={isOwner}
+            demo={demo}
+            onOpen={open}
+            onLayToRest={() => layToRest(null)}
+          />
+        </PixelFrame>
+      </div>
       <Notes
         habitat={habitat}
         demo={demo}
@@ -799,7 +872,18 @@ export const Habitat = ({ wallet, demo = false }) => {
           />
         </Sheet>
       )}
-      {showIntro && <Intro states={petStates.map(spotStateOf)} onDone={intro.done} />}
+      {showIntro && (
+        <Intro
+          demo={demo}
+          states={petStates.map(spotStateOf)}
+          firstPet={demo && firstVisit && game.askingPet ? stateOfPet(game.askingPet) : null}
+          onDone={intro.done}
+          onPlay={() => {
+            intro.done()
+            startQuiz(game.askingPet)
+          }}
+        />
+      )}
       {showWelcome && (
         <Welcome
           game={game}
@@ -818,6 +902,13 @@ export const Habitat = ({ wallet, demo = false }) => {
         />
       )}
       {opening && <JarReveal game={game} onDone={() => setOpening(false)} />}
+      {achievements && game.ready && (
+        <Achievements
+          badges={game.badges}
+          fresh={achievements}
+          onClose={closeAchievements}
+        />
+      )}
       {school && game.ready && (
         <School
           game={game}
@@ -875,7 +966,7 @@ export const Habitat = ({ wallet, demo = false }) => {
           game={game}
           quiet={quiet && !friendMoment.moment}
           calm={goalsDoneOf(game)}
-          onShelf={(fresh) => setSchool({ kind: 'badges', fresh })}
+          onShelf={setAchievements}
         />
       )}
       {sharing && <ShareOpen card={sharing} onClose={() => setSharing(null)} />}

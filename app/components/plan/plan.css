@@ -1,0 +1,327 @@
+.lt-plan {
+  --vista: url('/trail-day.webp');
+  --yard: url('/farm-pen-day.webp');
+  --sky: #e3f8ff;
+  --track: #fffcdf;
+  --beam: var(--rail);
+  --frame: #352436;
+  container-type: size;
+}
+
+@media (prefers-color-scheme: dark) {
+  .lt-plan {
+    --vista: url('/trail-night.webp');
+    --yard: url('/farm-pen-night.webp');
+    --sky: #1b385e;
+    --track: var(--paper-2);
+    --frame: #0c1529;
+  }
+}
+
+.plan-body {
+  background: linear-gradient(#09192e55, #09192e33), var(--vista) 64% center / 2112px auto;
+  image-rendering: pixelated;
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+}
+
+.plan-day > p, .plan-track, .plan-supplies, .plan-price, .plan-ticket {
+  box-shadow: inset 0 0 0 3px var(--inlay), 0 3px var(--frame);
+}
+
+.plan-day > p {
+  background: var(--rail) !important;
+  color: #fff5cb;
+  border-color: var(--frame) !important;
+  padding-block: 7px;
+  box-shadow: inset 0 3px #ffffff38, inset 0 -3px #0003, 0 2px var(--frame);
+}
+
+.plan-price {
+  background: var(--paper);
+  border: 2px solid var(--frame);
+  padding-block: 5px;
+  justify-content: space-between;
+}
+
+.plan-price > p { white-space: nowrap }
+.plan-price > p:first-child { font-size: clamp(24px, 8cqw, 38px) }
+
+.lt-plan-bar {
+  animation: plan-time steps(20) both;
+  transform-origin: left center;
+  background: var(--sun) !important;
+}
+
+.plan-track {
+  background: linear-gradient(var(--sky), var(--track)) !important;
+  touch-action: manipulation;
+}
+
+.lt-plan[data-phase='run'] .plan-track { cursor: pointer }
+
+.plan-track::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--vista) center bottom / 1320px auto;
+  opacity: 0.19;
+}
+
+.plan-track::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 22px;
+  background: var(--paper);
+  border-top: 2px solid var(--line);
+}
+
+.plan-plot { z-index: 1 }
+.lt-plan[data-phase='run'] .plan-plot { top: clamp(52px, 12cqh, 116px) }
+
+.lt-plan[data-phase='run'] .plan-track::after {
+  inset: 0 0 auto;
+  height: clamp(52px, 12cqh, 116px);
+  background: var(--vista) center 75% / 792px auto;
+  border: 0;
+  border-bottom: 4px solid var(--beam);
+}
+
+.plan-track [role='status'] {
+  z-index: 2;
+  top: 4px;
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+  width: max-content;
+}
+/* Let a skipped day or interrupted stride start at the last painted position. */
+@property --hen-x {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.plan-hen {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: var(--hen-x);
+  left: round(nearest, var(--hen-x), 1px);
+  scale: -1 1;
+}
+.plan-hen > div { filter: drop-shadow(0 2px #32193780) }
+.plan-drop {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  rotate: 45deg;
+  background: #ffbc2e;
+  border: 2px solid #783e1a;
+  visibility: hidden;
+}
+
+.plan-scale { background: var(--paper); line-height: 14px; padding: 0 2px }
+.plan-lead {
+  height: auto;
+  background: var(--paper);
+  padding: 4px 10px;
+  border: 2px solid var(--frame);
+  align-self: center;
+}
+.plan-lead:empty { visibility: hidden }
+.plan-supplies { background: var(--paper); border: 3px solid var(--frame) }
+.plan-stock { padding: 8px; align-items: center }
+.plan-stock > div { width: min(100%, 240px) }
+.plan-stock > div > span { flex: 0 0 32px }
+.plan-feeder {
+  background: var(--yard) center / cover;
+  align-self: stretch;
+  display: grid;
+  place-content: center;
+  border-right: 3px solid var(--frame);
+}
+
+.plan-veil { align-items: safe center; overflow-y: auto; padding: 12px }
+.plan-ticket {
+  flex: none;
+  padding: 14px;
+  background: var(--paper);
+  border: 3px solid var(--frame);
+  box-shadow: inset 0 0 0 4px var(--inlay), inset 0 0 0 6px var(--trim);
+}
+
+.lt-plan[data-phase='ready'] .plan-body > div:first-child > :not(.plan-day),
+.lt-plan[data-phase='ready'] .plan-dock { visibility: hidden }
+.lt-plan[data-phase='ready'] .plan-veil { top: 56px }
+.lt-plan[data-phase='ready'] .plan-day { width: 100% }
+
+.plan-pair {
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-evenly;
+  background: var(--vista) center bottom / 1320px auto;
+  image-rendering: pixelated;
+  min-height: 154px;
+  border: 3px solid var(--frame);
+  padding-bottom: 6px;
+  box-shadow: inset 0 -4px #19203e45;
+}
+
+.plan-pair > div { display: grid; justify-items: center; gap: 2px }
+.plan-pair span {
+  color: #fffce7;
+  background: #245e46;
+  line-height: 19px;
+  border: 2px solid var(--frame);
+  padding-inline: 14px;
+  font-size: 13px;
+  font-weight: bold;
+}
+.plan-pair > div + div span { background: #904614 }
+.plan-pair > div > svg { filter: drop-shadow(0 3px #331e2360) }
+.plan-ticket .font-display { font-size: 32px; color: var(--accent) }
+.plan-ticket p { text-wrap: balance }
+.plan-finish { align-items: safe center; max-height: 55cqh }
+.plan-finish .font-display { font-size: 24px }
+.plan-pair[data-finish] {
+  min-height: 0;
+  background-image: var(--yard);
+  position: relative;
+  padding-top: 8px;
+}
+
+.plan-pair[data-finish]::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 8px;
+  background: repeating-conic-gradient(#fff 0 25%, #222b46 0 50%) 0 0 / 8px 8px;
+}
+.plan-pair[data-finish] span { display: none }
+.plan-scores {
+  padding: 6px;
+  background: var(--paper-2);
+  border-block: 2px solid var(--trim);
+}
+.plan-scores > div { white-space: nowrap }
+@container (width >= 672px) {
+  .plan-finish { max-height: 100% }
+  .plan-feeder { flex: 1; border: 0; border-top: 3px solid var(--frame) }
+  .plan-stock { padding: 20px 10px }
+  .plan-pair[data-finish] { min-height: 108px }
+  .plan-veil .plan-ticket { max-width: 436px }
+  .plan-pair { min-height: 184px }
+}
+
+@container (height < 680px) {
+  .plan-ticket { gap: 5px }
+  .plan-pair { min-height: 0 }
+  .plan-ticket > div.py-3 { gap: 6px; padding-block: 4px }
+  .plan-body { gap: 4px; padding: 6px 8px 10px }
+  .plan-veil { padding-top: 0 }
+}
+
+@container (height < 500px) {
+  .plan-pair, .plan-lead:empty { display: none }
+  .plan-body { overflow-y: auto }
+  .plan-price > p:first-child { font-size: 22px }
+  .plan-dock { gap: 3px }
+  .plan-ticket { padding: 10px }
+}
+
+@keyframes plan-land {
+  0% { translate: 0 -32px }
+  60% { translate: 0 0 }
+  80% { translate: 0 -4px }
+}
+
+@keyframes plan-hop {
+  0%, 100% { translate: 0 0 }
+  50% { translate: 0 -8px }
+}
+
+@keyframes plan-fall {
+  0% { translate: 0 -64px; visibility: visible }
+  100% { translate: 0 0; visibility: visible }
+}
+
+@keyframes plan-time { to { transform: scaleX(0) } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lt-plan-pop { animation: plan-land 250ms steps(4) }
+  .plan-drop { animation: plan-fall 150ms steps(8) }
+  .plan-hen { transition: --hen-x var(--strut) linear }
+  .plan-hen svg + svg { animation: stretch calc(var(--strut) / 2) step-end 2 }
+  .plan-hen svg:first-child { animation: fold calc(var(--strut) / 2) step-end 2 }
+  .plan-hen [data-peck] { animation: plan-hop 360ms steps(4) }
+  .plan-pair > div + div > svg { animation: plan-hop 1.8s steps(4) infinite }
+  .lt-plan-big { animation: plan-hop 480ms steps(4) infinite }
+  .plan-ticket { animation: plan-land 240ms steps(4) }
+}
+
+.plan-dollar {
+  color: #572f1c;
+  background: var(--sun);
+  box-shadow: inset 0 0 0 2px #914722, inset 0 -4px #fea339, inset 0 4px #fff3a4;
+}
+
+@container (width >= 672px) {
+  .plan-day { position: static }
+  .plan-day button { position: absolute; right: 16px; top: 16px }
+  .plan-dock, .plan-finish { margin-top: 48px }
+  .lt-plan[data-phase='ready'] .plan-day { width: calc(100cqw - 84px) }
+}
+
+@container (width < 392px) {
+  .plan-stock { padding: 6px 3px }
+  .plan-stock > div { gap: 2px }
+  .plan-stock > div > span { flex-basis: 30px }
+  .plan-stock > div > div { flex-wrap: nowrap; gap: 1px }
+}
+
+.plan-dock [data-spent] {
+  background: var(--paper-2);
+  color: var(--ink-soft);
+  --key-rim: var(--line);
+}
+
+@container (height < 700px) {
+  .plan-hen svg { width: 40px; height: 36px }
+  .plan-hen { margin-left: 10px }
+  .plan-track [role='status'] { font-size: 12px; white-space: normal }
+}
+
+@container (height < 500px) and (width >= 672px) {
+  .plan-stock { padding: 5px }
+  .plan-supplies { min-height: 0 }
+  .plan-dock { margin-top: 40px }
+  .plan-lead { line-height: 16px; padding-block: 0 }
+  .plan-dock > button { min-height: 44px !important }
+  .plan-day button { top: 6px; right: 8px }
+}
+
+.plan-pair[data-finish] > div { position: relative }
+.plan-medal { position: absolute; right: -24px; top: 4px }
+@media (prefers-reduced-motion: no-preference) {
+  .plan-pair[data-finish] .plan-medal { animation: plan-land 360ms steps(4) }
+  .plan-pair[data-finish] > div:has(.plan-medal) { animation: plan-hop 400ms steps(4) 2 }
+}
+
+.plan-pair { background-size: 528px auto }
+.plan-pair[data-finish], .plan-feeder { background-size: 456px auto }
+@container (width >= 672px) and (height >= 540px) {
+  .plan-feeder {
+    background: var(--vista) 40% bottom / 1056px auto no-repeat;
+    background-color: var(--sky);
+    image-rendering: pixelated;
+    place-content: end center;
+    padding-bottom: 28px;
+  }
+}
+@container (height < 700px) {
+  .lt-plan[data-phase='run'] .plan-track::after { background-size: 528px auto }
+}
+
+.plan-hen svg + svg { position: absolute; inset: 0; opacity: 0 }
+@keyframes stretch { 0%, 49% { opacity: 1 } 50%, 100% { opacity: 0 } }
+@keyframes fold { 0%, 49% { opacity: 0 } 50%, 100% { opacity: 1 } }

@@ -322,7 +322,7 @@ describe('gameViewOf', () => {
   })
 
   it('shows the school, the flame and the school looks on every pet', () => {
-    const lessons = Object.fromEntries(['average', 'dips', 'plans'].map((key) => {
+    const lessons = Object.fromEntries(['average', 'plans', 'dips'].map((key) => {
       return [key, { days: 3, lastDay: '2026-12-06', perfect: key === 'average' }]
     }))
 
@@ -338,7 +338,7 @@ describe('gameViewOf', () => {
     expect(view.flame).toEqual({ days: 3, litToday: false, next: 7 })
     expect(view.school).toMatchObject({
       rank: { name: 'Helper', done: 3, next: { name: 'Keeper', at: 6 } },
-      doneKeys: ['average', 'dips', 'plans'],
+      doneKeys: ['average', 'plans', 'dips'],
       quiz: {
         open: false,
         doneToday: true,
@@ -352,12 +352,12 @@ describe('gameViewOf', () => {
       looks: ['chefHat']
     })
 
-    expect(view.school.path[0]).toMatchObject({ unit: 1, open: true, done: true, look: 'chefHat' })
-    expect(view.school.path[0].lessons[0])
+    expect(view.school.path[1]).toMatchObject({ unit: 2, done: true, look: 'chefHat' })
+    expect(view.school.path[1].lessons[0])
       .toMatchObject({ key: 'average', perfect: true, stars: 2 })
 
-    expect(view.school.path[1]).toMatchObject({ open: true, done: false })
-    expect(view.school.path[2].open).toBe(false)
+    expect(view.school.path[0]).toMatchObject({ unit: 1, done: false, look: 'gradCap' })
+    expect(view.school.path[2].done).toBe(false)
     expect(view.pets.A.looks).toEqual(['chefHat'])
   })
 })

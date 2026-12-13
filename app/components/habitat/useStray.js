@@ -18,16 +18,16 @@ const loadStray = async (signal) => {
 }
 
 /**
- * The day's stray from /api/stray (stray/live.js strayOf), asked for once `wanted` is true: the
+ * The day's stray from /api/stray (stray/live.js strayOf), asked for once `day` is set: the
  * habitat's own pets come first. Null while it loads and when there is none. Then no stray
  * shows.
- * @param {boolean} wanted
+ * @param {string|null} day Real UTC day
  */
-export const useStray = (wanted) => {
+export const useStray = (day) => {
   const [stray, setStray] = useState(null)
 
   useEffect(() => {
-    if (!wanted) return
+    if (!day) return
 
     const controller = new AbortController()
 
@@ -36,7 +36,7 @@ export const useStray = (wanted) => {
     })
 
     return () => controller.abort()
-  }, [wanted])
+  }, [day])
 
-  return stray
+  return stray?.day === day ? stray : null
 }

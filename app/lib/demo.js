@@ -1,3 +1,4 @@
+import { DEMO_WALLET } from '@/app/lib/habitat/paths'
 import { CHART_RANGES } from '@/app/lib/chart'
 import { DETAIL, cardOf } from '@/app/lib/habitat/cards'
 import { habitatOf } from '@/app/lib/habitat/summary'
@@ -9,7 +10,7 @@ import { priceOn, sampleInputOn } from '@/app/lib/sample/days'
 // people with no wallet, for screenshots, and for working offline. It has days of its own
 // (sample/days.js): day 1 is where it starts, and "Next day" moves its coins on.
 
-export const DEMO_WALLET = 'demo'
+export { DEMO_WALLET }
 
 export const DEMO_PLAN = 'sample'
 
@@ -144,13 +145,6 @@ export const demoDayPricesOf = (mint, day) => {
   const base = sampleInputOn(key, SCENARIOS[key], 1).snapshot
 
   return Array.from({ length: day }, (_, index) => priceOn(key, base, index + 1))
-}
-
-// For empty states: a sleeping egg says "nobody here yet" better than grey text.
-export const SLEEPY_EGG = {
-  ...DEMO_CARDS.sleepyToken.state,
-  stage: 'egg',
-  conditions: ['asleep']
 }
 
 /**

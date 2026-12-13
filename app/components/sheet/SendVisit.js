@@ -12,10 +12,10 @@ import { useFriends } from '@/app/components/shell/useFriends'
  * Only for a living, hatched pet: no egg, no ghost.
  * @param {{ game: Object, state: Object }} props
  */
-export const SendVisit = ({ game, state }) => {
+export const SendVisit = ({ game, state, label = 'Send your pet to visit' }) => {
   const friends = useFriends()
   const pet = gladSharePetIn(game, state)
   const card = friends && pet ? friends.visitCardOf(pet, friends.myId) : null
 
-  return <ShareButton card={card} label='Send your pet to visit' className='self-start' />
+  return <ShareButton card={card} label={label} className='self-start' />
 }

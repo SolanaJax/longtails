@@ -1,12 +1,12 @@
 // Small layout pieces for the lab page.
 
 export const LAB_THEME = {
-  '--lab-bg': '#f6f3ee',
-  '--lab-ink': '#221d29',
-  '--lab-muted': '#7a7385',
-  '--lab-card': '#ffffff',
-  '--lab-line': '#e7e1d8',
-  '--lab-accent': '#7142cf',
+  '--lab-bg': 'var(--bg)',
+  '--lab-ink': 'var(--ink)',
+  '--lab-muted': 'var(--muted)',
+  '--lab-card': 'var(--paper)',
+  '--lab-line': 'var(--line)',
+  '--lab-accent': 'var(--accent)',
   '--lab-night': '#16131c',
   '--lab-night-card': '#221e2a',
   '--lab-night-ink': '#ece8f3',
@@ -16,8 +16,8 @@ export const LAB_THEME = {
 export const Section = ({ id, title, note, children }) => (
   <section
     data-shot={id}
-    className='flex flex-col gap-4 rounded-3xl p-6'
-    style={{ background: 'var(--lab-card)', border: '1px solid var(--lab-line)' }}
+    className='toy-card flex min-w-0 flex-col gap-4 overflow-x-auto p-3 sm:p-6'
+    style={{ background: 'var(--lab-card)' }}
   >
     <header className='flex flex-col gap-1'>
       <h2 className='text-lg font-bold'>{title}</h2>

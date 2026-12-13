@@ -56,7 +56,7 @@ const levelNext = (goal) => ({ game }) => {
 
 const flameNext = (goal) => ({ left, count }) => {
   return count === 0
-    ? `Light your flame today, then keep it lit ${ goal } days in a row.`
+    ? `Light your flame on ${ goal } days. Breaks are fine.`
     : `Keep your flame lit ${ moreOf(left, 'day') }. ${ count } of ${ goal } so far.`
 }
 
@@ -136,8 +136,8 @@ export const BADGES = [
     key: 'weekFlame',
     name: 'Week of flame',
     group: 'week',
-    how: 'Keep your flame lit 7 days in a row.',
-    did: 'Kept my flame lit 7 days in a row.',
+    how: 'Light your flame on 7 days.',
+    did: 'Lit my flame on 7 days.',
     countOf: flameDays,
     goal: 7,
     nextOf: flameNext(7)
@@ -205,8 +205,8 @@ export const BADGES = [
     key: 'monthFlame',
     name: 'Month of flame',
     group: 'long',
-    how: 'Keep your flame lit 30 days in a row.',
-    did: 'Kept my flame lit 30 days in a row.',
+    how: 'Light your flame on 30 days.',
+    did: 'Lit my flame on 30 days.',
     countOf: flameDays,
     goal: 30,
     nextOf: flameNext(30)

@@ -1,5 +1,5 @@
 import { artOf, pathsOf } from '@/app/components/pet/pixel/grid'
-import { GROUND, frameOf, gridPixelOf } from '@/app/components/pet/pixel/scale'
+import { frameOf, gridPixelOf } from '@/app/components/pet/pixel/scale'
 import {
   CLOUD_SHAPES,
   CLOUDS,
@@ -83,8 +83,8 @@ const pathsMarkup = (rows, legend) => {
  * @param {{ left: number, top: number, size: number }} pet Where the pet is drawn
  */
 export const gridOf = (pet) => {
-  const px = gridPixelOf(pet.size)
-  const [start] = frameOf(pet.size).split(' ').map(Number)
+  const px = gridPixelOf(pet.size, 44)
+  const [start] = frameOf(pet.size, 44).split(' ').map(Number)
 
   return { px, x: pet.left - start * px, y: pet.top - start * px }
 }
@@ -159,7 +159,7 @@ const ground = (grid, look, groundTop, card) => {
  */
 export const worldMarkup = ({ sky, grave, pet, card }) => {
   const grid = gridOf(pet)
-  const groundTop = grid.y + GROUND * grid.px
+  const groundTop = grid.y + 40 * grid.px
   const look = LOOKS[grave ? 'grave' : 'grass']
 
   return '<g shape-rendering="crispEdges">' +

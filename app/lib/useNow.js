@@ -8,9 +8,17 @@ const TICK_MS = 30_000
 const currentTick = () => Math.floor(Date.now() / TICK_MS) * TICK_MS
 
 const subscribe = (listener) => {
-  const timer = setInterval(listener, TICK_MS)
+  const tick = () => {
+    if (!document.hidden) listener()
+  }
 
-  return () => clearInterval(timer)
+  const timer = setInterval(tick, TICK_MS)
+  document.addEventListener('visibilitychange', tick)
+
+  return () => {
+    clearInterval(timer)
+    document.removeEventListener('visibilitychange', tick)
+  }
 }
 
 const noTimeOnServer = () => null

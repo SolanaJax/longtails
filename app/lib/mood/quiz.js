@@ -23,7 +23,14 @@ const isIndexValue = (value) => Number.isFinite(value) && value >= 0 && value <=
 
 const isPrice = (value) => Number.isFinite(value) && value > 0
 
-const isTime = (value) => Number.isFinite(value) && value > 0
+const isTime = (value) => Number.isFinite(value) && value > 0 && value <= 8.64e15
+
+// Keep missing readings distinct from a real zero (extreme fear).
+const readingOf = (value) => {
+  if (typeof value === 'string' && value.trim()) return Number(value)
+
+  return typeof value === 'number' ? value : null
+}
 
 // One value per UTC day, the last one of the day kept.
 const lastPerDay = (rows) => {
@@ -38,7 +45,7 @@ const lastPerDay = (rows) => {
  * @param {Array|null} rows
  */
 export const indexDaysOf = (rows) => {
-  const asDay = (row) => ({ t: Number(row?.[0]), value: Number(row?.[1]) })
+  const asDay = (row) => ({ t: readingOf(row?.[0]), value: readingOf(row?.[1]) })
   const isDay = (row) => isTime(row.t) && isIndexValue(row.value)
 
   return lastPerDay((Array.isArray(rows) ? rows : []).map(asDay).filter(isDay))
@@ -49,7 +56,7 @@ export const indexDaysOf = (rows) => {
  * @param {Object|null} body
  */
 export const indexNowOf = (body) => {
-  const value = Number(body?.data?.fear_and_greed_index?.value)
+  const value = readingOf(body?.data?.fear_and_greed_index?.value)
 
   return isIndexValue(value) ? { value: Math.round(value) } : null
 }
@@ -60,7 +67,7 @@ export const indexNowOf = (body) => {
  */
 export const stripOf = (days) => days.slice(-STRIP_DAYS)
 
-const hasPrice = (point) => isPrice(point.close)
+const hasPrice = (point) => isTime(point?.t) && isPrice(point.close)
 
 const pricesByDayOf = (prices) => {
   const daily = lastPerDay(prices.filter(hasPrice))

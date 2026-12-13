@@ -1,0 +1,533 @@
+:root {
+  --timber: linear-gradient(to bottom, var(--grain) 0 4px, var(--plank) 4px 45%,
+    var(--rail) 45% 48%, var(--plank) 48% calc(100% - 6px), var(--rail) 0);
+}
+
+.masthead + main {
+  background-image: url('/horizon-day.webp');
+  background-size: 960px 360px;
+  background-repeat: repeat-x;
+  image-rendering: pixelated;
+}
+@media (prefers-color-scheme: dark) {
+  .masthead + main { background-image: url('/horizon-night.webp') }
+}
+.masthead {
+  background: var(--timber);
+  border-bottom: 4px solid var(--edge);
+  box-shadow: 0 4px var(--shadow);
+}
+.masthead > div { max-width: 1336px; height: 60px }
+.masthead a:focus-visible { outline-offset: -2px }
+.masthead .brand-lockup { min-height: 44px; filter: drop-shadow(0 3px #371d2966) }
+.masthead button { min-width: 44px }
+.masthead .toy-button-primary { min-width: 100px }
+
+.farm-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: min(100%, 1560px);
+  margin: 0 auto;
+  padding: 18px 16px;
+}
+.farm-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(310px, calc(40vw - 150px), 440px);
+  align-items: start;
+  gap: 16px;
+}
+.farm-layout .field-rim { grid-area: 1 / 1; min-width: 0 }
+.farm-hud {
+  grid-area: 1 / 2;
+  position: sticky;
+  top: 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 10px;
+}
+.farm-hud > * { flex: none }
+.farm-hud .habitat-head, .farm-dock {
+  background: var(--timber);
+  border: 3px solid var(--edge);
+  box-shadow: 0 4px var(--edge), 0 8px var(--shadow);
+  padding: 8px;
+  margin: 0;
+}
+.habitat-head > div {
+  padding: 12px;
+  background: var(--paper);
+  border: 2px solid var(--edge);
+  box-shadow: inset 0 0 0 3px var(--inlay);
+}
+.farm-hud .habitat-head h1 { font-size: 24px; color: var(--accent) }
+.farm-hud .habitat-head button, .farm-hud .daily-step button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.farm-hud .wallet-summary ul { width: min(250px, 85vw); white-space: normal }
+.farm-hud .wallet-summary span:has(> button[aria-expanded]) { white-space: normal }
+.farm-hud .wallet-summary { gap: 6px }
+.farm-hud .wallet-summary p { font-size: 18px }
+.farm-hud .wallet-summary > div { gap: 6px }
+.farm-hud .status-chip { font-size: 13px; padding: 3px 6px }
+.farm-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+}
+.wallet-tools { display: flex; flex-direction: column; gap: 10px }
+.wallet-tools > div:empty { display: none }
+.wallet-tools > div:not(.play-keys) > div {
+  width: 100%;
+  box-shadow: inset 0 -4px var(--inlay);
+}
+.farm-hud .play-keys {
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  column-gap: 3px;
+  row-gap: 7px;
+}
+.farm-hud .play-keys > span { flex: 1; min-width: 44px }
+.farm-hud .play-keys > span > span:last-child {
+  color: #fff6d6;
+  background: var(--rail);
+  padding: 2px 6px 3px;
+  box-shadow: 0 2px var(--edge);
+  font-size: 14px;
+}
+.farm-hud .play-keys button {
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 5px;
+}
+@media (width < 960px) {
+  .farm-hud .play-keys:has(> :nth-child(4)) :is(button, .pixel-box) {
+    padding-inline: 3px;
+    gap: 2px;
+    font-size: 14px;
+  }
+  .farm-hud .play-keys:has(> :nth-child(4)) button svg { max-width: 30px }
+  .farm-hud .play-keys button { gap: 1px }
+  .farm-hud .play-keys:has(> :nth-child(4)) > span > span:last-child {
+    font-size: 12px;
+    padding-inline: 3px;
+  }
+}
+.farm-hud .play-keys .flame-key, .farm-hud .play-keys .pixel-box {
+  flex-direction: column;
+  line-height: 1;
+  min-width: 44px;
+  height: 44px;
+}
+.farm-hud .play-keys .flame-key svg { height: 16px }
+.farm-hud .play-keys .pixel-box svg { height: 18px }
+.farm-hud .play-keys button.flame-key { font-size: 13px }
+.farm-hud .play-keys > span:has(.flame-hint) { animation: none }
+.farm-hud .daily-board {
+  background: var(--paper);
+  margin: 0;
+  border: 2px solid var(--edge);
+  box-shadow: inset 0 0 0 3px var(--inlay);
+  padding: 8px;
+}
+.farm-hud .daily-board:not(:has(.daily-details)) {
+  background: none;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+}
+.daily-board .toy-button-primary .opacity-80 { opacity: 1 }
+.farm-hud .daily-step .toy-button { min-height: 56px; padding: 6px 8px }
+.farm-hud .daily-step .toy-button-primary { gap: 8px }
+.farm-hud .daily-step .toy-button-primary > span:last-child { margin-left: auto }
+.farm-hud .daily-toggle { display: none }
+.farm-hud .flame-hint { max-width: 100%; color: var(--ink) }
+.farm-page .pet-spot { scroll-margin-block: 80px 50px }
+.farm-page :is(button, a) { scroll-margin-top: 80px }
+html:has(.farm-dock) { scroll-padding-bottom: 10px }
+.farm-page .pet-spot .pet-tag { padding: 2px 6px; font-size: 14px }
+.farm-page .pet-tag > span + span { font-size: 13px }
+
+@media (width < 960px) {
+  .masthead > div { height: 52px; padding-inline: 10px }
+  .masthead > div > div { gap: 6px }
+  .masthead .toy-button-primary { min-width: 0; padding-inline: 12px }
+  .farm-page { padding: 0 0 10px }
+  .farm-page > :not(.farm-layout) { margin-inline: 10px }
+  .farm-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .farm-hud { display: contents }
+  .farm-hud .habitat-head {
+    order: -2;
+    border: 0;
+    background: var(--paper);
+    box-shadow: none;
+    padding: 0;
+  }
+  .habitat-head > div {
+    padding: 4px 12px 6px;
+    box-shadow: inset 0 -3px var(--inlay);
+    border: 0;
+    border-bottom: 3px solid var(--edge);
+    gap: 0;
+  }
+  .farm-hud .habitat-head h1 { font-size: 21px }
+  .farm-hud .wallet-summary {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 6px;
+  }
+  .farm-hud .wallet-summary p { font-size: 15px }
+  .farm-hud .wallet-summary > div { font-size: 13px; column-gap: 6px }
+  .farm-hud .wallet-summary > div > span:first-child { column-gap: 3px }
+  .farm-hud .wallet-summary { position: relative; z-index: 15; min-height: 44px }
+  .habitat-head > div > div:first-child { min-height: 44px }
+  .habitat-head [role='status'] { min-height: 20px }
+  .farm-hud .wallet-summary span:has(> ul) { position: static }
+  .farm-layout .field-rim, .farm-layout .field-rim > div {
+    clip-path: none !important;
+    padding: 0 !important;
+  }
+  .farm-dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 12;
+    order: 2;
+    padding: 5px 8px max(6px, env(safe-area-inset-bottom));
+    gap: 6px;
+    border-inline: 0;
+    box-shadow: 0 -4px var(--shadow);
+  }
+  .farm-hud .wallet-tools { flex-direction: row; align-items: center; gap: 8px }
+  .farm-hud .play-keys {
+    min-width: 0;
+    flex: 1;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 3px;
+  }
+  .farm-hud .play-keys > span { min-width: 44px }
+  .farm-hud .play-keys > span > span:last-child { font-size: 12px; padding: 2px 4px }
+  .farm-hud .play-keys > span > span:first-child { height: 44px }
+  .farm-hud .play-keys button { min-width: 44px; padding-inline: 6px }
+  .wallet-tools > div:not(.play-keys) { max-width: 45%; overflow-wrap: anywhere }
+  .wallet-tools > div:not(.play-keys) > div { padding: 3px 6px; gap: 5px }
+  .wallet-tools > div:not(.play-keys) svg { width: 34px }
+  .wallet-tools > div:not(.play-keys) span { font-size: 12px }
+  .wallet-tools > div:not(.play-keys) .font-display { font-size: 16px }
+  html:has(.farm-dock) { scroll-padding-bottom: calc(var(--dock-height, 140px) + 10px) }
+  .farm-hud .daily-board {
+    flex-direction: row;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    gap: 5px;
+  }
+  .farm-hud .daily-step { flex: 1; min-width: 0; gap: 5px }
+  .farm-hud .daily-step .toy-button { padding: 3px 6px; min-height: 46px }
+  .farm-hud .daily-step .toy-button-primary { gap: 5px; overflow-wrap: anywhere }
+  .farm-hud .daily-toggle { display: flex; padding: 4px 7px; height: 100%; gap: 4px }
+  .daily-board > .daily-details:only-child,
+  .daily-details:only-child .daily-toggle { width: 100% }
+  .daily-progress {
+    position: absolute;
+    bottom: 100%;
+    right: 0;
+    width: min(100%, 380px);
+    padding: 12px;
+    background: var(--paper);
+    border: 3px solid var(--edge);
+    box-shadow: inset 0 0 0 3px var(--inlay), 0 -4px var(--shadow);
+    max-height: calc(100dvh - var(--dock-height, 140px) - 62px);
+    overflow: auto;
+  }
+  .daily-progress button { min-height: 36px; min-width: 36px }
+  .daily-progress button:has(.pixel-box) { min-width: 32px }
+  .daily-progress [role='status'] { position: static; width: auto }
+  .daily-progress span:has(> [aria-expanded]) { flex-direction: column }
+  .daily-toggle[aria-expanded='false'] + .daily-progress { display: none }
+  .farm-hud .flame-hint { width: min(224px, 90vw); max-width: none }
+  .wallet-tools:has(.play-keys > :nth-child(4)) > div:not(.play-keys) { max-width: 30% }
+  .wallet-tools:has(.play-keys > :nth-child(4)) > div:not(.play-keys) svg { display: none }
+}
+@media (width < 500px) {
+  .daily-step [data-long] > span:first-child,
+  .daily-step [data-long] .next-arrow { display: none }
+  .farm-hud .daily-step [data-long] > span:nth-child(2) > span:last-child {
+    font-size: 13px;
+    line-height: 15px;
+  }
+}
+@media (width < 370px) {
+  .farm-hud .wallet-tools { gap: 5px }
+  .farm-hud .play-keys { gap: 1px }
+  .farm-dock { padding-inline: 3px }
+  .wallet-tools:has(.play-keys > :nth-child(4)) > div:not(.play-keys) { max-width: 26% }
+  .farm-hud .play-keys:has(> :nth-child(4)) > span > span:last-child { padding-inline: 0 }
+  .wallet-tools > div:not(.play-keys) > div { padding: 2px }
+  .farm-hud .daily-step .next-arrow,
+  .farm-hud .daily-step .toy-button-primary > span:first-child { display: none }
+  .farm-hud .daily-toggle { padding-inline: 4px }
+}
+@media (width < 960px) and (height < 500px) {
+  .farm-dock { position: relative; order: -1 }
+  html:has(.farm-dock) { scroll-padding-bottom: 10px }
+  .daily-progress { top: 100%; bottom: auto; max-height: none }
+  .farm-hud .flame-hint { top: 100%; bottom: auto }
+}
+
+.pet-lab {
+  accent-color: var(--accent);
+}
+.pet-lab > header {
+  align-self: flex-start;
+  background: var(--paper);
+  border: 3px solid var(--edge);
+  box-shadow: 0 4px var(--rail);
+  padding: 12px;
+}
+.pet-lab h1, .pet-lab [data-shot='playground'] h2 { color: var(--accent) }
+.pet-lab [data-shot='playground'] button:not(:has(svg)) {
+  min-height: 36px;
+  border: 2px solid var(--edge) !important;
+  box-shadow: inset 0 -3px var(--key-dark);
+}
+
+.farm-hud .play-keys > span:has(.trophy-key) { min-width: 88px }
+.farm-hud .play-keys button.trophy-key {
+  min-width: 78px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (width < 470px) {
+  .wallet-tools > div:not(.play-keys) { max-width: 39% }
+  .wallet-tools .play-keys button[data-compact] {
+    width: 44px;
+    padding-inline: 3px;
+  }
+  .farm-dock:has(.play-keys > :nth-child(5)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(82px, 30%);
+    align-items: center;
+  }
+  .farm-dock:has(.play-keys > :nth-child(5)) .wallet-tools { display: contents }
+  .farm-dock:has(.play-keys > :nth-child(5)) .play-keys { grid-area: 1 / 1 / 2 / -1 }
+  .farm-dock:has(.play-keys > :nth-child(5)) .wallet-tools > div:not(.play-keys) {
+    grid-area: 2 / 2;
+    max-width: 100%;
+    line-height: 1.05;
+  }
+  .farm-hud .play-keys:has(> :nth-child(6)) > span:has(.trophy-key) { min-width: 72px }
+  .farm-hud .play-keys:has(> :nth-child(6)) button.trophy-key { min-width: 64px }
+  .farm-hud .play-keys:has(> :nth-child(6)) > span > span:last-child { font-size: 11px }
+  .farm-hud .wallet-summary .mx-2 { margin-inline: 2px }
+  .farm-hud .wallet-summary button { padding-inline: 2px; font-size: 12px }
+  .farm-hud .wallet-summary > div { gap: 4px }
+  .farm-hud .wallet-summary p { font-size: 13px }
+  .farm-hud .daily-step .toy-button-primary > span:first-child,
+  .farm-hud .daily-step .next-arrow { display: none }
+  .farm-hud .daily-step .toy-button { font-size: 12px; padding-inline: 3px }
+  .farm-hud .daily-step .toy-button-primary { gap: 2px }
+  .farm-hud .daily-step .toy-button-primary .opacity-80 { display: none }
+  .farm-hud .daily-toggle { font-size: 12px; padding-inline: 2px; gap: 1px }
+  .farm-hud .daily-board { gap: 4px }
+}
+
+@media (width < 600px) and (height <= 700px) {
+  .masthead > div { height: 44px }
+  .habitat-head > div { padding: 1px 6px 3px }
+  .farm-hud .habitat-head h1 { font-size: 18px }
+  .farm-hud .wallet-summary p { font-size: 13px }
+  .farm-hud .wallet-summary > div { font-size: 12px; column-gap: 3px }
+  .farm-hud .status-chip { font-size: 12px; padding: 1px 3px }
+  .farm-dock { padding: 3px 6px max(3px, env(safe-area-inset-bottom)); gap: 3px }
+  .farm-hud .daily-step .toy-button { min-height: 44px }
+  .farm-hud .play-keys > span > span:last-child { padding: 0 2px; line-height: 14px }
+}
+
+.day-page, .friend-post {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 12px 14px;
+  border: 2px solid var(--edge);
+  box-shadow: inset 0 0 0 3px var(--inlay), 0 3px var(--rail);
+}
+.day-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.farm-hud h2 { font-size: 19px; line-height: 1.2; color: var(--accent) }
+.day-heading .sample-skip { gap: 4px 10px }
+.day-heading .sample-skip button { min-height: 30px; font-size: 13px }
+.goal-row { justify-content: space-between; gap: 8px; padding-block: 9px }
+.goal-row > ul { gap: 6px }
+.goal-row li button { min-width: 46px; gap: 6px }
+.goal-row button > span:last-child { font-size: 14px }
+.goal-row > span button { min-height: 44px }
+.goal-row > span { min-width: 0 }
+.day-notes {
+  margin-top: 5px;
+  border-top: 2px dashed var(--line);
+  padding-top: 8px;
+  flex-direction: row;
+  gap: 10px;
+}
+.day-notes h3 { padding-top: 3px }
+.day-notes li { font-size: 14px; line-height: 1.4 }
+.farm-hud .saving-for {
+  margin-top: 3px;
+  min-height: 30px;
+  font-size: 14px;
+  color: var(--accent);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.friend-post {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px;
+  background: var(--paper-2);
+  padding-left: 22px;
+}
+.friend-post::before {
+  content: '';
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: 7px;
+  background: repeating-linear-gradient(135deg,#d95b44 0 7px,#fff6d8 7px 12px,
+    #4c87b5 12px 19px,#fff6d8 19px 24px);
+}
+.friend-post p { margin: 3px 0 7px; font-size: 14px; font-weight: 700; line-height: 1.3 }
+.friend-post button { font-size: 15px }
+@media (width >= 960px) {
+  body:has(.farm-page) .masthead > div { max-width: 1560px }
+  .farm-layout { gap: clamp(14px, 1.3vw, 22px) }
+  .farm-hud {
+    top: min(76px, calc(100dvh - var(--panel-height, 0px) - 16px));
+    min-height: min(100%, calc(100dvh - 94px));
+    border: 3px solid var(--edge);
+    background: var(--timber);
+    box-shadow: inset 0 0 0 3px var(--grain), 0 4px var(--edge), 0 8px var(--shadow);
+    gap: 14px;
+    padding: 12px;
+  }
+  .farm-hud .habitat-head, .farm-hud .farm-dock, .farm-hud .daily-board {
+    border: none;
+    box-shadow: none;
+    background: none;
+    padding: 0;
+  }
+  .farm-hud .farm-dock, .farm-hud .daily-board, .farm-hud .daily-progress { gap: 14px }
+  .farm-hud .farm-dock { flex: 1 0 auto; justify-content: space-between }
+  .farm-hud .daily-board { flex: 1; justify-content: space-evenly }
+  .farm-hud .daily-details { flex: 1; display: grid }
+  .farm-hud .daily-progress { justify-content: space-evenly }
+  .farm-hud .habitat-head > div { gap: 5px; padding: 10px 14px }
+  .farm-hud .wallet-summary { gap: 3px }
+  .farm-hud .habitat-head button { min-height: 36px }
+  .farm-hud .habitat-head h1 { font-size: clamp(19px, 1.58vw, 25px) }
+  .farm-hud .status-chip { font-size: 14px; padding: 4px 7px }
+  .farm-hud .daily-step { gap: 10px; padding-bottom: 4px }
+  .farm-hud .daily-step .toy-button { min-height: 78px; padding: 10px }
+  .farm-hud .daily-step .toy-button-primary { gap: 12px }
+  .farm-hud .daily-step .toy-button-primary .text-base { font-size: 19px }
+  .farm-hud .daily-step .toy-button-primary .uppercase { font-size: 13px; letter-spacing: 1px }
+  .farm-hud .daily-step .toy-button-primary[data-long] .text-base { font-size: 16px }
+  .wallet-tools {
+    --places: 4;
+    --stats: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--places), minmax(0, 1fr));
+    gap: 14px 6px;
+    align-items: center;
+  }
+  .wallet-tools:has([data-key='Flame']), .wallet-tools:has([data-key='Treats']) { --stats: 1 }
+  .wallet-tools:has([data-key='Flame']):has([data-key='Treats']) { --stats: 2 }
+  .wallet-tools:not(:has([data-key='Shop'])),
+  .wallet-tools:not(:has([data-key='Basket'])) { --places: 3 }
+  .wallet-tools:not(:has([data-key='Shop'], [data-key='Basket'])) { --places: 2 }
+  .farm-hud .play-keys { display: contents }
+  .farm-hud .play-keys > span { min-width: 0; gap: 8px }
+  .farm-hud .play-keys > span > span:first-child { width: 100%; justify-content: center }
+  .farm-hud .play-keys > span > span:last-child { padding: 3px; font-size: 14px }
+  .farm-hud .play-keys > span:has(.trophy-key) { min-width: 0 }
+  .farm-hud .play-keys button {
+    width: calc(100% - 6px);
+    max-width: 102px;
+    min-width: 0;
+    min-height: 50px;
+    padding-inline: 5px;
+  }
+  .farm-hud .play-keys button.trophy-key { gap: 4px; min-width: 0; font-size: 13px }
+  .farm-hud .play-keys :is([data-key='Flame'], [data-key='Treats']) {
+    order: 2;
+    position: relative;
+    gap: 3px;
+  }
+  .farm-hud .play-keys .flame-key, .farm-hud .play-keys .pixel-box {
+    flex-direction: row;
+    font-size: 18px;
+    gap: 5px;
+    min-height: 42px;
+  }
+  .farm-hud .play-keys .flame-hint { max-width: none }
+  .wallet-tools > div:not(.play-keys) {
+    order: 3;
+    grid-column: span calc(var(--places) - var(--stats));
+  }
+  .wallet-tools > div:not(.play-keys) > div { min-height: 64px; padding: 5px 8px; gap: 8px }
+  .wallet-tools > div:not(.play-keys) svg { width: 36px }
+  .farm-hud [role='status']:empty { display: none }
+}
+@media (960px <= width < 1380px) {
+  .farm-hud { padding: 9px }
+  .farm-hud .daily-step .toy-button-primary .text-base { font-size: 17px; line-height: 1.15 }
+  .farm-hud .daily-step .toy-button-primary { gap: 7px }
+  .farm-hud .play-keys > span > span:last-child { font-size: 13px }
+  .wallet-tools > div:not(.play-keys) svg { display: none }
+  .day-heading .sample-skip > span:first-child:not([role]) { display: none }
+}
+@media (960px <= width < 1220px) {
+  .farm-hud .daily-step .toy-button-primary .text-base { font-size: 16px }
+  .farm-hud .play-keys button.trophy-key { flex-direction: column; gap: 0 }
+  .farm-hud .play-keys [data-key='Achievements'] > span:last-child { font-size: 11px }
+  .farm-hud .goal-row > ul { gap: 2px }
+  .day-notes { flex-direction: column; gap: 2px }
+  .friend-post { gap: 8px; padding-left: 16px }
+}
+@media (width < 960px) {
+  .farm-hud .daily-progress { background: var(--timber); box-shadow: 0 -4px var(--shadow) }
+  .farm-hud .wallet-tools { order: -1 }
+  .daily-progress .day-heading .sample-skip > span:first-child:not([role]) { display: none }
+  .day-notes { flex-direction: column; gap: 2px }
+}
+
+@media (width >= 960px) and (height <= 960px) {
+  .farm-hud, .farm-hud .farm-dock, .farm-hud .daily-board, .farm-hud .daily-progress { gap: 12px }
+  .farm-hud .habitat-head > div { padding: 6px 10px; gap: 2px }
+  .farm-hud .wallet-summary > div { row-gap: 3px }
+  .farm-hud .status-chip { font-size: 13px; padding: 2px 5px }
+  .farm-hud .habitat-head .wallet-summary button { min-height: 30px }
+  .day-page, .friend-post { padding-block: 8px }
+  .farm-hud .goal-row { padding-block: 6px }
+  .farm-hud .day-notes { padding-top: 6px }
+  .farm-hud .day-notes li { font-size: 13px }
+  .farm-hud .daily-step .toy-button { min-height: 72px }
+  .farm-hud .friend-post p { font-size: 13px }
+  .farm-hud .saving-for { margin-top: 0 }
+}

@@ -60,29 +60,30 @@ const lineOf = (value) => encoder.encode(`${ JSON.stringify(value) }\n`)
 
 /**
  * Streams one JSON object per line (NDJSON), so the browser can show each pass as it lands.
- * `run(send)` calls `send(value)` for every line. A failure after the first line becomes a
+ * `run(send, signal)` calls `send(value)` for every line. A failure after the first line becomes a
  * last line with a plain `error`, because the status code was already sent. Once the browser
  * goes away, nothing more is written: `send` does nothing and no error line follows.
  */
 export const streamLines = (run) => {
-  let gone = false
+  const cancellation = new AbortController()
+  const { signal } = cancellation
 
   const body = new ReadableStream({
     start: async (controller) => {
       const send = (value) => {
-        if (!gone) controller.enqueue(lineOf(value))
+        if (!signal.aborted) controller.enqueue(lineOf(value))
       }
 
       try {
-        await run(send)
+        await run(send, signal)
       } catch (error) {
-        send({ error: plainMessageOf(error) })
+        if (!signal.aborted) send({ error: plainMessageOf(error) })
       }
 
-      if (!gone) controller.close()
+      if (!signal.aborted) controller.close()
     },
     cancel: () => {
-      gone = true
+      cancellation.abort()
     }
   })
 

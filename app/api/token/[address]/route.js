@@ -19,8 +19,8 @@ export const GET = async (request, { params }) => {
 
   refreshRwaTokens()
 
-  return streamLines((send) => {
-    const { signal, sendWhileOpen } = stopWhenGone(request, send)
+  return streamLines((send, cancelled) => {
+    const { signal, sendWhileOpen } = stopWhenGone(request, send, cancelled)
 
     return buildTokenView({ address, onPhase: sendWhileOpen, signal })
   })

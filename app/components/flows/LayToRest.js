@@ -22,6 +22,7 @@ import { WalletPicker } from '@/app/components/shell/WalletPicker'
 import { Sheet, useHoldSheet } from '@/app/components/sheet/Sheet'
 import { plural } from '@/app/lib/format'
 import { sharePetOf } from '@/app/lib/share/pet'
+import { play } from '@/app/lib/sound'
 import { shortAddress } from '@/app/lib/solana/address'
 import { LAY_TO_REST_LIMITS, QUOTE_LIFETIME_MS } from '@/app/lib/solana/constants'
 import { layToRestTransactionProblem } from '@/app/lib/solana/inspect'
@@ -209,7 +210,7 @@ const GhostList = ({ cards }) => (
   <ul className='flex flex-col gap-2'>
     {cards.map((card) => (
       <li key={card.state.address} className='flex items-center gap-3'>
-        <Pet state={card.state} size={64} withStyles={false} />
+        <Pet state={card.state} size={64} />
         <span className='flex flex-col'>
           <span className='text-sm font-extrabold'>{card.state.symbol}</span>
           <span className='text-xs' style={{ color: 'var(--ink-soft)' }}>
@@ -411,6 +412,7 @@ const OwnerFlow = ({ wallet, mints, cards, onDone }) => {
       }
     })
 
+    play(result.outcome === 'confirmed' ? 'right' : 'nope')
     if (isFinalOutcome(result.outcome)) onDone?.(burnResultOf(result))
   }
 

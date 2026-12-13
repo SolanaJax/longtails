@@ -144,6 +144,23 @@ export const choiceQuestion = (settings, rng) => {
   }
 }
 
+/**
+ * A chart question: a coin's price over its last days as a line, and one tap on a day. `closes`
+ * are the prices the line goes through, oldest first: where each day starts and where the last
+ * one ends, so one more than there are days. `days` are the columns: { key, label, change },
+ * the UTC day, "Dec 4" and its move as the screen prints it once answered.
+ */
+export const chartQuestion = ({ prompt, voice = null, pet, closes, days, answer, why, fact }) => ({
+  type: 'chart',
+  prompt,
+  voice,
+  chart: { closes, days },
+  answer,
+  why,
+  fact,
+  pet: subjectOf(pet)
+})
+
 // A slider has about this many positions a thumb can stop on (the screen's sliderRangeOf uses
 // the same count).
 export const SLIDER_POSITIONS = 150
@@ -574,6 +591,87 @@ export const pickMaker = (settings) => {
       answer: ranked[0],
       why: withVerdict(words, words.why({ lines: options.map(lineOf) }), ranked[0]),
       fact: { rule: best, metric },
+      noteOf
+    })
+  }
+}
+
+// An order answer is the pets' mints, first to last, as one text: a response is right when it
+// is the same text.
+const ORDER_JOIN = '>'
+
+export const ORDER_COUNT = 3
+
+export const orderOf = (mints) => mints.join(ORDER_JOIN)
+
+export const mintsInOrder = (order) => (order ? order.split(ORDER_JOIN) : [])
+
+/**
+ * An order question: put the pets in order, most first. Each option is a pet with a `note` to
+ * reason from, or null when the pets' own looks carry the order.
+ */
+export const orderQuestion = ({ prompt, pets, ranked, why, fact, noteOf = null }) => ({
+  type: 'order',
+  prompt,
+  options: pets.map((pet) => ({ ...optionOf(pet), note: noteOf ? noteOf(pet) : null })),
+  answer: orderOf(ranked.map((pet) => pet.address)),
+  why,
+  fact
+})
+
+// Never laid out in the right order already: then tapping left to right would answer it.
+const mixedUp = (ranked, rng) => {
+  const mixed = rng.shuffle(ranked)
+  const isInOrder = mixed.every((pet, index) => pet === ranked[index])
+
+  return isInOrder ? [...mixed].reverse() : mixed
+}
+
+// Every group of `size` pets from the pool, in the pool's order.
+const groupsOf = (pool, size) => {
+  if (size === 0) return [[]]
+
+  return pool.flatMap((pet, index) => {
+    return groupsOf(pool.slice(index + 1), size - 1).map((rest) => [pet, ...rest])
+  })
+}
+
+/**
+ * An order question on one number: three pets clearly apart on it, to put most first. The
+ * player reasons from each option's `noteOf` line, or from the pets' looks when `lookOf` is
+ * given (then the looks rank strictly in the order of the number). Every group of three in a
+ * pool is tried, so the player's own pets are asked about whenever three of them can be.
+ */
+export const orderMaker = (settings) => {
+  const { metric, words, lineOf, noteOf = null, lookOf = null, isUsable = isLive } = settings
+
+  const isReadable = (group) => {
+    const isApart = apartPets(group, metric, ORDER_COUNT).length === ORDER_COUNT
+    const isShown = !lookOf || isLookOrdered({ chosen: group, metric, sign: 1, lookOf })
+
+    return isApart && isShown
+  }
+
+  return (pets, day, { rng }) => {
+    const pools = poolsOf(pets, both(isUsable, hasNumber(metric)), rng)
+
+    const chosenIn = (pool) => {
+      const shown = lookOf ? pool.filter(showsItsFace) : pool
+
+      return groupsOf(shown, ORDER_COUNT).find(isReadable) ?? null
+    }
+
+    const chosen = fromOneSide(pools, chosenIn)
+    if (!chosen) return null
+
+    const ranked = [...chosen].sort((a, b) => numberOf(b, metric) - numberOf(a, metric))
+
+    return orderQuestion({
+      prompt: words.prompt,
+      pets: mixedUp(ranked, rng),
+      ranked,
+      why: words.why({ lines: ranked.map(lineOf) }),
+      fact: { rule: 'order', metric },
       noteOf
     })
   }

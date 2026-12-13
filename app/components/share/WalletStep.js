@@ -12,7 +12,7 @@ const CONNECT_CLASS = 'toy-button !min-h-[52px] w-full'
 // `quiet` when the page has another main button, so each page has one purple button.
 export const WalletStep = ({ quiet = false }) => (
   <div className='flex flex-col gap-3'>
-    <StartForm focus={false} quiet={quiet} />
+    <StartForm focus={false} quiet={quiet} example />
     <ConnectWallet className={CONNECT_CLASS} />
   </div>
 )

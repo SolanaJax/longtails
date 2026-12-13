@@ -114,14 +114,15 @@ export const createTokenCache = ({ maxEntries = MAX_TOKENS } = {}) => {
     const now = Date.now()
     const isFreshNow = (key) => isFresh(key, now)
     const fresh = new Map(keys.filter(isFreshNow).map((key) => [key, entries.get(key).promise]))
-    const missing = keys.filter((key) => !fresh.has(key))
+    const missing = [...new Set(keys)].filter((key) => !fresh.has(key))
 
     makeRoom(entries, maxEntries - missing.length, now)
     for (const batch of chunk(missing, batchSize)) startBatch(batch, ttlMs, loadBatch)
 
-    const results = await Promise.all(keys.map((key) => {
-      return fresh.get(key) ?? entries.get(key).promise
-    }))
+    // Hold promises for this caller before trimming a batch larger than the cache.
+    const pending = keys.map((key) => fresh.get(key) ?? entries.get(key).promise)
+    keepAtMost(entries, maxEntries)
+    const results = await Promise.all(pending)
 
     const answered = keys
       .map((key, index) => [key, results[index]])

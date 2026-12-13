@@ -319,7 +319,6 @@ const stillPetOf = (context) => {
   const shaded = { ...body, cells: bodyCells }
 
   return [
-    ...(parts.ears.behind ? outlined(parts.ears.behind) : []),
     ...outlined(parts.feet),
     ...outlined(bodyCells),
     ...shadingOf(shaded),
@@ -431,7 +430,7 @@ const eyeLayersOf = ({ pose, look, anchors }) => {
   const { open, shut } = eyesOf(pose.face, anchors, eyes)
 
   return [
-    layer('eyes', glowing(open, look), { className: shut ? 'lt-blink-open' : null }),
+    layer('eyes', glowing(open, look), { className: shut ? 'lt-blink-open lt-gaze' : null }),
     shut && layer('shut', glowing(shut, look), { className: 'lt-blink-shut', hidden: true })
   ].filter(Boolean)
 }
@@ -751,7 +750,9 @@ export const sceneOf = ({ pose: given, look, reactionKey = 0 }) => {
   const coin = look.look.coin ? coinPlaceOf({ parts, look }) : null
   const suitcase = pose.has('packing') ? onFloor(suitcaseOf(), 'right') : null
   const context = { pose, look, body, anchors, parts, coin, suitcase }
-  const still = stillPetOf(context)
+  const ears = parts.ears.behind ? outlined(parts.ears.behind) : []
+  const torso = stillPetOf(context)
+  const still = [...ears, ...torso]
   const split = body.bottom - 2
   const isLower = ([, y]) => y >= split
   const isUpper = (cell) => !isLower(cell)
@@ -769,7 +770,8 @@ export const sceneOf = ({ pose: given, look, reactionKey = 0 }) => {
   const neck = pose.ghost ? [] : neckOf(look.neck, { body, anchors })
 
   const upper = [
-    layer('upper', flatten([...still.filter(isUpper)])),
+    ...(ears.length ? [layer('ears', ears.filter(isUpper), { className: 'lt-ears' })] : []),
+    layer('upper', flatten(torso.filter(isUpper))),
     ...(neck.length > 0 ? [layer('neck', neck)] : []),
     ...face,
     layer('items', flatten(items)),
@@ -783,7 +785,7 @@ export const sceneOf = ({ pose: given, look, reactionKey = 0 }) => {
   const thought = thoughtOf(look.food)
 
   const front = [
-    ...(pose.asleep ? sleepLayersOf({ body, headTop }) : []),
+    ...(pose.asleep && !pose.eating && !pose.reacting ? sleepLayersOf({ body, headTop }) : []),
     ...(thinking ? [layer('thought', thought)] : []),
     ...(pose.sulking ? [layer('puff', puff, { className: 'lt-puff' })] : []),
     ...(pose.ghost ? [layer('halo', halo, { className: 'lt-halo' })] : []),

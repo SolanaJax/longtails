@@ -326,8 +326,8 @@ describe('game.next', () => {
     const treat = steps.find((step) => step.kind === 'treat')
 
     expect(lesson).toMatchObject({
-      key: 'average',
-      line: 'Next lesson: Average price. Up to 3 treats.'
+      key: 'mood',
+      line: 'Next lesson: Mood. Up to 3 treats.'
     })
 
     expect(treat.line).toBe('Give OAK 1 more treat for its next look.')
@@ -336,19 +336,56 @@ describe('game.next', () => {
   it('ends the day saying what waits tomorrow', () => {
     expect(steps.at(-1).line).toMatch(/^All done for today\. Tomorrow .+\.$/)
     expect(viewIn(world).tomorrow.map((item) => item.kind))
-      .toEqual(['unit', 'guess', 'jar'])
+      .toEqual(['guess', 'jar', 'thing', 'lesson'])
   })
 
   // A tester saw "All done for today" on day 1 with Average price open and not done.
-  it('offers the open lessons as a bonus once the goals are done, before saying all done', () => {
+  it('offers two more lessons as a bonus once the goals are done, before saying all done', () => {
     const isBonus = (step) => step.kind === 'lesson' && step.line.startsWith('Goals done.')
     const bonus = steps.filter(isBonus)
     const walkAt = steps.findIndex((step) => step.kind === 'walk')
 
-    expect(bonus.length).toBeGreaterThan(0)
+    expect(bonus).toHaveLength(2)
     expect(bonus[0].line).toMatch(/^Goals done\. Bonus: the .+ lesson\.$/)
     expect(steps.indexOf(bonus[0])).toBeGreaterThan(walkAt)
-    expect(viewIn(world).school.path.slice(0, 2).every((unit) => unit.done)).toBe(true)
+  })
+
+  // With no locks a lesson is always open: a reviewer's Next offered "Bonus: the X lesson" 20
+  // times on day one and never said the day was done.
+  it('leads to three new lessons a day at most, then says all done and names the next one', () => {
+    const lessonKeys = steps.filter((step) => step.kind === 'lesson').map((step) => step.key)
+    const view = viewIn(world)
+    const promised = view.tomorrow.find((item) => item.kind === 'lesson')
+
+    expect(lessonKeys).toEqual(['mood', 'average', 'pools'])
+    expect(view.school.doneKeys).toEqual(['mood', 'average', 'pools'])
+    expect(view.next.kind).toBe('done')
+    expect(promised).toEqual({ kind: 'lesson', mint: null, line: 'Your next lesson: Trims.' })
+  })
+
+  it('goes on round the units the day after, three more', () => {
+    const tomorrow = { ...world, now: NOON + DAY, pets: calmPetsOn(2) }
+    const next = followNext(tomorrow)
+    const lessonKeys = next.steps.filter((step) => step.kind === 'lesson').map((step) => step.key)
+
+    expect(lessonKeys).toEqual(['trims', 'comebacks', 'slippage'])
+    expect(next.steps.at(-1).kind).toBe('done')
+  })
+
+  it('says "Goals done" on the walk once the day\'s three lessons are taken', () => {
+    const day = utcDayOf(NOON + DAY)
+    const taken = Object.fromEntries(['trims', 'comebacks', 'slippage'].map((key) => {
+      return [key, { days: 1, firstDay: day, lastDay: day, perfect: true }]
+    }))
+
+    const school = { ...world.game.school, lessons: { ...world.game.school.lessons, ...taken } }
+    const tomorrow = { ...world, game: { ...world.game, school }, now: NOON + DAY }
+    const next = followNext({ ...tomorrow, pets: calmPetsOn(2) })
+    const walk = next.steps.find((step) => step.kind === 'walk')
+
+    expect(next.steps.some((step) => step.kind === 'lesson')).toBe(false)
+    expect(walk.line).toMatch(/^Goals done\. Bonus: walk \w+\.$/)
+    expect(next.steps.at(-1).kind).toBe('done')
   })
 
   it('walks the pet walked longest ago', () => {
@@ -453,6 +490,27 @@ describe('game.next', () => {
     expect(indexOf('checkup')).toBeLessThan(indexOf('treat'))
   })
 
+  // Every lesson is open from the first day, so "no lesson left" comes only after all 21.
+  // Practice follows the day's lesson instead, and never repeats the lesson just played.
+  it('offers practice once the day\'s lesson is done, of a lesson from another day', () => {
+    const day = utcDayOf(NOON)
+    const mood = { days: 1, firstDay: '2026-11-01', lastDay: '2026-11-01', perfect: true }
+    const today = { days: 1, firstDay: day, lastDay: day, perfect: true }
+    const worldWith = (lessons) => {
+      const school = { ...newGameBook().school, lessons, quizDay: day }
+      const goals = { ...newGameBook().today, day, care: true, learn: true, plan: true }
+      const game = { ...newGameBook(), school, today: goals }
+
+      return { game, care: {}, pets: calmPetsOn(1), now: NOON }
+    }
+
+    const kindsOf = (lessons) => followNext(worldWith(lessons)).steps.map((step) => step.kind)
+    const first = viewIn(worldWith({ mood, average: today })).next
+
+    expect(first).toMatchObject({ kind: 'practice', key: 'mood' })
+    expect(kindsOf({ average: today })).not.toContain('practice')
+  })
+
   it('offers no practice while the quiz still pays or a lesson is open', () => {
     const mood = { days: 1, firstDay: '2026-11-01', lastDay: '2026-11-01', perfect: true }
     const day = utcDayOf(NOON)
@@ -485,6 +543,12 @@ describe('game.next after the day\'s news', () => {
   const mrkt = (pet) => (pet.symbol === 'MRKT' ? { conditions: ['thin'] } : {})
   const fall = (pet) => (pet.symbol === 'FALL' ? { move24h: -12 } : {})
   const sunny = (pet) => (pet.symbol === 'SUNNY' ? { move24h: 31 } : {})
+
+  it('starts a new player on the first lesson, whatever the news', () => {
+    const world = worldWith({ lessons: {}, change: mrkt })
+
+    expect(viewIn(world).next).toMatchObject({ kind: 'lesson', key: 'mood', mint: null })
+  })
 
   it('sends the player to the lesson the news is about, and says why', () => {
     const world = worldWith({ lessons: done, change: mrkt })
@@ -872,7 +936,7 @@ describe('game.tomorrow', () => {
       .toEqual({ kind: 'thing', mint: null, line: '8 more treats: mushrooms.' })
   })
 
-  it('says which unit opens, the day after the one before is done, from unit 3', () => {
+  it('never says a unit opens tomorrow: every unit is open from the start', () => {
     const today = utcDayOf(NOON)
     const firstTwo = LESSONS.filter((lesson) => lesson.unit <= 2).map((lesson) => lesson.key)
 
@@ -881,9 +945,10 @@ describe('game.tomorrow', () => {
     }))
 
     const game = { ...newGameBook(), school: { ...newGameBook().school, lessons } }
-    const items = viewIn({ game, care: {}, pets: petsOn(1), now: NOON }).tomorrow
+    const view = viewIn({ game, care: {}, pets: petsOn(1), now: NOON })
 
-    expect(items[0]).toEqual({ kind: 'unit', mint: null, line: 'Unit 3 opens: Can you get out?' })
+    expect(view.tomorrow.map((item) => item.kind)).not.toContain('unit')
+    expect(view.school.path.every((unit) => !('locked' in unit))).toBe(true)
   })
 })
 

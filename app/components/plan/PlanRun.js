@@ -8,10 +8,12 @@ import {
   useState,
   useSyncExternalStore
 } from 'react'
-import { PetArt } from '@/app/components/pet/PetArt'
+import { roundPetOf } from '@/app/components/plan/roundPet'
+import { LivePet } from '@/app/components/pet/sprite/LivePet'
 import { DollarCoin, EndCard, PausedCard, ReadyCard } from '@/app/components/plan/PlanCards'
 import { COLOURS, PlanChart } from '@/app/components/plan/PlanChart'
-import { flyTo, shake } from '@/app/components/run/effects'
+import { fly } from '@/app/components/habitat/flight'
+import { shake } from '@/app/components/run/effects'
 import { BOTS, viewOf } from '@/app/lib/plan/bots'
 import {
   PLAN,
@@ -45,6 +47,7 @@ import {
   sourceLineOf
 } from '@/app/lib/plan/words'
 import { play, warmUp } from '@/app/lib/sound'
+import '@/app/components/plan/plan.css'
 
 // A friend's round can only be shown with a price to compare.
 const isRival = (rival) => Boolean(rival?.label) && Number.isFinite(rival.paid) && rival.paid > 0
@@ -156,40 +159,6 @@ const buttonWordsOf = ({ phase, round }) => {
   return 'Feed'
 }
 
-// The round's own CSS: marks pop in, the average lines glide, and the day's time runs down.
-const PLAN_CSS = `
-@keyframes lt-plan-pop {
-  from { transform: scale(0) }
-  60% { transform: scale(1.35) }
-  to { transform: scale(1) }
-}
-.lt-plan .lt-plan-pop {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: lt-plan-pop 260ms ease-out
-}
-.lt-plan .lt-plan-line { transition: transform 220ms ease-out }
-@keyframes lt-plan-day {
-  from { transform: scaleX(1) }
-  to { transform: scaleX(0) }
-}
-.lt-plan-bar {
-  transform-origin: left center;
-  animation-name: lt-plan-day;
-  animation-timing-function: linear;
-  animation-fill-mode: both
-}
-@keyframes lt-plan-big {
-  0%, 100% { transform: scale(1) }
-  50% { transform: scale(1.12) }
-}
-.lt-plan-big { animation: lt-plan-big 0.5s ease-in-out infinite }
-@media (prefers-reduced-motion: reduce) {
-  .lt-plan .lt-plan-pop, .lt-plan-big { animation: none }
-  .lt-plan .lt-plan-line { transition: none }
-}
-`
-
 const CloseButton = ({ onClose }) => (
   <button
     type='button'
@@ -215,7 +184,7 @@ const YourMeals = ({ round, tokenRefs }) => (
           ref={(element) => {
             tokenRefs.current[index] = element
           }}
-          className='flex transition-opacity duration-150'
+          className='flex'
           style={{ opacity: index < round.buys.length ? 0.18 : 1 }}
         >
           <DollarCoin size={18} />
@@ -233,7 +202,7 @@ const PlanMeals = ({ round }) => (
       {Array.from({ length: PLAN.MEALS }, (_, index) => (
         <span key={index} className='flex h-4 w-4 items-center justify-center'>
           <span
-            className='block h-2.5 w-2.5 rotate-45 rounded-[2px] transition-opacity duration-150'
+            className='block h-2.5 w-2.5 rotate-45'
             style={{
               background: COLOURS.plan,
               opacity: index < round.planBuys.length ? 0.18 : 1
@@ -259,17 +228,14 @@ const PlanGame = (props) => {
   const [paused, setPaused] = useState(false)
   const [round, setRound] = useState(() => startOf(days))
   const [result, setResult] = useState(null)
-  const [meal, setMeal] = useState(null)
 
   const roundRef = useRef(round)
   const clock = useRef(0)
   const bot = useRef(null)
-  const mealKey = useRef(0)
   const reported = useRef(false)
   const timers = useRef([])
   const rootRef = useRef(null)
   const chartBoxRef = useRef(null)
-  const fxRef = useRef(null)
   const petRef = useRef(null)
   const buttonRef = useRef(null)
   const doneRef = useRef(null)
@@ -281,6 +247,7 @@ const PlanGame = (props) => {
   const symbol = state?.symbol || name
   const shown = days[round.day]
   const move = moves[round.day]
+  const dayPet = useMemo(() => roundPetOf(state, move), [state, move])
   const isBigDay = phase === 'run' && schedule.big.includes(round.day)
   const lead = leadOf(days, round)
   const coaching = first && phase === 'run'
@@ -296,33 +263,22 @@ const PlanGame = (props) => {
     setRound(next)
   }
 
-  const squash = () => {
-    if (lessMotion || !petRef.current) return
-
-    petRef.current.animate([
-      { transform: 'scale(1.14, 0.86)' },
-      { transform: 'scale(0.96, 1.05)', offset: 0.5 },
-      { transform: 'scale(1, 1)' }
-    ], { duration: 260, easing: 'ease-out' })
+  // The next day can start while a coin is in flight. A short hop acknowledges the
+  // catch without replacing the new day's expression with a happy eating face.
+  const catchCoin = () => {
+    const pet = petRef.current?.querySelector('[data-performer]')
+    pet?.animate([
+      { transform: 'translateY(0)' },
+      { transform: 'translateY(-8px)', offset: 0.4 },
+      { transform: 'translateY(0)' }
+    ], { duration: 320, easing: 'steps(4)' })
   }
 
-  const eat = () => {
-    mealKey.current += 1
-    setMeal({ size: 'crumb', key: mealKey.current })
-    squash()
-  }
-
-  // A meal flies from its heart in the row into the pet, which takes a bite as it lands.
   const serve = (index) => {
     const token = tokenRefs.current[index]
-    const layer = fxRef.current
-    if (lessMotion || !token || !layer || !petRef.current) return eat()
+    if (lessMotion || !token || !petRef.current) return
 
-    const box = layer.getBoundingClientRect()
-    const spot = token.getBoundingClientRect()
-    const from = { left: spot.left - box.left + spot.width / 2, top: spot.top - box.top }
-
-    flyTo(layer, token, from, petRef.current).finished.then(eat).catch(() => {})
+    fly({ node: token.firstElementChild, from: token, to: petRef.current, onLand: catchCoin })
   }
 
   const feed = () => {
@@ -375,7 +331,8 @@ const PlanGame = (props) => {
   })
 
   const newDay = useEffectEvent(() => {
-    play('tick')
+    const { day, planBuys } = roundRef.current
+    play(planBuys.at(-1) === day ? 'plan' : 'tick')
 
     const choice = bot.current?.(viewOf(days, roundRef.current))
 
@@ -430,7 +387,7 @@ const PlanGame = (props) => {
     clock.current = 0
     document.activeElement?.blur?.()
     setPhase('run')
-    play('tick')
+    play('plan')
 
     if (bot.current?.(viewOf(days, roundRef.current))) feed()
   }
@@ -450,7 +407,7 @@ const PlanGame = (props) => {
     if (document.hidden && phase === 'run') setPaused(true)
   })
 
-  // One input: tap the feed area or press space. Buttons answer their own clicks.
+  // Buttons answer their own clicks. Space also works anywhere on the stage.
   useEffect(() => {
     const onKeyDown = (event) => {
       if (!FEED_KEYS.includes(event.key) || isFormField(event.target)) return
@@ -483,15 +440,6 @@ const PlanGame = (props) => {
     return () => pending.forEach(clearTimeout)
   }, [])
 
-  // A meal's "just ate" face goes back to normal a little after the bite.
-  useEffect(() => {
-    if (!meal) return
-
-    const timer = setTimeout(() => setMeal(null), 2200)
-
-    return () => clearTimeout(timer)
-  }, [meal])
-
   const onFeedArea = (event) => {
     if (event.button !== 0) return
 
@@ -510,6 +458,7 @@ const PlanGame = (props) => {
     : schedule.starts[round.day + 1] - schedule.starts[round.day]
 
   const speed = speedOf(schedule, round)
+  const daySeconds = dayLength / speed
 
   // Not a disabled button: a tap on "Fed today" still answers, with a small shake.
   const feedable = phase === 'ready' || canFeed(round)
@@ -531,19 +480,20 @@ const PlanGame = (props) => {
   const shownRival = ended && isRival(rival) ? rival : null
 
   const wide = (rootSize?.width ?? 0) >= WIDE
-  const petSize = wide ? 176 : 112
+  const small = rootSize?.width < 365 || rootSize?.height < 400
+  const petSize = wide && rootSize.height >= 500 ? 160 : small ? 64 : 96
 
   return (
     <div
       ref={rootRef}
+      data-phase={phase}
       className='lt-plan @container relative h-full w-full select-none overflow-hidden'
       style={{ background: 'var(--bg)', WebkitTouchCallout: 'none' }}
       onContextMenu={(event) => event.preventDefault()}
     >
-      <style>{PLAN_CSS}</style>
-      <div className='flex h-full flex-col gap-2 p-3 @2xl:flex-row @2xl:gap-4 @2xl:p-4'>
+      <div className='plan-body flex h-full flex-col gap-2 p-3 @2xl:flex-row @2xl:gap-4 @2xl:p-4'>
         <div className={`flex min-w-0 flex-1 flex-col gap-2 ${ ended ? '' : 'min-h-0' }`}>
-          <div className='relative z-30 flex items-center gap-2'>
+          <div className='plan-day relative z-30 flex items-center gap-2'>
             <p
               className='min-w-0 flex-1 truncate rounded-full px-3 py-1 text-sm font-black'
               style={PILL}
@@ -552,7 +502,7 @@ const PlanGame = (props) => {
             </p>
             {onClose && <CloseButton onClose={onClose} />}
           </div>
-          <div className='flex items-end gap-3 px-1'>
+          <div className='plan-price flex flex-wrap items-end gap-x-3 px-2'>
             <p
               className='font-display text-4xl font-bold leading-none tabular-nums'
               aria-live='polite'
@@ -581,23 +531,26 @@ const PlanGame = (props) => {
                 className='lt-plan-bar h-full rounded-full'
                 style={{
                   background: 'var(--ink-soft)',
-                  animationDuration: `${ dayLength / speed }s`,
+                  animationDuration: `${ daySeconds }s`,
                   animationPlayState: paused ? 'paused' : 'running'
                 }}
               />
             )}
           </div>
           <div
-            className='relative min-h-0 flex-1 overflow-hidden rounded-2xl'
+            className='plan-track relative min-h-0 flex-1 overflow-hidden'
+            onPointerDown={phase === 'run' ? onFeedArea : undefined}
             style={{ ...PILL, minHeight: 150 }}
           >
-            <div ref={chartBoxRef} className='absolute inset-0'>
+            <div ref={chartBoxRef} className='plan-plot absolute inset-0'>
               {chartSize && (
                 <PlanChart
                   days={days}
                   round={round}
                   width={chartSize.width}
                   height={chartSize.height}
+                  running={phase === 'run'}
+                  daySeconds={daySeconds}
                   note={note}
                   beside={beside}
                   rival={shownRival}
@@ -630,6 +583,8 @@ const PlanGame = (props) => {
         {ended
           ? (
             <EndCard
+              state={dayPet}
+              wear={wear}
               result={result}
               lesson={lesson}
               lessonProof={monthLesson?.proof ?? null}
@@ -646,33 +601,30 @@ const PlanGame = (props) => {
           )
           : (
             <div
-              className='flex shrink-0 flex-col gap-2 @2xl:w-72'
+              className='plan-dock flex shrink-0 flex-col gap-2 @2xl:w-72'
               onPointerDown={onFeedArea}
               style={{ touchAction: 'manipulation' }}
             >
               <p
-                className='h-5 text-center text-sm font-black'
+                className='plan-lead h-5 text-center text-sm font-black'
                 style={{ color: lead?.colour }}
                 aria-live='polite'
               >
                 {lead?.text}
               </p>
               <div
-                className='flex items-center gap-3 @2xl:flex-1 @2xl:flex-col-reverse
-                  @2xl:justify-between'
+                className='plan-supplies flex items-center @2xl:flex-1 @2xl:flex-col-reverse'
               >
-                <div ref={petRef} style={{ transformOrigin: '50% 90%' }}>
-                  <PetArt
-                    state={state}
+                <div ref={petRef} className='plan-feeder'>
+                  <LivePet
+                    state={dayPet}
                     size={petSize}
-                    meal={meal}
                     wear={wear}
                   />
                 </div>
                 <div
-                  className='flex min-w-0 flex-1 flex-col gap-1.5 @2xl:w-full @2xl:flex-none
-                    @2xl:rounded-2xl @2xl:p-3'
-                  style={{ background: wide ? 'var(--paper)' : undefined }}
+                  className='plan-stock flex min-w-0 flex-1 flex-col gap-1.5
+                    @2xl:w-full @2xl:flex-none'
                 >
                   <YourMeals round={round} tokenRefs={tokenRefs} />
                   <PlanMeals round={round} />
@@ -686,7 +638,7 @@ const PlanGame = (props) => {
                 type='button'
                 className='toy-button toy-button-primary w-full !min-h-14 text-lg'
                 aria-disabled={!feedable}
-                style={{ opacity: feedable ? 1 : 0.55 }}
+                data-spent={!feedable || undefined}
                 onClick={onButtonClick}
               >
                 {buttonWordsOf({ phase, round })}
@@ -694,9 +646,10 @@ const PlanGame = (props) => {
             </div>
           )}
       </div>
-      <div ref={fxRef} className='pointer-events-none absolute inset-0 z-10' />
       {phase === 'ready' && (
         <ReadyCard
+          state={dayPet}
+          wear={wear}
           name={name}
           madeUp={madeUp}
           line={readyLine ?? (month ? ladderReadyLineOf(month, name) : null)}
@@ -715,7 +668,7 @@ const PlanGame = (props) => {
  * "Beat the plan": a pet's real day closes play out one day at a time, about 35 seconds in all.
  * The player has 10 pretend meals of $1 and feeds on the days they pick; a steady plan feeds
  * every third day from day 1, the same days in every round. Only the days so far show. The lower
- * average price wins. One input: tap the Feed area, or press space. Fills its parent and does not
+ * average price wins. Tap the chart or Feed, or press space. Fills its parent and does not
  * touch storage.
  * @param {Object} props
  * @param {import('@/app/lib/pet/contract').PetState} props.state

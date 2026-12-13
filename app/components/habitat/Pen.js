@@ -1,10 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { Ground } from '@/app/components/habitat/Ground'
 import { THING_TONES } from '@/app/components/pet/habitatThings'
 import { Sheet } from '@/app/components/sheet/Sheet'
-import { PixelArt, PixelPattern } from '@/app/components/world/PixelArt'
+import { PixelArt } from '@/app/components/world/PixelArt'
 
 // The pen: coins the player likely can't sell (copycats, and bags bigger than their pools).
 // They are not pets and take no pet place. Drawn like the graveyard but its own corner: a
@@ -12,20 +11,6 @@ import { PixelArt, PixelPattern } from '@/app/components/world/PixelArt'
 // price says little about what these would sell for.
 
 const SHOWN = 6
-
-// A wooden picket fence, in the things' fixed colours so it reads in both themes.
-const FENCE = [
-  '..E.....',
-  '.EOE....',
-  '.EOE....',
-  'EEEEEEEE',
-  '.EOE....',
-  '.EOE....',
-  'EEEEEEEE',
-  '.EOE....'
-]
-
-const FENCE_LEGEND = { E: THING_TONES.E, O: THING_TONES.O }
 
 // One shared sprite for every coin in the pen: a closed crate.
 const CRATE = [
@@ -118,14 +103,7 @@ export const Pen = ({ pen, total = pen.length, px = 3, counting = false, onOpen 
   const wobbleOf = (entry) => (entry.mint === tapped?.mint ? tapped.at : null)
 
   return (
-    <Ground px={px} className='px-3 pb-4 pt-3 sm:px-5'>
-      <PixelPattern
-        rows={FENCE}
-        legend={FENCE_LEGEND}
-        px={px}
-        className='block w-full'
-        style={{ height: FENCE.length * px }}
-      />
+    <div className='ranch-pen'>
       <div className='mt-3 flex flex-wrap items-center justify-between gap-2'>
         <div className='pixel-box px-2 py-1' style={SIGN_STYLE}>
           <h2 className='font-display text-lg font-bold'>
@@ -145,7 +123,7 @@ export const Pen = ({ pen, total = pen.length, px = 3, counting = false, onOpen 
           See them all
         </button>
       </div>
-      <ul className='mt-3 flex flex-wrap items-end justify-center gap-3 sm:justify-start'>
+      <ul className='mt-3 flex flex-wrap items-end justify-center gap-3'>
         {shown.map((entry) => (
           <Crate key={entry.mint} entry={entry} px={px} wobble={wobbleOf(entry)} onTap={tap} />
         ))}
@@ -163,7 +141,7 @@ export const Pen = ({ pen, total = pen.length, px = 3, counting = false, onOpen 
         )}
       </ul>
       {tappedEntry && <CrateNote key={tappedEntry.mint} entry={tappedEntry} />}
-    </Ground>
+    </div>
   )
 }
 

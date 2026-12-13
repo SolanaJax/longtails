@@ -3,11 +3,13 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { useBackClose } from '@/app/components/shell/useBackClose'
 import { useFocusTrap } from '@/app/components/shell/useFocusTrap'
+import { useOpenSound } from '@/app/components/shell/useSoundWhen'
+import { play } from '@/app/lib/sound'
 
 const SCRIM_CLASS = 'fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6'
 
 const PANEL_CLASS = [
-  'relative flex max-h-[92dvh] w-full flex-col overflow-hidden outline-none',
+  'game-sheet relative flex max-h-[92dvh] w-full flex-col overflow-hidden outline-none',
   'rounded-t-[28px] border-[2.5px] sm:rounded-[28px]'
 ].join(' ')
 
@@ -43,10 +45,8 @@ const CLOSE_MS = 160
 const CloseIcon = () => (
   <svg width='18' height='18' viewBox='0 0 18 18' aria-hidden='true'>
     <path
-      d='M4 4 L14 14 M14 4 L4 14'
-      stroke='currentColor'
-      strokeWidth='2.6'
-      strokeLinecap='round'
+      fill='currentColor'
+      d='M2 2h3v2h2v2h4V4h2V2h3v4h-2v2h-2v2h2v2h2v4h-3v-2h-2v-2H7v2H5v2H2v-4h2v-2h2V8H4V6H2z'
     />
   </svg>
 )
@@ -123,7 +123,8 @@ export const useHoldSheet = (held) => {
  * while it is open and goes back to where it was when it closes. The wheel anywhere over the
  * sheet or the dimmed page around it scrolls the sheet's content, never the page.
  */
-export const Sheet = ({ label, onClose, children, wide = false, split = false }) => {
+export const Sheet = (props) => {
+  const { label, onClose, children, wide = false, split = false, tools = null } = props
   const panel = useRef(null)
   const closedBy = useRef('keyboard')
   const [held, setHeld] = useState(false)
@@ -136,6 +137,7 @@ export const Sheet = ({ label, onClose, children, wide = false, split = false })
     if (leaving) return
 
     closedBy.current = by
+    play('close')
     if (prefersLessMotion()) return onClose()
 
     setLeaving(true)
@@ -148,6 +150,7 @@ export const Sheet = ({ label, onClose, children, wide = false, split = false })
     closeRef.current = tryClose
   })
 
+  useOpenSound()
   useBackClose(() => closeRef.current())
   useFocusTrap(panel, { quiet: () => closedBy.current === 'pointer' })
 
@@ -187,7 +190,7 @@ export const Sheet = ({ label, onClose, children, wide = false, split = false })
       type='button'
       onClick={onCloseClick}
       aria-label='Close'
-      className='toy-button !min-h-10 !w-10 !p-0'
+      className='toy-button !min-h-11 !w-11 !p-0'
     >
       <CloseIcon />
     </button>
@@ -224,9 +227,11 @@ export const Sheet = ({ label, onClose, children, wide = false, split = false })
           ? <div className='absolute right-3 top-3 z-30'>{closeButton}</div>
           : (
             <div
-              className='flex shrink-0 justify-end border-b-2 px-3 py-2'
+              className='sheet-rail flex shrink-0 items-center gap-3 px-3 py-2'
               style={{ borderColor: 'var(--line)' }}
             >
+              {tools}
+              <span className='rail-pattern flex-1' aria-hidden='true' />
               {closeButton}
             </div>
           )}

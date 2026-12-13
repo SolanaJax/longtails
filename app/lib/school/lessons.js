@@ -11,6 +11,7 @@ import {
   both,
   buysOf,
   shownNumberOf,
+  chartQuestion,
   choiceQuestion,
   guessQuestion,
   isLive,
@@ -22,6 +23,7 @@ import {
   onePet,
   onlyMaker,
   optionOf,
+  orderMaker,
   clueSumMaker,
   pickMaker,
   pickQuestion,
@@ -51,6 +53,7 @@ import {
   bestDayOf,
   dateOf,
   dayAfterOf,
+  finishedDaysOf,
   pastDaysOf,
   worstDayOf
 } from '@/app/lib/school/pastDays'
@@ -85,7 +88,7 @@ import {
   faceChangeLine
 } from '@/app/lib/school/words'
 
-// The twelve lessons of the path. Each has a teacher (the pet whose numbers show the idea
+// The lessons of the path. Each has a teacher (the pet whose numbers show the idea
 // best), an idea card, and at least six question makers, so four questions can be drawn with
 // different types. All the words are in school/words.js.
 
@@ -93,14 +96,19 @@ export const QUESTIONS_PER_LESSON = 4
 
 const { usd, change, percent, price, count, coins, sumCoins } = FORMAT
 
+// Reuse the seven decimal formats across lesson questions and retries.
+const decimalFormats = Array.from({ length: 7 }, (_, digits) => new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: digits,
+  maximumFractionDigits: digits
+}))
+
 // Dollars in a chain of sums keep their cents from $1,000 up too, so each step starts from the
 // number printed before it: "$1,038.75 halves to $519.38", never "$1,039 halves to $519.50".
 const cents = (value) => {
   if (!Number.isFinite(value) || Math.abs(value) < 999.995) return FORMAT.cents(value)
 
   const amount = Math.round(Math.abs(value) * 100 + 1e-6) / 100
-  const digits = { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-  const text = amount.toLocaleString('en-US', digits)
+  const text = decimalFormats[2].format(amount)
 
   return `${ value < 0 ? '-' : '' }$${ text }`
 }
@@ -172,12 +180,7 @@ const decimalsIn = (value) => {
 const sameDecimals = (values) => {
   const digits = Math.min(6, Math.max(...values.map(decimalsIn)))
 
-  return (value) => {
-    return value.toLocaleString('en-US', {
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits
-    })
-  }
+  return decimalFormats[digits].format
 }
 
 // Buys of the same dollars at easy prices, the first the coin's price now to 2 digits and the
@@ -603,12 +606,123 @@ const pastDayPick = ({ words, sizeOf, metric }) => (pets, day, { rng }) => {
   })
 }
 
+// A chart question reads a coin's own last week: its daily prices as a line, a column a day,
+// and the player taps the day the words ask for. Only when that day stands clear of every other
+// day both in percent and in dollars, so the steepest step on the chart is also the biggest
+// move in percent.
+const CHART_DAYS = 7
+const CHART_MOVE_FROM = 3
+const CHART_MOVE_UP_TO = 75
+const CHART_CLEAR_BY = 1.3
+
+// What the eye needs: the answer's step takes at least this share of the chart's height (the
+// week's lowest price to its highest), and is taller than any other step of its kind by at
+// least that share. After a 70% fall a 5% rise is the week's best day, and a step of 3 pixels.
+const CHART_STEP_SHARE = 0.2
+const CHART_GAP_SHARE = 0.08
+
+// What each kind of chart question measures a day by: its move in percent and in dollars.
+const CHART_KINDS = {
+  fall: { sizeOf: (past) => -past.change, stepOf: (past) => past.from - past.to },
+  rise: { sizeOf: (past) => past.change, stepOf: (past) => past.to - past.from },
+  swing: {
+    sizeOf: (past) => Math.abs(past.change),
+    stepOf: (past) => Math.abs(past.to - past.from)
+  }
+}
+
+// The coin's last CHART_DAYS finished days, when they follow each other with no day missing.
+// Never today: late in the UTC day it is a whole day by the clock's slack, but not over.
+const chartWeekOf = (pet) => {
+  const week = finishedDaysOf(pet).slice(-CHART_DAYS)
+  const follows = (past, index) => index === 0 || dayAfterOf(pet, week[index - 1]) === past
+
+  return week.length === CHART_DAYS && week.every(follows) ? week : null
+}
+
+// The chart's height in dollars: the week's lowest price to its highest.
+const chartRangeOf = (week) => {
+  const closes = [week[0].from, ...week.map((past) => past.to)]
+
+  return Math.max(...closes) - Math.min(...closes)
+}
+
+// The week's days by a kind's measure, biggest first, when the first is clear of the rest: in
+// percent, in dollars, and to the eye on the chart drawn.
+const chartRankOf = (pet, kind) => {
+  const week = chartWeekOf(pet)
+  if (!week) return null
+
+  const { sizeOf, stepOf } = CHART_KINDS[kind]
+  const [top, ...rest] = week.toSorted((a, b) => sizeOf(b) - sizeOf(a))
+  const range = chartRangeOf(week)
+  const isSized = sizeOf(top) >= CHART_MOVE_FROM && sizeOf(top) <= CHART_MOVE_UP_TO
+  const isSeen = stepOf(top) >= CHART_STEP_SHARE * range
+  const isClearOf = (other) => {
+    return sizeOf(top) >= CHART_CLEAR_BY * sizeOf(other) &&
+      stepOf(top) >= CHART_CLEAR_BY * stepOf(other) &&
+      stepOf(top) - stepOf(other) >= CHART_GAP_SHARE * range
+  }
+
+  return isSized && isSeen && rest.every(isClearOf) ? { week, top, rest } : null
+}
+
+const chartDayOf = (past) => ({
+  key: past.day,
+  label: dateOf(past),
+  change: change(shownChange(past.change))
+})
+
+// "Tap the day it fell the most": the answer is the day, read off the line.
+const chartMaker = ({ words, kind }) => (pets, day, { rng }) => {
+  const [pet] = ownPetsOf(pets, (one) => chartRankOf(one, kind) !== null, rng)
+  if (!pet) return null
+
+  const { week, top, rest } = chartRankOf(pet, kind)
+  const { sizeOf } = CHART_KINDS[kind]
+  const next = rest.find((past) => sizeOf(past) >= 1) ?? null
+  const numbers = {
+    name: nameOf(pet),
+    days: CHART_DAYS,
+    date: dateOf(top),
+    change: change(shownChange(top.change)),
+    size: percent(Math.abs(shownChange(top.change))),
+    next: next && { date: dateOf(next), change: change(shownChange(next.change)) }
+  }
+
+  return chartQuestion({
+    prompt: words.prompt(numbers),
+    voice: words.voice(numbers),
+    pet,
+    closes: [week[0].from, ...week.map((past) => past.to)],
+    days: week.map(chartDayOf),
+    answer: top.day,
+    why: words.why(numbers),
+    fact: { rule: 'chartDay', kind, mint: pet.address, day: top.day, past: true }
+  })
+}
+
+// The first lesson a new player meets. Its card shows the teacher's day, and a coin that lost
+// nearly everything overnight ("-100% in 24 hours") is a poor first example of an ordinary day,
+// so such a pet teaches only when no other can.
+const MOOD_TEACHER_MOVE_UP_TO = 60
+
+const hasOrdinaryDay = (pet) => {
+  return Math.abs(numberOf(pet, 'change24h') ?? 0) <= MOOD_TEACHER_MOVE_UP_TO
+}
+
+const moodTeacher = (pets, examples = EXAMPLE_PETS) => {
+  const ordinary = teacherBy('move24h', 'most', both(isLive, hasOrdinaryDay))
+
+  return ordinary(pets, []) ?? teacherBy('move24h', 'most')(pets, examples)
+}
+
 const MOOD_LESSON = {
   key: 'mood',
-  unit: 2,
+  unit: 1,
   words: MOOD,
   card: ['change24h', 'move24h'],
-  teacher: teacherBy('move24h', 'most'),
+  teacher: moodTeacher,
   idea: (pet) => MOOD.idea({ name: nameOf(pet), change: change(numberOf(pet, 'change24h')) }),
   makers: {
     didBetter: orPastDay(pickMaker({
@@ -650,7 +764,15 @@ const MOOD_LESSON = {
         return MOOD.guessMove.why({ name: nameOf(pet), ...movePrices(pet), change: change(value) })
       }
     }),
-    bigCoin: bigCoinMaker
+    bigCoin: bigCoinMaker,
+    chartBest: chartMaker({ words: MOOD.chartBest, kind: 'rise' }),
+    faceOrder: orderMaker({
+      metric: 'change24h',
+      words: MOOD.faceOrder,
+      lineOf: lineOfFace,
+      lookOf: faceRank,
+      isUsable: both(isDrawnLive, hasMoved)
+    })
   }
 }
 
@@ -766,7 +888,7 @@ const poolTurnsMaker = (pets, day, { rng }) => {
 
 const ENERGY_LESSON = {
   key: 'energy',
-  unit: 2,
+  unit: 1,
   words: ENERGY,
   card: ['energy'],
   teacher: teacherBy('energy', 'most', both(isLive, usualDayText)),
@@ -929,7 +1051,7 @@ const capTimesMaker = (pets, day, { rng }) => {
 
 const SIZE_LESSON = {
   key: 'size',
-  unit: 2,
+  unit: 1,
   words: SIZE,
   card: ['marketCap'],
   teacher: teacherBy('marketCap', 'least'),
@@ -938,6 +1060,7 @@ const SIZE_LESSON = {
     whatCap: conceptMaker({ words: SIZE.whatCap, answer: 'cap' }),
     toADollar: conceptMaker({ words: SIZE.toADollar, answer: 'cap' }),
     sameRise: conceptMaker({ words: SIZE.sameRise, answer: 'big' }),
+    supply: conceptMaker({ words: SIZE.supply, answer: 'halves' }),
     bigger: pickMaker({
       metric: 'marketCap',
       best: 'most',
@@ -953,6 +1076,13 @@ const SIZE_LESSON = {
       isUsable: isSized,
       noteOf: sizeNote,
       lineOf: capLine(SIZE.smaller)
+    }),
+    capOrder: orderMaker({
+      metric: 'marketCap',
+      words: SIZE.capOrder,
+      isUsable: isSized,
+      noteOf: (pet) => SIZE.capOrder.note({ cap: usd(sizeCapOf(pet)) }),
+      lineOf: capLine(SIZE.capOrder)
     }),
     overBillion: lineMaker({
       metric: 'marketCap',
@@ -1587,7 +1717,7 @@ const coinsGotMaker = (pets, day, { rng }) => {
 
 const AVERAGE_LESSON = {
   key: 'average',
-  unit: 1,
+  unit: 2,
   words: AVERAGE,
   card: ['price'],
   teacher: teacherBy('price', 'most', both(isLive, (pet) => Boolean(pet.holding))),
@@ -1885,7 +2015,7 @@ const dipsHealthOf = (pet, hidesHealth) => {
 
 const DIPS_LESSON = {
   key: 'dips',
-  unit: 1,
+  unit: 2,
   words: DIPS,
   card: ['change24h', 'move24h', 'health'],
   teacher: dipsTeacher,
@@ -1906,6 +2036,7 @@ const DIPS_LESSON = {
     }), pastWorstPick({ words: DIPS.pastFellMore, rule: 'least', metric: 'worstDay' })),
     planOnDip: conceptMaker({ words: DIPS.planOnDip, answer: 'buys' }),
     dipOrDrain: conceptMaker({ words: DIPS.dipOrDrain, answer: 'drain' }),
+    chartWorst: chartMaker({ words: DIPS.chartWorst, kind: 'fall' }),
     moreCoins: orPastDay(moreCoinsMaker, pastMoreCoinsMaker),
     keepsFalling: keepsFallingMaker
   }
@@ -2151,7 +2282,7 @@ const pickPlanMaker = (pets, day, { rng }) => {
 
 const PLANS_LESSON = {
   key: 'plans',
-  unit: 1,
+  unit: 2,
   words: PLANS,
   card: ['change24h', 'move24h'],
   teacher: teacherBy('move24h', 'most'),
@@ -3168,6 +3299,7 @@ const SWINGS_LESSON = {
   teacher: teacherBy('move24h', 'most'),
   idea: (pet) => SWINGS.idea({ name: nameOf(pet), change: change(numberOf(pet, 'change24h')) }),
   makers: {
+    chartSwing: chartMaker({ words: SWINGS.chartSwing, kind: 'swing' }),
     afterSwing: afterSwingMaker,
     swungMore: pickMaker({
       metric: 'move24h',
@@ -4429,6 +4561,7 @@ const STABLECOINS_LESSON = {
   makers: {
     whatFor: conceptMaker({ words: STABLECOINS.whatFor, answer: 'still' }),
     pegMeans: conceptMaker({ words: STABLECOINS.pegMeans, answer: 'aims' }),
+    stockToken: conceptMaker({ words: STABLECOINS.stockToken, answer: 'drifts' }),
     othersStillMove: othersStillMoveMaker,
     slipSign: slipSignMaker,
     worthAt: worthAtMaker,
@@ -4598,14 +4731,14 @@ const TIME_LESSON = {
   }
 }
 
-// The path, in order. Buying on a plan is the heart of the game, so it comes first.
+// The path, in order. Reading a pet comes first: it is what a new player looks at.
 export const LESSONS = [
-  AVERAGE_LESSON,
-  DIPS_LESSON,
-  PLANS_LESSON,
   MOOD_LESSON,
   ENERGY_LESSON,
   SIZE_LESSON,
+  AVERAGE_LESSON,
+  PLANS_LESSON,
+  DIPS_LESSON,
   POOLS_LESSON,
   HOLDERS_LESSON,
   KEYS_LESSON,
@@ -4960,6 +5093,10 @@ const isTruthTooMany = (chosen) => (question) => {
 
 const isGuess = (question) => question.type === 'guess'
 
+const isChart = (question) => question.type === 'chart'
+
+const isOrder = (question) => question.type === 'order'
+
 // A round asks at most this many sums, never two of one kind (SUM_KINDS).
 const SUMS_AT_MOST = 2
 
@@ -5018,6 +5155,10 @@ const ideaFirst = (questions) => {
  */
 export const questionKindOf = (question) => (question.worked ? 'worked' : question.type)
 
+// The kinds whose miss already shows the whole answer on the same pets or the same chart:
+// asked again as they were, they would only be copied.
+const SHOWN_ON_A_MISS = ['pick', 'order', 'chart']
+
 const typeCount = (questions) => new Set(questions.map(questionKindOf)).size
 
 // A slider, or the worked sum that took a slider's place.
@@ -5025,12 +5166,13 @@ const isGuessLike = (question) => isGuess(question) || question.worked === true
 
 /**
  * The questions of one round: an idea question first, then the lesson's `always` makers, then a
- * guess the day's rounds have not asked, since seeing the real mark teaches most, then one more
- * sum, then new types, then any. At most one true or false, at most SUMS_AT_MOST sums and never
- * two of one kind, never two of one idea (SAME_IDEAS), at least two types, and no question that
- * leaks into another (isLeak): such a maker is built again about other pets (`remake`), else
- * left out. Makers in `seen` (asked earlier the same day, or right the day before) come after
- * all the others, and makers in `last` (they would repeat the round before) after those.
+ * chart, an order and a guess the day's rounds have not asked (seeing the real mark teaches
+ * most), then one more sum, then new types, then any. At most one true or false, at most
+ * SUMS_AT_MOST sums and never two of one kind, never two of one idea (SAME_IDEAS), at least
+ * two types, and no question that leaks into another (isLeak): such a maker is built again
+ * about other pets (`remake`), else left out. Makers in `seen` (asked earlier the same day, or
+ * right the day before) come after all the others, and makers in `last` (they would repeat the
+ * round before) after those.
  */
 const mixOf = ({ questions, count, seen, always, remake, last = new Set() }) => {
   const chosen = []
@@ -5096,6 +5238,11 @@ const mixOf = ({ questions, count, seen, always, remake, last = new Set() }) => 
 
   openers.find(take)
   takeAll(isAlways)
+
+  // A chart and an order the day has not asked: reading a line and putting pets in order are
+  // the kinds a round has least of, and only a few lessons can ask one.
+  questions.filter(both(isChart, isFresh)).find(take)
+  questions.filter(both(isOrder, isFresh)).find(take)
 
   // A guess the round asked before is no surer a pick than any other question: it would take a
   // sum's place every replay.
@@ -5194,7 +5341,7 @@ const isSafeAboutTeacher = (lesson, cardNumbers) => (question) => {
 // round starts over. Each question carries its `retry`.
 // Practice asks the harder kinds first: a guess or a sum before a pick, a pick before true or
 // false.
-const HARDNESS = { guess: 3, worked: 3, choice: 2, pick: 1, truth: 0 }
+const HARDNESS = { guess: 3, worked: 3, chart: 2, order: 2, choice: 2, pick: 1, truth: 0 }
 
 const hardnessOf = (question) => HARDNESS[questionKindOf(question)] ?? 0
 
@@ -5289,10 +5436,11 @@ const roundOf = (settings) => (earlier, round) => {
   const withRetry = retryOf({ remake, chosen: mixed, resting, rng })
 
   // A pick with no other pets to ask about would come back as the same pets in another order
-  // (a tester): it shows its answer on the first miss instead (`reveal`).
+  // (a tester): it shows its answer on the first miss instead (`reveal`). The same for an order,
+  // and for a chart when no other coin has a clear week.
   const withItsRetry = (question) => {
     const retry = withRetry(question)
-    const isSamePick = retry.same === true && questionKindOf(question) === 'pick'
+    const isSamePick = retry.same === true && SHOWN_ON_A_MISS.includes(questionKindOf(question))
 
     return isSamePick
       ? { ...question, retry: null, reveal: true }
@@ -5619,11 +5767,12 @@ export const quizOf = (doneKeys, pets, day, round = 0, history = {}) => {
 }
 
 // A pet asks about itself, and mostly in a kind a player gets right by looking at it or by a
-// small sum: a choice, then true or false. A worked-out sum or a guess some days. A pick is
-// about several pets, so a pet never asks one. Nor does it ask a question that hides the pet:
-// the pet asking is on the screen. These are kinds (questionKindOf).
-const PET_QUESTION_TYPES = ['choice', 'truth', 'guess', 'worked']
-const PET_GUESS_TYPES = ['guess', 'worked', 'choice', 'truth']
+// small sum: a choice, then its own week as a chart, then true or false. A worked-out sum or a
+// guess some days. A pick is about several pets, so a pet never asks one. Nor does it ask a
+// question that hides the pet: the pet asking is on the screen. These are kinds
+// (questionKindOf).
+const PET_QUESTION_TYPES = ['choice', 'chart', 'truth', 'guess', 'worked']
+const PET_GUESS_TYPES = ['guess', 'worked', 'chart', 'choice', 'truth']
 
 // About 1 day in 3 a pet that can asks a guess first.
 const PET_GUESS_SHARE = 1 / 3

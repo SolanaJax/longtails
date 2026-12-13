@@ -10,9 +10,10 @@ import {
   useSyncExternalStore
 } from 'react'
 import { skyBackground } from '@/app/components/habitat/Sky'
-import { PetArt } from '@/app/components/pet/PetArt'
+import { stepAt, stopSteps } from '@/app/components/pet/sprite/drive'
+import { Runner } from '@/app/components/run/Runner'
 import { PixelArt } from '@/app/components/world/PixelArt'
-import { Backdrop, CLOUDS_SIZE, HILLS_SIZE, PARALLAX } from '@/app/components/run/Backdrop'
+import { Backdrop, panTrail } from '@/app/components/run/Backdrop'
 import { ChartStrip, stripYOf } from '@/app/components/run/ChartStrip'
 import {
   bump,
@@ -72,9 +73,9 @@ const ACROSS = 90
 // Floating down a long drop, the camera looks this far ahead of the pet, in grid pixels.
 const FALL_LOOK = 30
 
-// The pet's picture is 32 grid pixels square with its feet on row 30.
-const SCENE = 32
-const FEET_ROW = 30
+// The pet's picture is 24 cells square. The ground is just below row 21.
+const SCENE = 24
+const FEET_ROW = 22
 
 const MIN_PX = 2
 const MAX_PX = 4
@@ -94,31 +95,11 @@ const CRASH_BELOW = -24
 // A spring throws faster than the camera eases: past this many grid pixels over its room the
 // camera keeps up at once.
 const UP_SLACK = 4
-const SQUASH_EASE = 12
-const TILT_EASE = 14
-const BOB_RATE = 7
 const REACT_MS = 700
 const END_PAUSE_MS = 700
 
-// The pet leans into the run, tilts back as it takes off and forward as it comes down, in
-// degrees.
-const TILTS = [
-  { isMatch: (state) => state.still > 0, angle: 0 },
-  { isMatch: (state) => state.grounded, angle: 5 },
-  { isMatch: (state) => state.vy > 0, angle: -9 },
-  { isMatch: () => true, angle: 4 }
-]
-
 // A puff of dust behind the feet every this many grid pixels of running.
 const KICK_EVERY = 11
-
-// The far hills stand a little above the ground line. Up a climb they fall away below; down a
-// fall they rise no further than this, in grid pixels, so they never fill the sky.
-const HILLS_SINK = -4
-const HILLS_MOST_UP = 6
-
-// The clouds drift this many grid pixels a second on their own.
-const CLOUD_DRIFT = 2
 
 // Speed lines from this pace on: a pet with lots of energy.
 const FAST = 1.15
@@ -183,7 +164,6 @@ const snapOf = () => {
   return (value) => Math.round(value * ratio) / ratio
 }
 
-const tiltOf = (state) => TILTS.find((row) => row.isMatch(state)).angle
 
 // "SOL today: +9.1%", and "SOL: +9.1%" when the box is narrow.
 const ChangeLine = ({ symbol, change }) => {
@@ -258,8 +238,6 @@ const newEngine = (level) => {
     camY: state.y,
     camTarget: state.y,
     camStart: state.y,
-    squash: 0,
-    tilt: 0,
     lastKick: state.x,
     screen: { left: 0, top: 0, petLeft: 0, petTop: 0 },
     treatEls: [],
@@ -305,7 +283,7 @@ const pipPxOf = (px) => Math.max(2, Math.min(3, px - 1))
 const JumpPips = ({ px, pipsRef }) => (
   <div
     className='pointer-events-none absolute left-1/2'
-    style={{ top: -px * 4, transform: 'translateX(-50%)' }}
+    style={{ bottom: `calc(100% + ${ px * 5 }px)`, transform: 'translateX(-50%)' }}
     aria-hidden='true'
   >
     <div ref={pipsRef} className='flex' style={{ gap: px }}>
@@ -355,20 +333,19 @@ const SpeedLines = ({ px }) => (
 // The ground's colours, which follow the theme, and what the walk hides or moves with CSS.
 const RUN_CSS = `
 .lt-run {
-  --run-dirt: #c99a6b;
-  --run-dirt-deep: #8c6340;
-  --run-speck: #ae7f53;
-  --run-stone: #e0c09a;
-  --run-stone-light: #f3dfc3;
+  --run-up: #007452;
+  --run-down: #b41d46;
+  --run-flat: #413640;
+  --run-rim: #fff5a9;
+  --run-sod: #91bf47;
+  --run-dirt: #915131;
+  --run-dirt-deep: #512c30;
   --run-pit: #3b2b30;
 }
 @media (prefers-color-scheme: dark) {
   .lt-run {
-    --run-dirt: #5e4534;
-    --run-dirt-deep: #3c2b20;
-    --run-speck: #4e392b;
-    --run-stone: #77604d;
-    --run-stone-light: #8f7862;
+    --run-dirt: #281937;
+    --run-dirt-deep: #171427;
     --run-pit: #0f0b12;
   }
 }
@@ -466,15 +443,13 @@ export const ChartRun = (props) => {
   const worldFxRef = useRef(null)
   const petRef = useRef(null)
   const tumbleRef = useRef(null)
-  const squashRef = useRef(null)
   const streakRef = useRef(null)
   const fxRef = useRef(null)
   const dotRef = useRef(null)
   const clipRef = useRef(null)
   const counterRef = useRef(null)
   const iconRef = useRef(null)
-  const hillsRef = useRef(null)
-  const cloudsRef = useRef(null)
+  const scene = useRef(null)
   const parachuteRef = useRef(null)
   const pipsRef = useRef(null)
   const doneRef = useRef(null)
@@ -497,21 +472,9 @@ export const ChartRun = (props) => {
   const change = level.summary.change
   const lineColour = lineColourOf(level.summary)
 
-  // The far hills and the clouds slide by slower than the ground, and less up and down.
-  const placeBackdrop = (game, x, line, snap) => {
-    const rise = (game.camY - game.camStart) * px
-    const hillsTile = HILLS_SIZE.width * px
-    const cloudsTile = CLOUDS_SIZE.width * px
-    const hillsLeft = snap(-((x * px * PARALLAX.hills) % hillsTile))
-    const sink = Math.max(-HILLS_MOST_UP * px, rise * PARALLAX.hills)
-    const hillsTop = snap(line - (HILLS_SIZE.height - HILLS_SINK) * px + sink)
-    const drift = (x * PARALLAX.clouds + game.state.time * CLOUD_DRIFT) * px
-    const cloudsLeft = snap(-(drift % cloudsTile))
-    const cloudsTop = snap(rise * PARALLAX.clouds)
-
-    hillsRef.current.style.transform = `translate3d(${ hillsLeft }px, ${ hillsTop }px, 0)`
-    cloudsRef.current.style.transform = `translate3d(${ cloudsLeft }px, ${ cloudsTop }px, 0)`
-  }
+  const width = size?.width ?? 400
+  const horizon = Math.round((size?.height ?? 600) * GROUND_AT)
+  const tile = Math.max(width, 264 * px)
 
   // Puts the world, the pet and the chart dot where the game says, between the last two steps.
   const place = useEffectEvent((share, seconds) => {
@@ -538,22 +501,29 @@ export const ChartRun = (props) => {
     const anchorX = size.width * PET_AT
     const left = snap(anchorX - x * px)
     const top = snap(line + game.camY * px)
-    const running = now.grounded && now.still <= 0 && phase === 'run' && !lessMotion
-    const bob = running ? (Math.floor(now.time * BOB_RATE) % 2) * px : 0
-    const petTop = snap(line - (y - game.camY) * px - FEET_ROW * px - bob)
+    const moving = phase === 'run' && !paused && !now.done && !lessMotion && now.still <= 0
+    const running = moving && now.grounded
+    const petTop = snap(line - (y - game.camY) * px - FEET_ROW * px)
     const petLeft = snap(anchorX - SCENE / 2 * px)
 
     game.screen = { left, top, petLeft, petTop }
     worldRef.current.style.transform = `translate3d(${ left }px, ${ top }px, 0)`
     petRef.current.style.transform = `translate3d(${ petLeft }px, ${ petTop }px, 0)`
 
-    game.squash *= Math.exp(-seconds * SQUASH_EASE)
-    game.tilt += ((lessMotion ? 0 : tiltOf(now)) - game.tilt) * easeOf(seconds, TILT_EASE)
+    const jumping = performance.now() < game.launchUntil ? 'takeoff' : 'air'
+    const planted = performance.now() < game.landUntil ? 'land' : 'run'
+    const gait = moving ? (running ? planted : jumping) : null
+    if (gait) {
+      if (game.gait !== gait) game.gaitClock = 0
+      else game.gaitClock += Math.min(0.08, seconds)
 
-    const squash = lessMotion ? 0 : game.squash
-    const scale = `scale(${ 1 - squash * 0.12 }, ${ 1 + squash * 0.15 })`
+      const frame = Math.floor(game.gaitClock * 10)
+      stepAt(petRef.current, frame, false, gait)
+    } else if (petRef.current.dataset.gait) {
+      stopSteps(petRef.current)
+    }
+    game.gait = gait
 
-    squashRef.current.style.transform = `rotate(${ game.tilt }deg) ${ scale }`
     if (parachuteRef.current) parachuteRef.current.style.display = now.floating ? '' : 'none'
 
     if (running && now.x - game.lastKick > KICK_EVERY) {
@@ -561,7 +531,8 @@ export const ChartRun = (props) => {
       game.lastKick = now.x
     }
 
-    placeBackdrop(game, x, line, snap)
+    const rise = (game.camY - game.camStart) * px
+    panTrail(scene.current, tile, width, lessMotion ? 0 : x * px, lessMotion ? 0 : rise)
 
     const progress = progressOf(level, x)
 
@@ -730,6 +701,7 @@ export const ChartRun = (props) => {
     const perfect = !stroll && got === level.total && realTreats === level.realTotal
 
     const result = {
+      active: !stroll && !autoplay && game.presses > 0,
       treats: stroll ? 0 : treatsOf(game.state),
       bonus: stroll ? 0 : game.state.bonus,
       streak: stroll ? 0 : bestStreak,
@@ -761,12 +733,11 @@ export const ChartRun = (props) => {
 
   const HANDLERS = {
     jump: (game) => {
+      game.launchUntil = performance.now() + 110
       play('jump')
-      game.squash = 1
     },
     spring: (game, event) => {
       play('jump')
-      game.squash = event.high ? 2 : 1.6
 
       const element = game.springEls[event.index]
 
@@ -776,11 +747,11 @@ export const ChartRun = (props) => {
       }
     },
     land: (game, event) => {
+      game.landUntil = performance.now() + 110
       const strength = Math.min(1, event.speed / 220)
 
       if (event.speed > 40) play('land')
-      game.squash = -strength
-      if (event.speed > 90 && !lessMotion) {
+      if (event.speed > 40 && !lessMotion) {
         dustAt(worldFxRef.current, { x: game.state.x, y: game.state.y, px, strength })
       }
     },
@@ -829,7 +800,7 @@ export const ChartRun = (props) => {
   // Before the start and on every resize: put everything in place.
   useEffect(() => {
     place(1, 0)
-  }, [size, px, level, phase])
+  }, [size, px, level, phase, paused, lessMotion])
 
   // The loop: fixed steps of game time, drawn every frame between the last two steps.
   useEffect(() => {
@@ -881,7 +852,6 @@ export const ChartRun = (props) => {
 
     const botKind = walkAlone ? 'stroll' : autoplay
 
-    game.squash = 1
     game.bot = BOTS[botKind]?.(level) ?? null
     document.activeElement?.blur?.()
     setStroll(walkAlone)
@@ -977,6 +947,10 @@ export const ChartRun = (props) => {
     }
   }, [])
 
+  const awake = state?.conditions?.includes('asleep')
+    ? { ...state, conditions: state.conditions.filter((name) => name !== 'asleep') }
+    : state
+
   const petSize = SCENE * px
 
   // Clip, not hidden: a hidden box can still be scrolled by focus or scrollIntoView, which
@@ -1002,9 +976,10 @@ export const ChartRun = (props) => {
       <Backdrop
         kind={sky}
         px={px}
-        hillsRef={hillsRef}
-        cloudsRef={cloudsRef}
-        cloudsTop={HUD_SPACE + px * 6}
+        scene={scene}
+        line={horizon}
+        tile={tile}
+        width={width}
       />
       <div ref={stageRef} className='absolute inset-0'>
         <div ref={worldRef} className='absolute left-0 top-0' style={{ willChange: 'transform' }}>
@@ -1021,16 +996,12 @@ export const ChartRun = (props) => {
           <Parachute px={px} parachuteRef={parachuteRef} />
           {!stroll && <JumpPips px={px} pipsRef={pipsRef} />}
           <div ref={tumbleRef} style={{ transformOrigin: '50% 60%' }}>
-            <div ref={squashRef} style={{ transformOrigin: `50% ${ FEET_ROW / SCENE * 100 }%` }}>
-              <PetArt
-                state={state}
-                size={petSize}
-                reacting={reacting}
-                reactionKey={treats}
-                wear={wear}
-                withStyles={false}
-              />
-            </div>
+            <Runner
+              state={awake}
+              size={petSize}
+              reacting={reacting}
+              wear={wear}
+            />
           </div>
           <span
             ref={streakRef}

@@ -8,11 +8,12 @@ import { tempoOf } from '@/app/components/pet/lib/looks'
 import { hashString } from '@/app/components/pet/lib/random'
 import { poseOf } from '@/app/components/pet/lib/pose'
 import { eggSceneOf } from '@/app/components/pet/pixel/egg'
-import { pathsOf } from '@/app/components/pet/pixel/grid'
+import { outlined, pathsOf } from '@/app/components/pet/pixel/grid'
 import { pixelLookOf } from '@/app/components/pet/pixel/look'
 import { classicFrameOf, frameOf } from '@/app/components/pet/pixel/scale'
 import { accentTonesOf, sceneOf, tonesOf } from '@/app/components/pet/pixel/scene'
 import { GHOST_TONES, paletteOf, SHARED } from '@/app/components/pet/pixel/tone'
+import { Stride } from '@/app/components/pet/Stride'
 import { PET_CSS } from '@/app/components/pet/styles'
 import { wornLook } from '@/app/components/pet/wear'
 
@@ -91,7 +92,7 @@ const withHat = (creature, hat) => {
 
 // The plain pet's ears, tail and marking come from the token's seed, unless it is a well-known
 // coin with parts of its own.
-const plainFor = (pet, look) => plainCreatureOf({
+const partsOf = (pet, look) => ({
   ...plainPartsOf(pet.seed ?? pet.address ?? 0),
   ...look.famous?.parts
 })
@@ -100,7 +101,7 @@ const plainFor = (pet, look) => plainCreatureOf({
 // animal. Every other pet is drawn by the pixel scene.
 const HERO_CREATURES = new Map([
   ['dog', (pet, look) => withHat(DOG, look.famous?.hat)],
-  [null, plainFor]
+  [null, (pet, look) => plainCreatureOf(partsOf(pet, look))]
 ])
 
 const creatureOf = (look, pet) => HERO_CREATURES.get(look.species)?.(pet, look) ?? null
@@ -136,7 +137,8 @@ const heroColoursFor = (pose, pet, look) => {
     : colours
 }
 
-const classesFor = (pose, size) => [
+const classesFor = (pose, size, creature) => [
+  creature && 'lt-hero',
   'lt-pet',
   `lt-${ pose.stage }`,
   `lt-mood-${ pose.mood }`,
@@ -191,7 +193,57 @@ const EggView = ({ pose, look, colourOf }) => {
   )
 }
 
-const PetView = ({ pose, look, colourOf, reactionKey }) => {
+// The 32-column hero face must fit the front 25 columns in a turn. Sample gaps
+// between features so the eyes, nose and mouth keep their original pixel widths.
+const CHEEK_GAPS = new Set([3, 7, 12, 19, 23, 26, 28])
+const HERO_COLUMNS = Array.from({ length: 32 }, (_, x) => x).filter((x) => !CHEEK_GAPS.has(x))
+
+const turnHeroPixel = ([x, y, tone]) => {
+  const column = HERO_COLUMNS.indexOf(x)
+
+  return column < 0 ? [] : [[column + 7, y, tone]]
+}
+
+const roundChin = (cells, body, chin) => {
+  const inside = ([x, y]) => {
+    const row = chin - y
+    if (row > 2) return true
+
+    const inset = [4, 2, 1][row] ?? body.width
+
+    return Math.abs(x - body.middle) <= Math.floor(body.width / 2) - inset
+  }
+
+  const cheeks = cells.filter(inside)
+  const skin = cheeks.filter(([, , tone]) => tone !== 'line')
+  const cap = outlined(skin).filter(([, y]) => y >= chin - 2)
+
+  return [...cheeks.filter(([, y]) => y < chin - 2), ...cap]
+}
+
+const turnedCells = ({ key, cells }, body) => {
+  if (!body) return cells.flatMap(turnHeroPixel)
+
+  const chin = body.bottom - 3
+  const pixels = key === 'upper' ? roundChin(cells, body, chin) : cells
+
+  return pixels.map(([x, y, tone]) => [x + 20 - body.middle, y + 18 - chin, tone])
+}
+
+const TurnedHead = ({ scene, colourOf }) => {
+  const head = scene.body ? scene.upper : headLayersOf(scene)
+
+  return head.map((layer) => {
+    if (layer.key.startsWith('paw') || layer.hidden) return null
+
+    const className = layer.key === 'ears' ? 'lt-flap' : undefined
+    const view = { className, cells: turnedCells(layer, scene.body) }
+
+    return <Layer key={layer.key} layer={view} colourOf={colourOf} />
+  })
+}
+
+const PetView = ({ pose, look, colourOf, reactionKey, travel }) => {
   const scene = sceneOf({ pose, look, reactionKey })
 
   return (
@@ -200,7 +252,7 @@ const PetView = ({ pose, look, colourOf, reactionKey }) => {
       <Layers layers={scene.back} colourOf={colourOf} />
       <g className='lt-jitter'>
         <g
-          key={pose.eating?.key ?? 'still'}
+          key={pose.eating?.key ?? (pose.reacting ? reactionKey : 'still')}
           className='lt-root'
           opacity={pose.ghost ? GHOST_OPACITY : undefined}
         >
@@ -211,9 +263,20 @@ const PetView = ({ pose, look, colourOf, reactionKey }) => {
           </g>
           <Layers layers={scene.eating} colourOf={colourOf} />
         </g>
+        {travel && (
+          <Stride
+            pose={pose}
+            look={look}
+            body={scene.body}
+            colourOf={colourOf}
+            head={<TurnedHead scene={scene} colourOf={colourOf} />}
+          />
+        )}
         <Layers layers={scene.front} colourOf={colourOf} />
       </g>
-      <Layers layers={scene.floor} colourOf={colourOf} />
+      <g className='lt-floor'>
+        <Layers layers={scene.floor} colourOf={colourOf} />
+      </g>
       <Layers layers={scene.hearts} colourOf={colourOf} />
     </>
   )
@@ -223,9 +286,10 @@ const isPicture = (url) => typeof url === 'string' && /^(https:|data:image\/)/.t
 
 // Whatever shows on the coin is trimmed to the coin's pixel shape. The id comes from the pet
 // and the shape, so the same pet drawn twice on a page shares one working clip.
-const CoinWindow = ({ coin, pet, children }) => {
+const CoinWindow = ({ coin, pet, children, side }) => {
   const [{ d }] = pathsOf(coin.cells, () => 'coin')
-  const id = `lt-coin-${ hashString(`${ pet.address }:${ pet.seed }:${ d }`) }`
+  const face = side ? 'profile' : 'coin'
+  const id = `lt-${ face }-${ hashString(`${ pet.address }:${ pet.seed }:${ d }`) }`
 
   return (
     <>
@@ -264,13 +328,13 @@ const CoinPicture = ({ coin, picture, ghost }) => (
   />
 )
 
-const CoinFace = ({ coin, picture, pet, ghost }) => {
+const CoinFace = ({ coin, picture, pet, ghost, side }) => {
   const hasCoin = Boolean(coin) && coin.cells.length > 0
   if (!hasCoin) return null
   if (!coin.logo && !picture) return null
 
   return (
-    <CoinWindow coin={coin} pet={pet}>
+    <CoinWindow coin={coin} pet={pet} side={side}>
       {coin.logo
         ? <CoinLogo coin={coin} />
         : <CoinPicture coin={coin} picture={picture} ghost={ghost} />}
@@ -278,8 +342,65 @@ const CoinFace = ({ coin, picture, pet, ghost }) => {
   )
 }
 
-// A hand-drawn creature: the same layers in the same order, plus the egg's wobble.
-const HeroView = ({ creature, pose, pet, look, colourOf, reactionKey }) => {
+// Keep the still drawing intact. Only the six outer columns are clear of the face.
+const headLayersOf = ({ form, upper }) => {
+  if (form !== 'sitting' && form !== 'kid') return upper
+
+  const [head, ...rest] = upper
+  const side = ([x]) => x < 6 || x > 25
+  const ears = head.cells.filter(side)
+
+  return [
+    { ...head, cells: head.cells.filter((cell) => !side(cell)) },
+    { key: 'ears', className: 'lt-ears', cells: ears },
+    ...rest
+  ]
+}
+
+const Highlights = ({ pose, scene, drop }) => {
+  if (['egg', 'ghost', 'back'].includes(scene.form)) return null
+
+  const pleased = scene.face === 'ecstatic' && !pose.asleep
+  if (pose.eating || pleased) {
+    return (
+      <g className={pose.eating ? 'lt-yum' : 'lt-twinkle'}>
+        <path fill='#995128' d='M3 16h1v2h2v1H4v2H3v-2H1v-1h2zM26 3h1v1h1v1h-1v1h-1V5h-1V4h1z' />
+        <path fill='#ffe46b' d='M3 15h1v2h2v1H4v2H3v-2H1v-1h2zM26 2h1v1h1v1h-1v1h-1V4h-1V3h1z' />
+      </g>
+    )
+  }
+  if (scene.face !== 'sad' || pose.asleep || pose.stage === 'baby') return null
+
+  return (
+    <path
+      className='lt-tear'
+      fill='#49bff9'
+      d={scene.form === 'kid' && drop ? 'M10 19h1v2H9v-1h1z' : 'M10 16h1v2H9v-1h1z'}
+    />
+  )
+}
+
+const Badge = ({ coin, pet, picture, logo }) => {
+  if (!coin?.cells.length) return null
+
+  const cells = coin.cells.map(([x, y]) => {
+    const digit = logo?.size === coin.size ? logo.rows[y - coin.y]?.[x - coin.x] : null
+
+    return [x, y, logo?.colours[digit] ?? SHARED.cream]
+  })
+
+  return (
+    <g className='lt-badge'>
+      <path fill={SHARED.ink} d='M9 12h6v2h2v7h-2v2H8v-2H6v-7h3z' />
+      <g transform={`translate(${ 7 - coin.x } ${ 13 - coin.y })`}>
+        <Layer layer={{ cells }} colourOf={sameColour} />
+        <CoinFace coin={coin} picture={picture} pet={pet} side />
+      </g>
+    </g>
+  )
+}
+
+const HeroView = ({ creature, pose, pet, look, colourOf, reactionKey, travel }) => {
   const picture = !look.logo && isPicture(pet.imageUrl) ? pet.imageUrl : null
 
   const scene = heroSceneOf({
@@ -296,11 +417,14 @@ const HeroView = ({ creature, pose, pet, look, colourOf, reactionKey }) => {
     <>
       <Layer layer={scene.lower} colourOf={colourOf} />
       <CoinFace coin={scene.coin} picture={picture} pet={pet} ghost={pose.ghost} />
-      <Layers layers={scene.tail} colourOf={colourOf} />
+      <g className={scene.tail.length === 1 ? 'lt-rest-tail' : undefined}>
+        <Layers layers={scene.tail} colourOf={colourOf} />
+      </g>
       <g className='lt-upper'>
-        <Layers layers={scene.upper} colourOf={colourOf} />
+        <Layers layers={headLayersOf(scene)} colourOf={colourOf} />
       </g>
       <Layers layers={scene.eating} colourOf={colourOf} />
+      <Highlights pose={pose} scene={scene} drop={creature.kidDrop} />
     </>
   )
 
@@ -308,7 +432,7 @@ const HeroView = ({ creature, pose, pet, look, colourOf, reactionKey }) => {
     ? <g className='lt-wobble'>{body}</g>
     : (
       <g
-        key={pose.eating?.key ?? 'still'}
+        key={pose.eating?.key ?? (pose.reacting ? reactionKey : 'still')}
         className='lt-root'
         opacity={pose.ghost ? GHOST_OPACITY : undefined}
       >
@@ -319,8 +443,23 @@ const HeroView = ({ creature, pose, pet, look, colourOf, reactionKey }) => {
   return (
     <>
       <Layer layer={scene.shadow} colourOf={colourOf} opacity={SHADOW_OPACITY} />
-      <g className='lt-jitter'>{moving}</g>
-      <Layers layers={scene.floor} colourOf={colourOf} />
+      <g className='lt-jitter'>
+        {moving}
+        {travel && (
+          <Stride
+            pose={pose}
+            look={look}
+            colourOf={colourOf}
+            head={<TurnedHead scene={scene} colourOf={colourOf} />}
+            parts={look.species ? null : partsOf(pet, look)}
+          >
+            <Badge coin={scene.coin} picture={picture} pet={pet} logo={look.logo} />
+          </Stride>
+        )}
+      </g>
+      <g className='lt-floor'>
+        <Layers layers={scene.floor} colourOf={colourOf} />
+      </g>
       <Layers layers={scene.hearts} colourOf={colourOf} />
     </>
   )
@@ -352,6 +491,7 @@ const ViewOf = ({ creature, pose, ...props }) => {
  *   of its kind's hat, crown or glasses; 'none' for bare; null or left out for what its kind
  *   wears. The scarf goes on the neck and keeps them, and a list wears a hat and a scarf at
  *   once, like ['beanie', 'scarf']. Ghosts and eggs wear nothing
+ * @param {boolean} [props.travel] Include the side view for walking and running
  * @param {boolean} [props.withStyles] Leave the style block out when the page adds PET_CSS once
  */
 export const PetArt = ({
@@ -363,6 +503,7 @@ export const PetArt = ({
   meal = null,
   gift = false,
   wear = null,
+  travel = false,
   withStyles = true
 }) => {
   const pet = state || {}
@@ -387,7 +528,7 @@ export const PetArt = ({
       viewBox={creature ? frameOf(size) : classicFrameOf(size)}
       width={size}
       height={size}
-      className={classesFor(pose, size)}
+      className={classesFor(pose, size, creature)}
       style={style}
       shapeRendering='crispEdges'
       role='img'
@@ -395,6 +536,7 @@ export const PetArt = ({
     >
       {withStyles && <style>{PET_CSS}</style>}
       <ViewOf
+        travel={travel}
         pet={pet}
         creature={creature}
         pose={pose}

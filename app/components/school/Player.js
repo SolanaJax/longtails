@@ -8,13 +8,16 @@ import {
   clueGivesAway,
   comboTextOf,
   guessValueText,
+  keyPositionOf,
   questionTagOf,
   requeueOf,
   revealsOf
 } from '@/app/components/school/schoolWords'
+import { AnswerMark } from '@/app/components/world/AnswerMark'
 import { guessResultOf, isRightAnswer } from '@/app/lib/game'
 import { PASS_MISSES_MOST } from '@/app/lib/school/rules'
 import { play } from '@/app/lib/sound'
+import '@/app/components/school/lesson.css'
 
 // The lesson player, also used by the daily quiz: the idea (lessons only), then one question per
 // screen. Every answer lands at once with colour, sound and the pet's reaction, then a panel
@@ -23,7 +26,7 @@ import { play } from '@/app/lib/sound'
 const LEAVE_LINE = 'Leave? Your place is kept for today.'
 
 const TEACHER_SIZE = 200
-const SUBJECT_SIZE = 96
+const SUBJECT_SIZE = 144
 
 const Progress = ({ share }) => (
   <span
@@ -35,7 +38,7 @@ const Progress = ({ share }) => (
     aria-valuenow={Math.round(share * 100)}
   >
     <span
-      className='block h-full transition-[width] duration-300'
+      className='block h-full'
       style={{ width: `${ share * 100 }%`, background: 'var(--good)' }}
     />
   </span>
@@ -57,24 +60,21 @@ const missesLabelOf = (misses) => {
 }
 
 // A full heart, or an empty outline for one lost: still easy to see, so the count reads.
-const HEART_MARKS = {
-  full: { mark: '♥', colour: 'var(--heart)' },
-  lost: { mark: '♡', colour: 'var(--ink-soft)' }
-}
-
 const Misses = ({ misses }) => (
-  <span
-    role='img'
-    aria-label={missesLabelOf(misses)}
-    className='flex shrink-0 items-center gap-0.5 text-lg font-black leading-none'
-  >
-    {Array.from({ length: MISS_MARKS }, (_, index) => {
-      const heart = index < MISS_MARKS - misses ? HEART_MARKS.full : HEART_MARKS.lost
-
-      return (
-        <span key={index} aria-hidden='true' style={{ color: heart.colour }}>{heart.mark}</span>
-      )
-    })}
+  <span role='img' aria-label={missesLabelOf(misses)} className='flex shrink-0 gap-1'>
+    {Array.from({ length: MISS_MARKS }, (_, index) => (
+      <svg
+        key={index}
+        aria-hidden='true'
+        width='22'
+        height='20'
+        viewBox='0 0 11 10'
+        fill={index < MISS_MARKS - misses ? 'var(--heart)' : 'var(--line)'}
+      >
+        <path d='M1 1H4V2H5V3H6V2H7V1H10V2H11V5H10V6H9V7H8V8H7V9H6V10H5V9H4V8H3V7H2V6H1V5H0V2H1Z' />
+        <path fill='white' d='M2 2H4V3H3V4H2Z' />
+      </svg>
+    ))}
   </span>
 )
 
@@ -95,7 +95,7 @@ const Counter = ({ at, of }) => (
 
 // `misses` is null for the daily quiz, which has no pass mark. `count` for the week test.
 const TopBar = ({ share, misses = null, count = null, onClose }) => (
-  <div className='flex shrink-0 items-center gap-3 px-4 pb-2 pt-3'>
+  <div className='lesson-tools flex shrink-0 items-center gap-3 px-4 pb-2 pt-3'>
     <Progress share={share} />
     {misses !== null && <Misses misses={misses} />}
     {count && <Counter at={count.at} of={count.of} />}
@@ -119,15 +119,10 @@ const Example = () => (
   </span>
 )
 
-// The pet's reaction to an answer: a hop when right, a puzzled tilt when wrong. Never sad.
-const reactionClassOf = (answer) => {
-  if (!answer) return 'inline-block'
-
-  return answer.right ? 'animate-level-hop inline-block' : 'animate-tilt inline-block'
-}
-
 export const Reacting = ({ answer, count, children }) => (
-  <span key={count} className={reactionClassOf(answer)}>{children}</span>
+  <span key={count} className='school-speaker' data-tone={answer && toneKeyOf(answer)}>
+    {children}
+  </span>
 )
 
 const BUBBLE_CLASS = [
@@ -142,34 +137,31 @@ const BUBBLE_STYLE = {
 }
 
 // The bubble's tail points down at the teacher, so the idea reads as the pet talking.
-const TAIL_CLASS = [
-  'absolute -bottom-[10px] left-1/2 h-4 w-4 -translate-x-1/2 rotate-45',
-  'border-b-[2.5px] border-r-[2.5px]'
-].join(' ')
+const TAIL_CLASS = 'pixel-tail left-1/2'
+const TAIL_STYLE = { '--tail-bg': 'var(--ask-bg)', '--tail-edge': 'var(--ask-edge)' }
 
 const Idea = ({ lesson, teacher, idea, stateOf, wearOf, onGotIt }) => {
   const state = teacher ? stateOf(teacher.mint) : null
 
   return (
-    <div className='flex min-h-0 flex-1 flex-col gap-3 px-5 pb-5'>
+    <div className='school-idea'>
       {lesson && (
         <p className='flex items-center justify-center gap-2 font-display text-xl font-bold'>
           <LessonMark lesson={lesson.key} />
           {lesson.title}
         </p>
       )}
-      <div className='flex min-h-0 flex-1 flex-col items-center justify-center gap-4'>
+      <div className='school-classroom'>
         <p className={BUBBLE_CLASS} style={BUBBLE_STYLE}>
           {idea}
-          <span aria-hidden='true' className={TAIL_CLASS} style={BUBBLE_STYLE} />
+          <span aria-hidden='true' className={TAIL_CLASS} style={TAIL_STYLE} />
         </p>
         {state && (
-          <span className='animate-bob'>
+          <span className='school-desk'>
             <Pet
               state={state}
               size={TEACHER_SIZE}
               wear={wearOf(teacher.mint)}
-              withStyles={false}
             />
           </span>
         )}
@@ -220,7 +212,7 @@ const toneKeyOf = (answer) => {
   return answer.reveal ? 'reveal' : 'wrong'
 }
 
-const COMBO_CLASS = 'chip animate-arrive border-2 !text-sm font-extrabold'
+const COMBO_CLASS = 'school-combo animate-arrive font-extrabold'
 
 // The why and what goes under it scroll on their own past this share of the screen, so a long
 // why (the right answer, then the rule) never pushes Continue off a small phone.
@@ -232,22 +224,23 @@ const linesOf = (why) => [why].flat().filter(Boolean)
 // list, or text with line breaks). `children` go under it. `combo` is the "3 in a row!" line,
 // or null. Continue takes the focus, so Enter goes on.
 export const Feedback = ({ answer, why, onContinue, combo = null, children = null }) => {
-  const tone = FEEDBACK_TONES[toneKeyOf(answer)]
+  const toneKey = toneKeyOf(answer)
+  const tone = FEEDBACK_TONES[toneKey]
 
   return (
     <div
       role='status'
-      className='animate-slide-up flex shrink-0 flex-col gap-3 border-t-[2.5px] px-5 pb-5 pt-4'
+      className='school-feedback animate-slide-up'
+      data-tone={toneKey}
       style={{ borderColor: tone.edge, background: tone.bg }}
     >
       <p className='flex items-center gap-3'>
+        {toneKey !== 'reveal' && <AnswerMark right={toneKey !== 'wrong'} />}
         <span className='font-display text-2xl font-bold' style={{ color: tone.edge }}>
           {answer.close ? `${ tone.head }: ${ answer.exact }` : tone.head}
         </span>
         {combo && (
-          <span className={COMBO_CLASS} style={{ borderColor: 'var(--sun)', color: 'var(--ink)' }}>
-            {combo}
-          </span>
+          <span className={COMBO_CLASS}>{combo}</span>
         )}
       </p>
       <div className={WHY_CLASS}>
@@ -268,7 +261,7 @@ export const Feedback = ({ answer, why, onContinue, combo = null, children = nul
   )
 }
 
-const PROMPT_CLASS = 'font-display flex-1 text-2xl font-bold leading-tight'
+const PROMPT_CLASS = 'font-display text-center font-bold leading-tight'
 
 // How far an answered question scrolls: down to the answers, but never so far that a line of
 // the prompt sits half under the top edge. When the prompt and the answers fit together, the
@@ -288,10 +281,7 @@ const answeredScrollOf = (box, prompt) => {
   return top + hidden * line
 }
 
-// With no pet beside it, the prompt takes the room: bigger, centred, under the lesson's icon.
-const ALONE_PROMPT_CLASS = 'font-display flex-1 text-center text-[1.75rem] font-bold leading-tight'
-
-const TAG_CLASS = 'self-start text-sm font-extrabold'
+const TAG_CLASS = 'school-tag text-sm font-extrabold'
 
 // The inputs for a sum, in one short line right under the prompt.
 const Clue = ({ text }) => (
@@ -303,9 +293,11 @@ const Clue = ({ text }) => (
   </p>
 )
 
-const Question = ({ question, again, answer, count, stateOf, wearOf, onAnswer }) => {
+const Question = (props) => {
+  const { question, again, answer, count, paused, stateOf, wearOf, onAnswer, teacher } = props
   const Answer = ANSWERS[question.type]
-  const subject = question.pet ? stateOf(question.pet.mint) : null
+  const speaker = question.pet ?? teacher
+  const subject = speaker ? stateOf(speaker.mint) : null
   const tag = questionTagOf({ again, question })
   const box = useRef(null)
   const prompt = useRef(null)
@@ -326,38 +318,39 @@ const Question = ({ question, again, answer, count, stateOf, wearOf, onAnswer })
     const node = box.current
     if (!answered || !node || node.scrollHeight <= node.clientHeight) return
 
-    node.scrollTo({ top: answeredScrollOf(node, prompt.current), behavior: 'smooth' })
+    node.scrollTop = answeredScrollOf(node, prompt.current)
   }, [answered])
 
   return (
     <div
       ref={box}
       tabIndex={-1}
-      className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-4 outline-none'
+      className='school-question'
+      data-kind={question.type}
+      data-answered={answered}
     >
-      <div className='flex flex-1 flex-col justify-center gap-3'>
-        {tag && <p className={TAG_CLASS} style={{ color: 'var(--accent)' }}>{tag}</p>}
-        {!subject && question.lesson && (
-          <span className='flex justify-center'>
-            <LessonMark lesson={question.lesson} size={44} />
-          </span>
-        )}
-        <div className='flex items-center gap-3'>
-          {subject && (
-            <Reacting answer={answer} count={count}>
-              <QuestionPet
-                state={subject}
-                size={SUBJECT_SIZE}
-                wear={wearOf(question.pet.mint)}
-                hidden={Boolean(question.hidePet) && !answer}
-                hides={Boolean(question.hidePet)}
-              />
-            </Reacting>
-          )}
-          <h2 ref={prompt} className={subject ? PROMPT_CLASS : ALONE_PROMPT_CLASS}>
+      <div className='school-scene'>
+        {tag && <p className={TAG_CLASS}>{tag}</p>}
+        <div className='school-dialogue'>
+          <h2 ref={prompt} className={PROMPT_CLASS}>
             {question.prompt}
             {question.pet?.example && <> <Example /></>}
           </h2>
+          {subject
+            ? (
+              <Reacting answer={answer} count={count}>
+                <QuestionPet
+                  state={subject}
+                  size={answered ? 88 : SUBJECT_SIZE}
+                  wear={wearOf(speaker.mint)}
+                  hidden={Boolean(question.hidePet) && !answer && Boolean(question.pet)}
+                  hides={Boolean(question.hidePet)}
+                  teaching={!question.pet}
+                  answer={answer}
+                />
+              </Reacting>
+            )
+            : question.lesson && <LessonMark lesson={question.lesson} size={44} />}
         </div>
         {showClue && <Clue text={question.clue} />}
       </div>
@@ -366,6 +359,7 @@ const Question = ({ question, again, answer, count, stateOf, wearOf, onAnswer })
         response={answer?.response}
         answered={Boolean(answer)}
         revealed={Boolean(answer?.reveal)}
+        paused={paused}
         stateOf={stateOf}
         wearOf={wearOf}
         onAnswer={onAnswer}
@@ -399,7 +393,7 @@ const isButton = (target) => target?.closest?.('button, input')
 
 const isTyping = (target) => target?.closest?.('input')
 
-// Keys on a desktop: 1 to 4 pick (as many as there are options), Enter goes on.
+// Keys on a desktop: 1 to 7 pick (as many as there are options), Enter goes on.
 export const useKeys = (handlers) => {
   const ref = useRef(handlers)
 
@@ -409,9 +403,8 @@ export const useKeys = (handlers) => {
 
   useEffect(() => {
     const onKey = (event) => {
-      const number = Number(event.key)
-      const picks = number >= 1 && number <= 4 && !isTyping(event.target)
-      if (picks) return ref.current.onNumber(number - 1)
+      const position = isTyping(event.target) ? null : keyPositionOf(event.key)
+      if (position !== null) return ref.current.onNumber(position)
       if (event.key !== 'Enter' || isButton(event.target)) return
 
       ref.current.onEnter()
@@ -425,7 +418,7 @@ export const useKeys = (handlers) => {
 
 // A combo gets its own sound.
 const soundOf = ({ right, streak }) => {
-  if (comboTextOf(streak)) return 'lucky'
+  if (comboTextOf(streak)) return 'streak'
 
   return right ? 'right' : 'wrong'
 }
@@ -510,7 +503,7 @@ export const Player = (props) => {
 
     // A close slider passes but adds nothing to the run of answers in a row.
     const nextStreak = right ? streak + (given.close ? 0 : 1) : 0
-    play(soundOf({ right, streak: nextStreak }))
+    play(soundOf({ right, streak: given.close ? 0 : nextStreak }), nextStreak - 1)
     setAnswer({ ...given, reveal: revealsOf(entry, { right }) })
     setAnswers((count) => count + 1)
     setStreak(nextStreak)
@@ -579,7 +572,10 @@ export const Player = (props) => {
   })
 
   return (
-    <div className='relative flex h-full min-h-0 flex-col'>
+    <div
+      className='school-player relative flex h-full min-h-0 flex-col'
+      style={{ '--campus': `url(/school-${ lesson?.unit ?? 8 }.webp)` }}
+    >
       <TopBar
         share={steps ? doneSteps / steps : 0}
         misses={untilRight ? mistakes : null}
@@ -600,10 +596,12 @@ export const Player = (props) => {
         : entry && (
           <Question
             key={index}
+            teacher={teacher}
             question={question}
             again={entry.again}
             answer={answer}
             count={answers}
+            paused={Boolean(leaving)}
             stateOf={stateOf}
             wearOf={wearOf}
             onAnswer={respond}

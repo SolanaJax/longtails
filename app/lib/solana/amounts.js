@@ -1,4 +1,6 @@
-import { FEED_LIMITS, SELL_FRACTIONS, SELL_SHARES } from '@/app/lib/solana/constants'
+import {
+  FEED_LIMITS, MICRO_LAMPORTS_PER_LAMPORT, SELL_FRACTIONS, SELL_SHARES
+} from '@/app/lib/solana/constants'
 
 const PERCENT_BY_FRACTION = new Map(SELL_SHARES.map(({ fraction, percent }) => {
   return [fraction, BigInt(percent)]
@@ -83,4 +85,11 @@ export const feedUsdOf = (typed) => {
   return fits
     ? centsText(cents)
     : null
+}
+
+// Use the same upward rounding for the quote and the browser's final fee check.
+export const priorityFeeLamports = (units, price) => {
+  const micro = BigInt(units) * price
+
+  return (micro + MICRO_LAMPORTS_PER_LAMPORT - 1n) / MICRO_LAMPORTS_PER_LAMPORT
 }

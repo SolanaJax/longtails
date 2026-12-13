@@ -93,9 +93,9 @@ const Goal = ({ goal, done, onStart }) => (
   </li>
 )
 
-const GOAL_WORD_CLASS = 'text-[10px] font-extrabold leading-none'
+const GOAL_WORD_CLASS = 'text-xs font-extrabold leading-none'
 
-const JAR_HOW = 'Learn, care and guess today. The jar opens tomorrow.'
+const JAR_HOW = 'Learn, care and guess. Every seventh jar has 7 treats.'
 
 const HOW_CLASS = [
   'animate-arrive absolute right-0 top-full z-20 mt-2 w-56 rounded-2xl border-2 px-3 py-2',
@@ -124,11 +124,12 @@ const JarCount = ({ jar, explain = false }) => {
         className='flex min-w-0 items-center gap-1.5 text-left text-xs font-extrabold'
         style={{ color: 'var(--ink-soft)' }}
         aria-expanded={open}
+        aria-label={jar.text}
         onClick={() => setOpen(!open)}
       >
         <JarIcon state={jar.state} />
         <span className='whitespace-nowrap underline decoration-dotted underline-offset-2'>
-          {jar.text}
+          {jar.text.startsWith('Big') ? 'Big jar' : 'Treat jar'}
         </span>
       </button>
       {open && (
@@ -172,8 +173,8 @@ const JarLine = ({ jar, explain = false, onOpen }) => {
 }
 
 const NEXT_CLASS = [
-  'toy-button toy-button-primary !min-h-14 min-w-0 flex-1 !justify-start gap-3 !px-3',
-  '!py-1.5 text-left'
+  'toy-button toy-button-primary min-w-0 flex-1 !justify-start gap-3',
+  'text-left'
 ].join(' ')
 
 const NEWS_KINDS = ['lesson', 'practice']
@@ -186,7 +187,7 @@ const newsFaceOf = (step, faceOf) => {
   return faceOf(step.mint)
 }
 
-const FACE_SIZE = 40
+const FACE_SIZE = 48
 
 // The big button. Its line says what happens; one tap goes there.
 const NextButton = ({ step, faceOf, moodValue, onGo, buttonRef }) => {
@@ -198,18 +199,19 @@ const NextButton = ({ step, faceOf, moodValue, onGo, buttonRef }) => {
       ref={buttonRef}
       type='button'
       className={NEXT_CLASS}
+      data-long={step.line.length > 34 || undefined}
       onClick={(event) => onGo(step, event.currentTarget)}
     >
       <span className='grid h-9 w-9 shrink-0 place-items-center'>
         {face
-          ? <Pet state={face.state} size={FACE_SIZE} wear={face.wear} withStyles={false} />
+          ? <Pet state={face.state} size={FACE_SIZE} wear={face.wear} />
           : <Icon px={3} moodValue={moodValue} />}
       </span>
       <span className='flex min-w-0 flex-1 flex-col leading-tight'>
         <span className='text-[11px] font-extrabold uppercase tracking-wide opacity-80'>Next</span>
         <span className='text-base font-extrabold'>{step.line}</span>
       </span>
-      <span aria-hidden='true' className='hidden text-xl font-black sm:inline'>›</span>
+      <span aria-hidden='true' className='next-arrow'></span>
     </button>
   )
 }
@@ -235,8 +237,7 @@ const useSteadyStep = (step) => {
 }
 
 /**
- * What tomorrow holds, one line each. Inside the Next button's place when the day is done, and
- * at the bottom of the habitat.
+ * The reminders on the daily board.
  * @param {{ lines: string[], title?: string, className?: string }} props
  */
 export const TomorrowList = ({ lines, title = 'Tomorrow', className = '' }) => {
@@ -257,19 +258,63 @@ export const TomorrowList = ({ lines, title = 'Tomorrow', className = '' }) => {
   )
 }
 
-const DoneCard = ({ lines }) => (
+const DoneCard = () => (
   <div className='flex flex-col gap-2 rounded-2xl border-2 px-4 py-3' style={DONE_STYLE}>
     <p className='flex items-center gap-2 font-display text-lg font-bold'>
       <TickIcon px={2} />
       All done for today
     </p>
-    <TomorrowList lines={lines} />
   </div>
 )
 
 const DONE_STYLE = { borderColor: 'var(--good)', background: 'var(--good-soft)' }
 
-const STRIP_CLASS = 'flex flex-col gap-2 rounded-2xl border-2 p-2 sm:p-3'
+const DailyDetails = ({ label, children }) => {
+  const [open, setOpen] = useState(false)
+  const toggle = useRef(null)
+  const box = useRef(null)
+
+  useEffect(() => {
+    if (!open) return
+
+    const outside = (event) => {
+      if (event.target.closest('[role="dialog"]')) return
+      if (!box.current?.contains(event.target)) setOpen(false)
+    }
+
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('focusin', outside)
+    }
+  }, [open])
+
+  const escape = (event) => {
+    if (event.key !== 'Escape' || !open || !box.current.contains(event.target)) return
+
+    setOpen(false)
+    toggle.current.focus()
+  }
+
+  return (
+    <div ref={box} className='daily-details' onKeyDown={escape}>
+      <button
+        type='button'
+        className='toy-button daily-toggle text-sm'
+        aria-expanded={open}
+        ref={toggle}
+        onClick={() => setOpen(!open)}
+      >
+        {label}
+        <span aria-hidden='true'>{open ? '▾' : '▴'}</span>
+      </button>
+      <div className='daily-progress flex flex-col gap-2'>{children}</div>
+    </div>
+  )
+}
+
+const STRIP_CLASS = 'daily-board flex flex-col gap-2 p-2 sm:p-3'
 
 const isTodayGoal = (goals) => (goal) => goal.key in goals
 
@@ -286,7 +331,7 @@ export const goalsDoneOf = (game) => {
   return goals.length > 0 && goals.every(isDoneGoal)
 }
 
-const LATER_CLASS = 'toy-button !min-h-14 shrink-0 !px-2.5 text-sm'
+const LATER_CLASS = 'toy-button shrink-0 text-sm'
 
 // "Later": Next moves on to the next step, and this one comes back once the rest are done
 // (game.laterStep, game/next.js laterStepIn).
@@ -301,7 +346,7 @@ const LaterButton = ({ onLater }) => (
   </button>
 )
 
-const SAVING_CLASS = 'flex items-center gap-1.5 self-start px-1 text-xs font-extrabold'
+const SAVING_CLASS = 'saving-for flex items-center gap-1.5 self-start px-1 text-xs font-extrabold'
 
 // "8 more treats: a ball." What the treats are saving for, a tap opens the shop.
 const SavingFor = ({ next, onShop }) => {
@@ -368,57 +413,69 @@ export const DailyStrip = (props) => {
   const nextDayPop = isNew('nextDay') ? 'animate-arrive' : ''
   const canLater = Boolean(onLater) && step.kind !== 'done'
 
+  const saving = isShown('treats') && game.things?.next?.toGo > 0
+  const done = step.kind === 'done'
+  const details = done || showGoals || saving || showNextDay || tomorrow.length || props.children
+  const label = showGoals ? `Goals ${ goals.length - openGoals }/${ goals.length }` : 'Today'
+
   return (
-    <section
-      aria-label='Today'
-      className={STRIP_CLASS}
-      style={{ borderColor: 'var(--line)', background: 'var(--paper)' }}
-    >
-      {step.kind === 'done'
-        ? <DoneCard lines={tomorrow} />
-        : (
-          <div className='flex items-stretch gap-2'>
-            <NextButton
-              step={step}
-              faceOf={faceOf}
-              moodValue={moodValue}
-              onGo={onGo}
-              buttonRef={holdNext}
-            />
-            {canLater && <LaterButton onLater={onLater} />}
-          </div>
-        )}
-      {showGoals && (
-        <div className='flex flex-wrap items-center gap-x-3 gap-y-2 px-1'>
-          {showGoals && (
-            <ul
-              className={`flex shrink-0 items-center gap-2 ${ goalsPop }`}
-              aria-label='Goals today'
-            >
-              {goals.map((goal) => (
-                <Goal key={goal.key} goal={goal} done={game.goals[goal.key]} onStart={onStart} />
-              ))}
-            </ul>
-          )}
-          {showGoals && (
-            <span className={goalsPop}>
-              <JarLine jar={jar} explain={isNew('goals')} onOpen={onOpenJar} />
-            </span>
-          )}
+    <section aria-label='Today' className={STRIP_CLASS}>
+      {!done && (
+        <div className='daily-step flex items-stretch gap-2'>
+          <NextButton
+            step={step}
+            faceOf={faceOf}
+            moodValue={moodValue}
+            onGo={onGo}
+            buttonRef={holdNext}
+          />
+          {canLater && <LaterButton onLater={onLater} />}
         </div>
       )}
-      {isShown('treats') && <SavingFor next={game.things?.next} onShop={onShop} />}
-      {showNextDay && (
-        <div className={nextDayPop}>
-          <NextDayButton sample={game.sample} openGoals={openGoals} onDay={focusNext} />
-        </div>
+      {Boolean(details) && (
+        <DailyDetails label={done ? 'All done for today' : label}>
+          <div className='day-page'>
+            <div className='day-heading'>
+              <h2 className='font-display'>Today</h2>
+              {showNextDay && (
+                <div className={nextDayPop}>
+                  <NextDayButton sample={game.sample} openGoals={openGoals} onDay={focusNext} />
+                </div>
+              )}
+            </div>
+            {done && <DoneCard />}
+            {showGoals && (
+              <div className='goal-row flex flex-wrap items-center gap-x-3 gap-y-2'>
+                <ul
+                  className={`flex shrink-0 items-center gap-2 ${ goalsPop }`}
+                  aria-label='Goals today'
+                >
+                  {goals.map((goal) => (
+                    <Goal
+                      key={goal.key}
+                      goal={goal}
+                      done={game.goals[goal.key]}
+                      onStart={onStart}
+                    />
+                  ))}
+                </ul>
+                <span className={goalsPop}>
+                  <JarLine jar={jar} explain={isNew('goals')} onOpen={onOpenJar} />
+                </span>
+              </div>
+            )}
+            <TomorrowList lines={tomorrow} className='day-notes' />
+            {saving && <SavingFor next={game.things.next} onShop={onShop} />}
+          </div>
+          {props.children}
+        </DailyDetails>
       )}
     </section>
   )
 }
 
-const SHAKE_MS = 600
-const SHOW_MS = 1600
+const SHAKE_MS = 300
+const SHOW_MS = 1100
 
 const PRIZE_STYLE = {
   '--px': '3px',
@@ -447,6 +504,7 @@ export const JarReveal = ({ game, onDone }) => {
 
   useEffect(() => {
     let closeTimer = null
+    const quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const popTimer = setTimeout(() => {
       const change = gameRef.current.openGift()
@@ -454,9 +512,9 @@ export const JarReveal = ({ game, onDone }) => {
 
       play('reveal')
       setOpened(change)
-      sendTreats({ amount: change.treats, from: jar.current })
+      sendTreats({ amount: change.treats, from: jar.current, label: false })
       closeTimer = setTimeout(() => doneRef.current(), SHOW_MS)
-    }, SHAKE_MS)
+    }, quiet ? 0 : SHAKE_MS)
 
     return () => {
       clearTimeout(popTimer)
@@ -472,8 +530,8 @@ export const JarReveal = ({ game, onDone }) => {
       onClick={() => opened && onDone()}
     >
       <div className='flex flex-col items-center gap-3'>
-        <span ref={jar} className={`inline-flex ${ opened ? 'animate-pop' : 'animate-shake' }`}>
-          <JarIcon px={9} state='ready' />
+        <span ref={jar} className='prize-jar' data-open={opened ? 'yes' : 'no'}>
+          <JarIcon px={9} state={opened ? 'open' : 'ready'} />
         </span>
         <p
           className='pixel-box font-display flex items-center gap-2 px-4 py-1 text-3xl font-bold'

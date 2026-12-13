@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { panelOf } from '@/app/components/sheet/panelOf'
 import { createPortal } from 'react-dom'
 import { sendTreats } from '@/app/components/habitat/TreatCounter'
-import { ChartRun } from '@/app/components/run/ChartRun'
 import { useBackClose } from '@/app/components/shell/useBackClose'
 import { useFocusTrap } from '@/app/components/shell/useFocusTrap'
 import { demoChart } from '@/app/lib/demo'
@@ -11,6 +11,9 @@ import { SAMPLE_DAYS } from '@/app/lib/run/charts'
 
 // The walk opens over everything: full screen on a phone, a centred box on a wide screen. The
 // level is the pet's last 24 hours of prices, the same chart its sheet shows.
+
+const ChartRun = panelOf(() => import('@/app/components/run/ChartRun')
+  .then((mod) => mod.ChartRun), { inside: true, close: true })
 
 const RANGE = '24h'
 
@@ -144,7 +147,9 @@ export const useOwnKeys = (box, onClose, onBack = null) => {
 const forFunText = ({ game, pet }) => {
   if (!game) return 'Just for fun. No treats here.'
 
-  return pet?.walkPays ? null : 'Already walked today. Just for fun now.'
+  if (!pet?.walkPays) return 'Just for fun. No more walk rewards today.'
+
+  return game.goals?.care === false ? 'Jump and catch a treat for Care.' : null
 }
 
 export const Waiting = (props) => {

@@ -1,11 +1,11 @@
 import Link from 'next/link'
 import { Pet } from '@/app/components/pet/Pet'
-import { SLEEPY_EGG } from '@/app/lib/demo'
+import { SLEEPY_EGG } from '@/app/lib/pet/sleepyEgg'
 
 // A token Coingecko does not list has no numbers to judge, so it is neither a pet nor a ghost.
 export const UnknownToken = ({ address }) => (
   <div className='mx-auto flex w-full max-w-xl flex-col items-center gap-3 px-4 pt-10 text-center'>
-    <Pet state={SLEEPY_EGG} size={160} withStyles={false} />
+    <Pet state={SLEEPY_EGG} size={160} />
     <h1 className='font-display text-3xl font-bold leading-tight'>
       CoinGecko does not know this token
     </h1>

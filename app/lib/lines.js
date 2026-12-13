@@ -12,22 +12,35 @@ export const readLines = async (response, onLine) => {
   const reader = response.body.getReader()
   const decoder = new TextDecoder()
   let buffer = ''
+  let received = false
 
   const flush = (text) => {
     const trimmed = text.trim()
-    if (trimmed) onLine(JSON.parse(trimmed))
+    if (!trimmed) return
+
+    onLine(JSON.parse(trimmed))
+    received = true
   }
 
-  while (true) {
-    const { value, done } = await reader.read()
-    if (done) break
+  try {
+    while (true) {
+      const { value, done } = await reader.read()
+      if (done) break
 
-    buffer += decoder.decode(value, { stream: true })
+      buffer += decoder.decode(value, { stream: true })
 
-    const lines = buffer.split('\n')
-    buffer = lines.pop()
-    lines.forEach(flush)
+      const lines = buffer.split('\n')
+      buffer = lines.pop()
+      lines.forEach(flush)
+    }
+
+    flush(buffer + decoder.decode())
+    if (!received) throw new Error('Empty response')
+  } catch (error) {
+    // A malformed line or rejected phase must not leave the server building later phases.
+    await reader.cancel().catch(() => {})
+    throw error
+  } finally {
+    reader.releaseLock()
   }
-
-  flush(buffer + decoder.decode())
 }

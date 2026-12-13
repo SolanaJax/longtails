@@ -1,7 +1,3 @@
-import { DEMO_WALLET } from '@/app/lib/demo'
-import { gameKeyOf } from '@/app/lib/game/book'
-import { POPULAR_WALLET } from '@/app/lib/popular'
-import { isSolanaAddress } from '@/app/lib/solana/address'
 import { toBase64Url } from '@/app/lib/share/bytes'
 import { PLAYER_ID_BYTES, isPlayerId } from '@/app/lib/share/fields'
 import { VISIT_TREATS } from '@/app/lib/share/kinds'
@@ -28,7 +24,7 @@ export { VISIT_TREATS }
 
 const POSTCARDS_KEPT = 30
 
-const VISITED_PREFIX = 'longtails:visited:'
+export { lastHabitatOf } from '@/app/lib/habitat/paths'
 
 const read = (storage, key) => {
   try {
@@ -191,37 +187,4 @@ export const pendingPostcardsOf = (storage, myId) => {
   return postcards.filter((postcard, index) => {
     return postcards.findIndex((each) => each.friend === postcard.friend) === index
   })
-}
-
-const HABITAT_NAMES = [DEMO_WALLET, POPULAR_WALLET]
-
-const isHabitat = (scope) => HABITAT_NAMES.includes(scope) || isSolanaAddress(scope)
-
-const visitsOf = (storage) => {
-  try {
-    const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index))
-
-    return keys
-      .filter((key) => key?.startsWith(VISITED_PREFIX))
-      .map((key) => ({ scope: key.slice(VISITED_PREFIX.length), at: Number(storage.getItem(key)) }))
-  } catch {
-    return []
-  }
-}
-
-const isPlayed = (storage) => ({ scope, at }) => {
-  return Number.isFinite(at) && isHabitat(scope) && read(storage, gameKeyOf(scope)) !== null
-}
-
-const newestFirst = (a, b) => b.at - a.at
-
-/**
- * The habitat this browser played last, as its page path, or the sample's: where a visiting pet
- * or a postcard goes.
- * @param {Storage|null} storage
- */
-export const lastHabitatOf = (storage) => {
-  const last = visitsOf(storage).filter(isPlayed(storage)).sort(newestFirst)[0]
-
-  return `/w/${ last?.scope ?? DEMO_WALLET }`
 }

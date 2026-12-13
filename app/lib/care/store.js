@@ -25,19 +25,15 @@ const SHELVES = {
 
 const PREFIXES = [KEY_PREFIX, MEALS_PREFIX, GAME_PREFIX, BASKET_PREFIX]
 
-const storageOrNull = () => {
-  try {
-    return window.localStorage
-  } catch {
-    return null
-  }
-}
-
 const readText = (key) => {
   if (unsaved.has(key)) return memory.get(key) ?? null
 
   try {
-    return storageOrNull()?.getItem(key) ?? memory.get(key) ?? null
+    const text = window.localStorage.getItem(key)
+    if (text === null) memory.delete(key)
+    else memory.set(key, text)
+
+    return text
   } catch {
     return memory.get(key) ?? null
   }
@@ -47,7 +43,7 @@ const writeText = (key, text) => {
   memory.set(key, text)
 
   try {
-    storageOrNull()?.setItem(key, text)
+    window.localStorage.setItem(key, text)
     unsaved.delete(key)
   } catch {
     // Full or blocked storage: the memory copy keeps this visit working.
@@ -95,6 +91,18 @@ export const writeBasket = (scope, basket) => writeShelf('basket', scope, basket
 // Whether this scope has a game book saved at all, so the sample only starts once.
 export const hasGame = (scope) => readText(gameKeyOf(scope)) !== null
 
+const keysFor = (scope) => Object.values(SHELVES).map((shelf) => shelf.keyOf(scope))
+
+export const hasUnsaved = (scope) => keysFor(scope).some((key) => unsaved.has(key))
+
+export const retrySave = (scope) => {
+  for (const key of keysFor(scope)) {
+    if (unsaved.has(key)) writeText(key, memory.get(key))
+  }
+
+  notify()
+}
+
 // A null key means the whole storage was cleared.
 const isOurKey = (key) => key === null || PREFIXES.some((prefix) => key.startsWith(prefix))
 
@@ -102,8 +110,14 @@ const isOurKey = (key) => key === null || PREFIXES.some((prefix) => key.startsWi
 const onStorage = (event) => {
   if (!isOurKey(event.key)) return
 
-  if (event.key === null) unsaved.clear()
-  else unsaved.delete(event.key)
+  if (event.key === null) {
+    unsaved.clear()
+    memory.clear()
+    cache.clear()
+  } else {
+    unsaved.delete(event.key)
+    memory.delete(event.key)
+  }
 
   notify()
 }

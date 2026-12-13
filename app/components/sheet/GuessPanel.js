@@ -6,7 +6,6 @@ import { popText } from '@/app/components/habitat/flight'
 import { TreatIcon } from '@/app/components/sheet/DockIcons'
 import { GuessArrow } from '@/app/components/sheet/GuessArrow'
 import { callsLineOf, guessWaitingText } from '@/app/components/sheet/playWords'
-import { showFlameMoment } from '@/app/components/school/FlameMoment'
 import { GUESS_CHOICES } from '@/app/lib/game/book'
 import { guessPayOf } from '@/app/lib/game/rules'
 import { GUESS_LINE, GUESS_QUESTION, GUESS_WORDS } from '@/app/lib/words'
@@ -140,7 +139,6 @@ export const GuessPanel = ({ state, pet, game }) => {
 
     play('pickup')
     if (change.giftPacked) popText({ at: button, text: 'Jar sealed!' })
-    if (change.milestone) showFlameMoment(change.milestone)
   }
 
   const collect = (button) => {

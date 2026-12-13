@@ -10,8 +10,7 @@ export const STRAY_WORDS = {
   about: (name) => {
     return `${ name } is a small coin on Solana that you do not hold. One stray comes by a day.`
   },
-  ask: 'Before feeding a coin like this, read its check-up: the numbers that show how safe it ' +
-    'looks. Try one.',
+  ask: 'A new visitor to study, never a tip. Try one check.',
   treat: '+1 treat for reading it right.',
   done: 'You checked today\'s stray. A new one comes by tomorrow.',
   health: (health) => `Its health is ${ health } out of 100.`,

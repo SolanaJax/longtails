@@ -1,7 +1,8 @@
-import { LOGO_STATE } from '@/app/components/shell/LogoPet'
+import { LOGO_STATE } from '@/app/lib/share/logoState'
 import { drawnStateOf, drawnWearOf } from '@/app/lib/share/draw'
 import { postTextOf, wordsOf } from '@/app/lib/share/links'
 import { cardOfCode } from '@/app/lib/share/payload'
+import logos from '@/app/lib/share/logos.json'
 import { petNameOf } from '@/app/lib/share/pet'
 
 // What the share page and the share image show for a code. Everything comes from the code and
@@ -35,12 +36,20 @@ const altOf = ({ title, stat, line, points }) => {
   return `${ title }. ${ stat }. ${ words }`
 }
 
+// Known mints can carry local pixel art without putting an image or ticker in the link.
+const cardStateOf = (pet) => {
+  const state = drawnStateOf(pet)
+  const logo = logos[pet.mint]
+
+  return logo ? { ...state, logoPixels: logo } : state
+}
+
 // The card's pet, or for a card with none the game's own pet. A badge card draws its badge large
 // instead, so it has no pet.
 const pictureOf = (card, { bigBadge, wear }) => {
   if (card.pet) {
     return {
-      pet: drawnStateOf(card.pet),
+      pet: cardStateOf(card.pet),
       wear: drawnWearOf(card.pet, wear),
       petName: petNameOf(card.pet)
     }
@@ -51,7 +60,7 @@ const pictureOf = (card, { bigBadge, wear }) => {
 
 // The habitat card's other pets, drawn beside its main one: [{ pet, wear }].
 const othersOf = (card) => (card.others ?? []).map((pet) => ({
-  pet: drawnStateOf(pet),
+  pet: cardStateOf(pet),
   wear: drawnWearOf(pet)
 }))
 

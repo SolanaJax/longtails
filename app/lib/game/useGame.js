@@ -15,6 +15,7 @@ import {
 import { finishDailyIn } from '@/app/lib/daily/game'
 import { answerFrogIn, frogDoneToday } from '@/app/lib/mood/game'
 import { DEMO_WALLET } from '@/app/lib/demo'
+import { todayIn } from '@/app/lib/game/book'
 import { demoStartOf } from '@/app/lib/game/demo'
 import {
   answerWalkIn,
@@ -75,6 +76,7 @@ import { finishWeekTestIn, weekTestOf, weekTestSizeOf } from '@/app/lib/school/w
 import { POSTCARDS_KEY, VISIT_KEY } from '@/app/lib/share/friends'
 import { answerStrayIn, strayDoneToday } from '@/app/lib/stray/game'
 import { useNow } from '@/app/lib/useNow'
+import { pollWhileVisible } from '@/app/lib/visiblePoll'
 
 const nothingOnServer = () => null
 
@@ -224,23 +226,27 @@ export const useSampleDay = (scope) => {
   return useSyncExternalStore(subscribe, readDay, () => 1)
 }
 
+// School already folds its prize into the round's end card.
+const QUEUED_MOMENTS = [finishWalkIn, guessIn, answerPetQuizIn, answerCheckupIn]
+
 /**
  * Free play for one scope: treats, bond levels, looks, guesses, goals, the gift, the welcome
  * back card, the school, the day flame and the sample's clock. The full shape is at the top
  * of game/index.js.
  * @param {string} scope Wallet address, 'demo', or 'tokens'
  * @param {import('@/app/lib/pet/contract').PetState[]} pets The live pets on screen
- * @param {{ frogAsks?: boolean }} options frogAsks: the habitat has today's market mood
- *   question, so Next may offer it
+ * @param {{ frogAsks?: boolean, onMilestone?: Function, receivedAt?: number|null }} options
+ *   frogAsks lets Next offer today's market mood question. receivedAt dates the live prices.
  */
-export const useGame = (scope, pets, { frogAsks = false } = {}) => {
+export const useGame = (scope, pets, options = {}) => {
+  const { frogAsks = false, onMilestone, receivedAt = null } = options
   const game = useSyncExternalStore(subscribe, () => readGame(scope), nothingOnServer)
   const care = useSyncExternalStore(subscribe, () => readBook(scope), nothingOnServer)
   const mealBook = useSyncExternalStore(subscribe, () => readMeals(scope), nothingOnServer)
   const basket = useSyncExternalStore(subscribe, () => readBasket(scope), nothingOnServer)
   const realNow = useNow()
   const now = realNow === null || game === null ? realNow : timeIn(scope, game, realNow)
-  const petsKey = JSON.stringify((pets ?? []).map(lightPetOf))
+  const petsKey = useMemo(() => JSON.stringify((pets ?? []).map(lightPetOf)), [pets])
   const day = now === null ? null : utcDayOf(now)
   const school = game?.school ?? null
   const lastQuiz = useRef(null)
@@ -249,6 +255,7 @@ export const useGame = (scope, pets, { frogAsks = false } = {}) => {
   const petQuestions = useRef(new Map())
   const checkupQuestions = useRef(new Map())
   const prices = useRef(new Map())
+  const recorded = useRef(null)
   const shownNext = useRef(null)
 
   useEffect(() => {
@@ -257,6 +264,9 @@ export const useGame = (scope, pets, { frogAsks = false } = {}) => {
 
   useEffect(() => {
     const visit = () => {
+      // On return, let the pending refresh replace old prices before settling guesses.
+      if (receivedAt !== null && Date.now() - receivedAt >= VISIT_EVERY_MS) return
+
       const pets = withPricesOf(petMapOf(petsKey), prices.current)
       if (pets.size === 0) return
 
@@ -265,16 +275,24 @@ export const useGame = (scope, pets, { frogAsks = false } = {}) => {
       const book = readGame(scope)
       if (!isOnDay(scope, book, pets)) return
 
-      const at = timeIn(scope, book, Date.now())
-      writeGame(scope, visitIn({ game: book, care: readBook(scope), pets, now: at }))
+      const realNow = Date.now()
+      const now = timeIn(scope, book, realNow)
+
+      // A fresh price can unblock a stale visit. Unchanged one-minute polls need no save.
+      const last = recorded.current
+      const unchanged = last && last.scope === scope && last.petsKey === petsKey &&
+        book.lastVisit?.at === last.at
+
+      const recent = unchanged && now >= last.at && now - last.at < VISIT_EVERY_MS
+      if (recent && utcDayOf(now) === utcDayOf(last.at)) return
+
+      writeGame(scope, visitIn({ game: book, care: readBook(scope), pets, now, realNow }))
+      recorded.current = { scope, petsKey, at: now }
       takeArrivals(scope)
     }
 
-    visit()
-    const timer = setInterval(visit, VISIT_EVERY_MS)
-
-    return () => clearInterval(timer)
-  }, [scope, petsKey])
+    return pollWhileVisible(visit, () => VISIT_EVERY_MS)
+  }, [scope, petsKey, receivedAt])
 
   const act = useCallback((rule, ...args) => {
     const book = readGame(scope)
@@ -292,8 +310,11 @@ export const useGame = (scope, pets, { frogAsks = false } = {}) => {
     if (result.care !== world.care) writeBook(scope, result.care)
     if (game !== world.game) writeGame(scope, game)
 
+    const milestone = result.change?.milestone
+    if (milestone && QUEUED_MOMENTS.includes(rule)) onMilestone?.(milestone)
+
     return result.change
-  }, [scope, petsKey])
+  }, [scope, petsKey, onMilestone])
 
   const actions = useMemo(() => ({
     greet: (mint) => act(greetIn, mint),
@@ -482,10 +503,14 @@ export const useGame = (scope, pets, { frogAsks = false } = {}) => {
     return weekTestSizeOf({ game, pets: pets ?? [], day, checkupOpen })
   }, [game, pets, day, care, checkups])
 
-  // The news lessons that can teach with the pet in the news, built from the full pets.
+  // Next only offers a news lesson
+  // after the first lesson and before today's learning goal (next.js cuedStep).
+  const wantsNews = game !== null && day !== null && !todayIn(game, day).learn &&
+    doneKeysOf(school).length > 0
+
   const teachers = useMemo(() => {
-    return day === null ? null : newsTeachersOf(pets ?? [], day)
-  }, [pets, day])
+    return wantsNews ? newsTeachersOf(pets ?? []) : null
+  }, [pets, wantsNews])
 
   // The basket rides with the meal plans, so Next can offer its meal (next.js basketStep).
   const meals = useMemo(() => {

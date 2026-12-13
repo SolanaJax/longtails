@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { LESSON_KEYS } from '@/app/lib/school/lessons'
 import {
+  NEW_LESSONS_A_DAY,
   doneKeysOf,
-  isLessonOpen,
-  isUnitOpen,
+  newLessonsOn,
+  nextLessonOf,
   pathOf,
   nextStarOf,
   practicePickOf,
   rankOf,
   schoolLooksOf,
   starsOf,
-  unitOpeningTomorrowOf
+  tourOf
 } from '@/app/lib/school/path'
 
 const schoolWith = (keys, days = 1) => ({
@@ -20,29 +21,66 @@ const schoolWith = (keys, days = 1) => ({
   quizDay: null
 })
 
-const UNIT_ONE = ['average', 'dips', 'plans']
+const BUYING = ['average', 'plans', 'dips']
+
+const TOUR = [
+  'mood',
+  'average',
+  'pools',
+  'trims',
+  'comebacks',
+  'slippage',
+  'together',
+  'energy',
+  'plans',
+  'holders',
+  'tooBig',
+  'swings',
+  'fees',
+  'stablecoins',
+  'size',
+  'dips',
+  'keys',
+  'ghosts',
+  'chasing',
+  'newCoins',
+  'time'
+]
 
 describe('the path', () => {
-  it('opens units in order and lessons inside a unit in any order', () => {
-    const fresh = schoolWith([])
-    const partway = schoolWith(['plans', 'average'])
-    const unitDone = schoolWith(UNIT_ONE)
+  // The owner's complaint: three lessons in a row about average price, and the rest locked
+  // behind tomorrow.
+  it('leads round the units, so the first seven lessons are seven different ideas', () => {
+    const path = pathOf(schoolWith([]))
 
-    expect(UNIT_ONE.every((key) => isLessonOpen(fresh, key))).toBe(true)
-    expect(isLessonOpen(fresh, 'mood')).toBe(false)
-    expect(isUnitOpen(partway, 2)).toBe(false)
-    expect(isUnitOpen(unitDone, 2)).toBe(true)
-    expect(isLessonOpen(unitDone, 'size')).toBe(true)
-    expect(isLessonOpen(unitDone, 'keys')).toBe(false)
-    expect(isLessonOpen(unitDone, 'astrology')).toBe(false)
+    expect(tourOf(path).map((lesson) => lesson.key)).toEqual(TOUR)
+    expect(new Set(TOUR).size).toBe(LESSON_KEYS.length)
+    expect(nextLessonOf(path)).toBe('mood')
+    expect(nextLessonOf(pathOf(schoolWith(['mood'])))).toBe('average')
+    expect(nextLessonOf(pathOf(schoolWith(['mood', 'average', 'trims'])))).toBe('pools')
+    expect(nextLessonOf(pathOf(schoolWith(TOUR.slice(0, 7))))).toBe('energy')
+    expect(nextLessonOf(pathOf(schoolWith(LESSON_KEYS)))).toBe(null)
   })
 
-  it('lists the units with their lessons, looks and stars', () => {
+  it('keeps a lesson after the ones before it in its own unit', () => {
+    const path = pathOf(schoolWith([]))
+
+    const isOutOfTurn = (unit) => {
+      const places = unit.lessons.map((lesson) => TOUR.indexOf(lesson.key))
+      const isEarly = (place, index) => index > 0 && place < places[index - 1]
+
+      return places.some(isEarly)
+    }
+
+    expect(path.filter(isOutOfTurn)).toEqual([])
+  })
+
+  it('lists the units with their lessons, looks and stars, none of them locked', () => {
     const path = pathOf(schoolWith(['average'], 3))
 
     expect(path.map((unit) => unit.look)).toEqual([
-      'chefHat',
       'gradCap',
+      'chefHat',
       'detective',
       'captain',
       'nightcap',
@@ -51,63 +89,20 @@ describe('the path', () => {
     ])
 
     expect(path.map((unit) => unit.lessons.length)).toEqual([3, 3, 3, 3, 3, 3, 3])
+    expect(path[0].lessons.map((lesson) => lesson.key)).toEqual(['mood', 'energy', 'size'])
     expect(path[4].lessons.map((lesson) => lesson.key)).toEqual(['comebacks', 'swings', 'chasing'])
     expect(path[5].lessons.map((lesson) => lesson.key)).toEqual(['slippage', 'fees', 'newCoins'])
     expect(path[6].lessons.map((lesson) => lesson.key)).toEqual(['together', 'stablecoins', 'time'])
-    expect(path[0].lessons[0]).toEqual({
+    expect(path[1].lessons[0]).toEqual({
       key: 'average',
       title: expect.any(String),
-      open: true,
       done: true,
       perfect: false,
       stars: 2
     })
 
-    expect(path[3]).toMatchObject({ open: false, done: false })
-  })
-
-  it('opens unit 6 only once unit 5 is done', () => {
-    const allTwelve = [
-      'mood',
-      'energy',
-      'size',
-      'pools',
-      'holders',
-      'keys',
-      'average',
-      'dips',
-      'plans',
-      'trims',
-      'tooBig',
-      'ghosts'
-    ]
-
-    expect(isUnitOpen(schoolWith(allTwelve), 5)).toBe(true)
-    expect(isUnitOpen(schoolWith(allTwelve), 6)).toBe(false)
-    expect(isUnitOpen(schoolWith([...allTwelve, 'comebacks', 'swings', 'chasing']), 6)).toBe(true)
-  })
-
-  it('opens unit 7, the long game, only once unit 6 is done', () => {
-    const allFifteen = LESSON_KEYS.slice(0, 15)
-    const allEighteen = LESSON_KEYS.slice(0, 18)
-
-    expect(isUnitOpen(schoolWith(allFifteen), 7)).toBe(false)
-    expect(isUnitOpen(schoolWith(allEighteen), 7)).toBe(true)
-    expect(isLessonOpen(schoolWith(allEighteen), 'time')).toBe(true)
-    expect(isLessonOpen(schoolWith(allFifteen), 'together')).toBe(false)
-  })
-
-  it('opens unit 7 the day after unit 6 is done', () => {
-    const doneOn = (day) => ({ days: 1, firstDay: day, lastDay: day, perfect: false })
-    const lessons = Object.fromEntries(LESSON_KEYS.slice(0, 18).map((key, index) => {
-      return [key, doneOn(index < 15 ? '2026-12-01' : '2026-12-07')]
-    }))
-
-    const school = { lessons, quizDay: null }
-
-    expect(isUnitOpen(school, 7, '2026-12-07')).toBe(false)
-    expect(unitOpeningTomorrowOf(school, '2026-12-07')).toBe(7)
-    expect(isUnitOpen(school, 7, '2026-12-08')).toBe(true)
+    expect(path[3]).toMatchObject({ done: false })
+    expect(path.flatMap((unit) => Object.keys(unit))).not.toContain('locked')
   })
 
   it('keeps done lessons in path order', () => {
@@ -184,6 +179,26 @@ describe('the lesson to practice', () => {
     expect(practicePickOf({ lessons: restedOnly, quizDay: null }, day).key).toBe('mood')
   })
 
+  // A reviewer: mood on 4 days, energy on 3, average done today. The pick was average, which
+  // can't be practiced today, so Next and the path showed no practice at all.
+  it('skips a lesson played today while another finished one can be practiced', () => {
+    const day = '2026-12-07'
+    const lessons = {
+      mood: { days: 4, firstDay: '2026-12-01', lastDay: '2026-12-05', perfect: true },
+      energy: { days: 3, firstDay: '2026-12-02', lastDay: '2026-12-04', perfect: true },
+      average: { days: 1, firstDay: day, lastDay: day, perfect: true }
+    }
+
+    const pick = practicePickOf({ lessons, quizDay: null }, day)
+
+    expect(['mood', 'energy']).toContain(pick.key)
+    expect(pick.nextStar.playedToday).toBe(false)
+
+    const allToday = { average: lessons.average }
+
+    expect(practicePickOf({ lessons: allToday, quizDay: null }, day).key).toBe('average')
+  })
+
   it('says when the next star can come, a round today counted or not', () => {
     const lineOf = (days, lastDay) => nextStarOf({ days, lastDay }, '2026-12-07')?.line ?? null
 
@@ -216,11 +231,27 @@ describe('the lesson to practice', () => {
   })
 })
 
+describe('the new lessons of a day', () => {
+  it('counts the lessons first finished that day, never a replay', () => {
+    const day = '2026-12-07'
+    const lessons = {
+      mood: { days: 2, firstDay: '2026-12-06', lastDay: day, perfect: true },
+      average: { days: 1, firstDay: day, lastDay: day, perfect: true },
+      pools: { days: 1, firstDay: day, lastDay: day, perfect: false }
+    }
+
+    expect(newLessonsOn({ lessons }, day)).toBe(2)
+    expect(newLessonsOn({ lessons }, '2026-12-08')).toBe(0)
+    expect(newLessonsOn({ lessons: {} }, day)).toBe(0)
+    expect(NEW_LESSONS_A_DAY).toBe(3)
+  })
+})
+
 describe('school looks', () => {
   it('come one per finished unit', () => {
     expect(schoolLooksOf(schoolWith([]))).toEqual([])
-    expect(schoolLooksOf(schoolWith(UNIT_ONE))).toEqual(['chefHat'])
-    expect(schoolLooksOf(schoolWith([...UNIT_ONE, 'pools', 'holders', 'keys'])))
+    expect(schoolLooksOf(schoolWith(BUYING))).toEqual(['chefHat'])
+    expect(schoolLooksOf(schoolWith([...BUYING, 'pools', 'holders', 'keys'])))
       .toEqual(['chefHat', 'detective'])
   })
 })

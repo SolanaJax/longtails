@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { PlanPair } from '@/app/components/plan/PlanPair'
 import { COLOURS, rivalWordOf } from '@/app/components/plan/PlanChart'
 import { useFocusTrap } from '@/app/components/shell/useFocusTrap'
 import { PLAN } from '@/app/lib/plan/round'
@@ -19,10 +20,10 @@ import {
 // The cards of the round: ready and paused over it, and the end in place of the feed area, so
 // the whole finished month with both lines and every buy stays in view next to it.
 
-const CARD_CLASS = 'toy-card animate-fade flex w-full max-w-sm flex-col items-center gap-2 p-4'
+const CARD_CLASS = 'plan-ticket toy-card flex w-full max-w-sm flex-col items-center gap-2 p-4'
 
-const MIDDLE_CLASS = 'absolute inset-0 z-20 flex items-center justify-center p-4'
-const FLOW_CLASS = 'flex min-h-0 items-start justify-center overflow-y-auto @2xl:w-72'
+const MIDDLE_CLASS = 'plan-veil absolute inset-0 z-20 flex justify-center'
+const FLOW_CLASS = 'plan-finish flex min-h-0 justify-center overflow-y-auto @2xl:w-72'
 
 const stopPress = (event) => event.stopPropagation()
 
@@ -32,14 +33,11 @@ const stopPress = (event) => event.stopPropagation()
  */
 export const DollarCoin = ({ size = 18 }) => (
   <span
-    className='flex shrink-0 items-center justify-center rounded-full font-black leading-none'
+    className='plan-dollar flex shrink-0 items-center justify-center font-black leading-none'
     style={{
       width: size,
       height: size,
-      fontSize: Math.round(size * 0.46),
-      background: 'var(--sun)',
-      color: 'var(--watch)',
-      boxShadow: 'inset 0 0 0 2px var(--watch)'
+      fontSize: Math.round(size * 0.46)
     }}
     aria-hidden='true'
   >
@@ -141,6 +139,7 @@ export const ReadyCard = (props) => {
   return (
     <ReadyCardView
       month={line ?? monthLineOf({ name, madeUp, dayCount, dates, mystery })}
+      pair={props.state && <PlanPair state={props.state} wear={props.wear} />}
       scaled={mystery}
       dayCount={dayCount}
       onStart={onStart}
@@ -148,8 +147,9 @@ export const ReadyCard = (props) => {
   )
 }
 
-const ReadyCardView = ({ month, scaled, dayCount, onStart }) => (
+const ReadyCardView = ({ month, scaled, dayCount, onStart, pair }) => (
   <Card label='Ready to beat the plan'>
+    {pair}
     <div className='flex flex-col gap-1.5 pt-1'>
       <p className='font-display text-2xl font-bold leading-tight'>Beat the plan</p>
       <p className='text-sm font-bold' style={{ color: 'var(--muted)' }}>
@@ -240,7 +240,7 @@ const PriceCell = ({ mark, name, price }) => (
 
 // The prices each side paid a coin, side by side, with the same digits.
 const PriceRow = ({ result, rival, beside }) => (
-  <div className='flex w-full items-start justify-center gap-6'>
+  <div className='plan-scores flex w-full flex-wrap items-start justify-evenly gap-2'>
     <PriceCell
       mark={<Dot colour={COLOURS.you} />}
       name='You'
@@ -296,9 +296,13 @@ export const EndCard = (props) => {
   const beside = [...(props.beside ?? []), ...printed].filter(Number.isFinite)
   const zerosNote = cardZerosNoteOf(printed.filter(Number.isFinite), beside)
   const headline = headlineOfRound(result, rival)
+  const podium = result.counts === false || rival ? null : result.outcome
 
   return (
     <Card label='Round done' inFlow>
+      {props.state && (
+        <PlanPair state={props.state} wear={props.wear} finish outcome={podium} />
+      )}
       <p
         className='font-display text-lg font-bold leading-tight'
         style={{ color: headline.colour }}

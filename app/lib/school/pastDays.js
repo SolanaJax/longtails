@@ -24,28 +24,47 @@ const pastDayOf = ([start, end]) => ({
   change: (end.close / start.close - 1) * 100
 })
 
+const dayStartOf = (ms) => Math.floor(ms / DAY) * DAY
+
+// The UTC day a pair starts in is over at its last price. From 22:00 UTC on, today's start and
+// the price now are a day apart within the slack, but today is not finished.
+const isFinished = ([start, end]) => end.t >= dayStartOf(start.t) + DAY
+
 const daysOf = (prices) => {
   const points = prices.filter(isPriced).toSorted((a, b) => a.t - b.t)
-  const pairs = points.slice(1).map((end, index) => [points[index], end])
+  const pairs = points.slice(1).map((end, index) => [points[index], end]).filter(isWholeDay)
+  const all = pairs.map(pastDayOf)
+  const finished = all.filter((past, index) => isFinished(pairs[index]))
 
-  return pairs.filter(isWholeDay).map(pastDayOf)
+  return { all, finished }
 }
+
+const NO_DAYS = { all: [], finished: [] }
 
 // The lessons ask for the same pet's days many times while they build a round.
 const KNOWN_DAYS = new WeakMap()
+
+const knownDaysOf = (pet) => {
+  const prices = pet.dailyPrices
+  if (!Array.isArray(prices)) return NO_DAYS
+  if (!KNOWN_DAYS.has(prices)) KNOWN_DAYS.set(prices, daysOf(prices))
+
+  return KNOWN_DAYS.get(prices)
+}
 
 /**
  * Every whole past day in a pet's daily prices, oldest first: { day, t, from, to, change }, the
  * day 'YYYY-MM-DD' (UTC), its first and last price and its move in percent.
  * @param {Object} pet A PetState with `dailyPrices`
  */
-export const pastDaysOf = (pet) => {
-  const prices = pet.dailyPrices
-  if (!Array.isArray(prices)) return []
-  if (!KNOWN_DAYS.has(prices)) KNOWN_DAYS.set(prices, daysOf(prices))
+export const pastDaysOf = (pet) => knownDaysOf(pet).all
 
-  return KNOWN_DAYS.get(prices)
-}
+/**
+ * The same days (the very same objects), without a today that is not over yet: what a chart of
+ * whole days draws.
+ * @param {Object} pet A PetState with `dailyPrices`
+ */
+export const finishedDaysOf = (pet) => knownDaysOf(pet).finished
 
 // The day with the biggest fall, or null when no day fell.
 export const worstDayOf = (pet) => {

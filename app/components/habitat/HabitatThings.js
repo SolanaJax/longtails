@@ -1,17 +1,21 @@
 'use client'
 
-import { Children, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Children, cloneElement, useEffect, useRef, useState } from 'react'
+import { travelFrames } from '@/app/components/pet/lib/travel'
 import { HabitatThing } from '@/app/components/pet/HabitatThing'
 import { HABITAT_THINGS } from '@/app/components/pet/habitatThings'
-import { tightSizeOf } from '@/app/components/world/pixels'
+import { PondCell } from '@/app/components/habitat/Scenery'
+import { Meadow, Verges } from '@/app/components/habitat/FarmScene'
+import { lifeOf, ranchOf } from '@/app/components/habitat/ranch'
+import { useWidthOf } from '@/app/components/habitat/sceneryParts'
+import { useRoam } from '@/app/components/habitat/useRoam'
+import { crossing, gaitOf, poseAt } from '@/app/components/pet/sprite/stride'
+import { stepAt, stopSteps } from '@/app/components/pet/sprite/drive'
+import { LIBRARY } from '@/app/components/pet/sprite/library'
+import { footprintOf } from '@/app/components/pet/sprite/footprint'
+import { drawnStateOf } from '@/app/lib/share/draw'
+import { useDialogOpen } from '@/app/components/shell/useFocusTrap'
 import { play } from '@/app/lib/sound'
-
-// The things bought in the shop, in the habitat. The ground things stand in strips of their own
-// between the rows of pets, so they never cover a pet, a bubble or a name tag, and the rainbow
-// gets a taller sky of its own. A bought thing drops in with a bounce and the nearest pet hops,
-// then walks over and uses it. A thing bought today shows "New" with a few stars for a moment.
-// Now and then a pet walks over to a thing and uses it for a few seconds. All of it is plain DOM
-// animation, and none of it plays with reduced motion.
 
 // How much bigger than the pets' grid each thing is drawn, so a ball is about half a pet (it is
 // the first thing bought and has to read on a small phone) and a tree or a tent is as big as a
@@ -42,57 +46,7 @@ const sizeOf = (thing, px) => {
   return { scale, width: width * scale, height: height * scale }
 }
 
-// How the free width of a strip is shared out before each thing: even gaps, and a thing on its
-// own a little off centre. Every other strip is mirrored, so the things don't line up down the
-// habitat.
-const ALONE = 0.3
-
-const spreadOf = (count) => (count === 1
-  ? [ALONE]
-  : Array.from({ length: count }, (_, index) => (index + 1) / (count + 1)))
-
-// Where each thing's middle goes, as a CSS length: its share of the free width, plus the things
-// before it.
-const leftsOf = (widths, mirror) => {
-  const spread = spreadOf(widths.length)
-  const shares = mirror ? spread.map((share) => 1 - share).reverse() : spread
-  const total = widths.reduce((sum, width) => sum + width, 0)
-
-  return widths.map((width, index) => {
-    const before = widths.slice(0, index).reduce((sum, each) => sum + each, 0)
-
-    return `calc((100% - ${ total }px) * ${ shares[index] } + ${ before + width / 2 }px)`
-  })
-}
-
-// Grid pixels: back things stand a little higher than front ones, front things keep off the
-// bubbles of the row below, and each strip has some air.
-const BACK_LIFT = 3
-const FRONT_LIFT = 1
-const STRIP_AIR = 2
-
 const quietMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-// The pets' grid has 3 columns on a phone, 4 from sm and 5 from lg (FIELD_CLASS in Habitat).
-const COLUMN_QUERIES = [
-  ['(min-width: 1024px)', 5],
-  ['(min-width: 640px)', 4]
-]
-
-const columnsNow = () => {
-  const match = COLUMN_QUERIES.find(([query]) => window.matchMedia(query).matches)
-
-  return match?.[1] ?? 3
-}
-
-const subscribeColumns = (listener) => {
-  const queries = COLUMN_QUERIES.map(([query]) => window.matchMedia(query))
-  queries.forEach((query) => query.addEventListener('change', listener))
-
-  return () => queries.forEach((query) => query.removeEventListener('change', listener))
-}
-
-const useColumns = () => useSyncExternalStore(subscribeColumns, columnsNow, () => 3)
 
 const centreOf = (node) => {
   const box = node.getBoundingClientRect()
@@ -166,7 +120,7 @@ const LOOK = [
 // Toward the thing and back, by `side` (1 is to the right).
 const leanOf = (side) => [
   { transform: 'translateX(0)' },
-  { transform: `translateX(${ side * 12 }px) rotate(${ side * 6 }deg)`, offset: 0.4 },
+  { transform: `translate(${ side * 12 }px, 2px)`, offset: 0.4 },
   { transform: 'translateX(0)' }
 ]
 
@@ -207,33 +161,33 @@ const isOnScreen = (node) => {
 
 // A pet sits down: it sinks a little, holds, and gets up.
 const SIT = [
-  { transform: 'translateY(0) scaleY(1)' },
-  { transform: 'translateY(4px) scaleY(0.9)', offset: 0.15 },
-  { transform: 'translateY(4px) scaleY(0.9)', offset: 0.85 },
-  { transform: 'translateY(0) scaleY(1)' }
+  { transform: 'translateY(0)' },
+  { transform: 'translateY(4px)', offset: 0.15 },
+  { transform: 'translateY(4px)', offset: 0.85 },
+  { transform: 'translateY(0)' }
 ]
 
 // Sat by the fire, swaying in its warmth.
 const WARM_SIT = [
-  { transform: 'translateY(4px) scaleY(0.9) rotate(0)' },
-  { transform: 'translateY(4px) scaleY(0.9) rotate(-4deg)', offset: 0.25 },
-  { transform: 'translateY(4px) scaleY(0.9) rotate(4deg)', offset: 0.75 },
-  { transform: 'translateY(4px) scaleY(0.9) rotate(0)' }
+  { transform: 'translateY(4px)' },
+  { transform: 'translate(-3px, 3px)', offset: 0.25 },
+  { transform: 'translate(3px, 3px)', offset: 0.75 },
+  { transform: 'translateY(4px)' }
 ]
 
 // Little hops in the puddle.
 const SPLASH = [
   { transform: 'translateY(0)' },
   { transform: 'translateY(-12px)', offset: 0.35 },
-  { transform: 'translateY(0) scaleY(0.9)', offset: 0.6 },
+  { transform: 'translateY(2px)', offset: 0.6 },
   { transform: 'translateY(0)' }
 ]
 
 const RIDE = [
-  { transform: 'rotate(0)' },
-  { transform: 'translateX(8px) rotate(6deg)', offset: 0.3 },
-  { transform: 'translateX(-8px) rotate(-6deg)', offset: 0.75 },
-  { transform: 'rotate(0)' }
+  { transform: 'translateX(0)' },
+  { transform: 'translate(8px, -2px)', offset: 0.3 },
+  { transform: 'translate(-8px, -2px)', offset: 0.75 },
+  { transform: 'translateX(0)' }
 ]
 
 // Into the tent and out again.
@@ -340,13 +294,14 @@ const popDrops = (node) => {
   })
 }
 
-const lerp = (from, to, share) => from + (to - from) * share
-
 // Where the pet's picture has to move so its feet land on `spot` (screen pixels).
 const offsetTo = (pet, spot) => {
   const box = pet.getBoundingClientRect()
 
-  return { x: spot.x - (box.left + box.width / 2), y: spot.y - (box.top + box.height * FEET) }
+  return {
+    x: Math.round(spot.x - (box.left + box.width / 2)),
+    y: Math.round(spot.y - (box.top + box.height * FEET))
+  }
 }
 
 // Where its feet go at a thing: on it, or just beside it on the side it came from, unless the
@@ -375,28 +330,39 @@ const slideSpotOf = (thing, share) => {
   return { x: box.left + box.width * share.x, y: box.top + box.height * share.y }
 }
 
-const WALK_BOB = 4
+const walk = async (pet, run, from, to) => {
+  const size = pet.querySelector('.pet-art').offsetWidth
+  const { performer, stage } = pet.querySelector('[data-performer]').dataset
+  const length = distance(from, to) / Math.floor(size / 44)
+  if (!length) return
 
-// Little steps from one place to another, a bob on every other step. A place with a `size` draws
-// the pet that big there.
-const walkFrames = (from, to) => {
-  const steps = 6
+  const gait = gaitOf(performer, stage, 20, length > 52)
+  const pace = crossing(gait, length)
+  const steps = pace.duration / pace.interval
+  const path = Array.from({ length: steps + 1 }, (_, index) => {
+    const { cells } = poseAt(pace, index * pace.interval)
+    const share = cells / length
+    const x = Math.round(from.x + (to.x - from.x) * share)
+    const y = Math.round(from.y + (to.y - from.y) * share)
 
-  return Array.from({ length: steps + 1 }, (_, step) => {
-    const share = step / steps
-    const bob = step % 2 === 1 ? -WALK_BOB : 0
-    const x = lerp(from.x, to.x, share)
-    const y = lerp(from.y, to.y, share) + bob
-    const size = lerp(from.size ?? 1, to.size ?? 1, share)
-
-    return { transform: `translate(${ x }px, ${ y }px) scale(${ size })` }
+    return { transform: `translate(${ x }px, ${ y }px)`, easing: 'step-end' }
   })
-}
 
-const walkMsOf = (from, to) => {
-  const far = Math.hypot(to.x - from.x, to.y - from.y)
+  const frames = to.size ? climbingFrames(path, from, to) : path
+  let frame = 0
+  const next = () => {
+    stepAt(pet, frame, to.x < from.x, pace.action)
+    frame += 1
+  }
 
-  return Math.min(1600, Math.max(700, far * 5))
+  next()
+  const timer = setInterval(next, pace.interval)
+  try {
+    await run(pet, frames, { duration: pace.duration })
+  } finally {
+    clearInterval(timer)
+    stopSteps(pet)
+  }
 }
 
 // A move played where the pet stands: every frame moved by its offset.
@@ -407,9 +373,7 @@ const movedTo = (at, frames) => frames.map((frame) => ({
 
 const HOME = { x: 0, y: 0 }
 
-const TILT = [{ transform: 'rotate(0)' }, { transform: 'rotate(-8deg)' }]
-
-const CLIMB_MS = 800
+const CROUCH = [{ transform: 'translateY(0)' }, { transform: 'translateY(3px)' }]
 
 // Where a pet's feet go at a stop: a cut pet sinks behind the sill until only its top shows.
 const stopSpotOf = (thing, pet, { x, y, size, cut = FEET }) => {
@@ -422,9 +386,15 @@ const stopSpotOf = (thing, pet, { x, y, size, cut = FEET }) => {
 
 const clipOf = (cut) => `inset(0 0 ${ cut ? (1 - cut) * 100 : 0 }% 0)`
 
-const stopFrameOf = ({ x, y, size, cut }) => ({
-  transform: `translate(${ x }px, ${ y }px) scale(${ size })`,
-  clipPath: clipOf(cut)
+const climbingFrames = (path, from, to) => path.map((frame, index) => {
+  const part = index / (path.length - 1)
+  const stop = part < 0.5 ? from : to
+
+  return {
+    ...frame,
+    transform: frame.transform,
+    clipPath: clipOf(stop.cut)
+  }
 })
 
 // A move played at a stop, the pet as big and as cut as it is there.
@@ -433,7 +403,7 @@ const atStop = (stop, frames) => frames.map((frame) => {
 
   return {
     ...frame,
-    transform: `${ there } ${ frame.transform ?? '' } scale(${ stop.size })`,
+    transform: `${ there } ${ frame.transform ?? '' }`,
     clipPath: clipOf(stop.cut)
   }
 })
@@ -447,9 +417,7 @@ const climbSteps = ({ thing, pet, use, run }) => {
   const seat = stops.at(-1)
   const timing = { duration: use.ms ?? 1600, iterations: use.times ?? 1 }
 
-  const climb = (from, to) => () => run(pet, [stopFrameOf(from), stopFrameOf(to)], {
-    duration: CLIMB_MS
-  })
+  const climb = (from, to) => () => walk(pet, run, from, to)
 
   const ups = stops.slice(1).map((stop, index) => climb(stops[index], stop))
   const downs = stops.slice(1).map((stop, index) => climb(stop, stops[index])).reverse()
@@ -463,11 +431,11 @@ const climbSteps = ({ thing, pet, use, run }) => {
   }
 
   return [
-    () => run(pet, walkFrames(HOME, foot), { duration: walkMsOf(HOME, foot) }),
+    () => walk(pet, run, HOME, foot),
     ...ups,
     sit,
     ...downs,
-    () => run(pet, walkFrames(foot, HOME), { duration: walkMsOf(foot, HOME) })
+    () => walk(pet, run, foot, HOME)
   ]
 }
 
@@ -482,20 +450,17 @@ const visitSteps = ({ thing, pet, use, run, field }) => {
     const end = offsetTo(pet, slideSpotOf(thing, SLIDE_END))
     const base = { x: top.x, y: end.y }
 
-    const down = [
-      { transform: `translate(${ top.x }px, ${ top.y }px) rotate(-8deg)` },
-      { transform: `translate(${ end.x }px, ${ end.y }px) rotate(-14deg)` }
-    ]
+    const down = travelFrames(top, end, 650)
 
     return [
-      () => run(pet, walkFrames(HOME, base), { duration: walkMsOf(HOME, base) }),
-      () => run(pet, walkFrames(base, top), { duration: 900 }),
-      () => run(pet, movedTo(top, TILT), { duration: 300 }),
-      () => run(pet, down, { duration: 650, easing: 'ease-in' }),
+      () => walk(pet, run, HOME, base),
+      () => walk(pet, run, base, top),
+      () => run(pet, movedTo(top, CROUCH), { duration: 300 }),
+      () => run(pet, down, { duration: 650, easing: 'linear' }),
       () => {
         popHeart(pet)
 
-        return run(pet, walkFrames(end, HOME), { duration: walkMsOf(end, HOME) })
+        return walk(pet, run, end, HOME)
       }
     ]
   }
@@ -519,31 +484,17 @@ const visitSteps = ({ thing, pet, use, run, field }) => {
     if (use.heart) popHeart(pet)
     if (use.drops) popDrops(kind === 'puddle' ? thing : pet)
 
-    return run(pet, walkFrames(there, HOME), { duration: walkMsOf(there, HOME) })
+    return walk(pet, run, there, HOME)
   }
 
   return [
-    () => run(pet, walkFrames(HOME, there), { duration: walkMsOf(HOME, there) }),
+    () => walk(pet, run, HOME, there),
     useIt,
     after
   ]
 }
 
 const BUSY_CHECK_MS = 200
-
-// The name tag and bubble stay in the pet's place (PetSpot marks them), so they fade out while
-// the pet is away and back in when it is home.
-const FADE = 'opacity 250ms ease'
-
-const leftBehindOf = (pet) => {
-  const spot = pet.closest('.pet-spot')
-
-  return spot ? [...spot.querySelectorAll('[data-stays-home]')] : []
-}
-
-const fadeAll = (nodes, opacity) => nodes.forEach((node) => {
-  Object.assign(node.style, { transition: FADE, opacity })
-})
 
 // One pet walks to a thing, uses it for a few seconds and walks back. It stops at once, back in
 // its place, when `isBusy()` turns true. Resolves when it is over either way.
@@ -555,7 +506,10 @@ const visit = async ({ thing, pet, field, isBusy }) => {
   let stopped = false
 
   const run = (node, frames, options) => {
-    const animation = node.animate(frames, { easing: 'ease-in-out', fill: 'forwards', ...options })
+    const poses = node === pet && !frames[0].easing
+    const path = poses ? frames.map((frame) => ({ ...frame, easing: 'step-end' })) : frames
+    const easing = node === pet ? 'linear' : 'ease-in-out'
+    const animation = node.animate(path, { easing, fill: 'forwards', ...options })
     playing.push(animation)
 
     return animation.finished
@@ -567,15 +521,16 @@ const visit = async ({ thing, pet, field, isBusy }) => {
   }
 
   const watch = window.setInterval(() => {
-    if (isBusy()) stop()
+    if (!pet.isConnected || isBusy()) stop()
   }, BUSY_CHECK_MS)
 
-  // Over the things and the other pets while it is out, its feet as the pivot.
-  const { zIndex, position, transformOrigin } = pet.style
-  Object.assign(pet.style, { zIndex: '5', position: 'relative', transformOrigin: '50% 90%' })
+  const depth = Number(pet.parentElement.style.getPropertyValue('--depth'))
+  pet.style.transformOrigin = '50% 90%'
   pet.dataset.visiting = ''
-  const leftBehind = leftBehindOf(pet)
-  fadeAll(leftBehind, '0')
+  const follow = setInterval(() => {
+    const shift = new DOMMatrixReadOnly(getComputedStyle(pet).transform)
+    pet.style.zIndex = String(Math.round(depth + shift.m42 + 1))
+  }, 65)
 
   try {
     for (const step of visitSteps({ thing, pet, use, run, field })) {
@@ -588,9 +543,10 @@ const visit = async ({ thing, pet, field, isBusy }) => {
   } finally {
     window.clearInterval(watch)
     playing.forEach((animation) => animation.cancel())
-    Object.assign(pet.style, { zIndex, position, transformOrigin })
+    clearInterval(follow)
+    pet.style.zIndex = ''
+    pet.style.transformOrigin = ''
     delete pet.dataset.visiting
-    fadeAll(leftBehind, '')
   }
 }
 
@@ -602,7 +558,11 @@ const isDialogOpen = () => Boolean(document.querySelector('[role="dialog"]'))
 // The pet drawn closest to a thing, among the pets in this field.
 const nearestPetIn = (box, thing) => {
   const here = centreOf(thing)
-  const pets = [...box.querySelectorAll('.pet-spot .pet-art')].filter(isOnScreen)
+  const awake = (pet) => !pet.matches(':active, :focus-visible, [data-roaming], [data-arriving]') &&
+    !pet.hasAttribute('data-watching') && pet.querySelector('[data-performer]') && isOnScreen(pet)
+
+  const query = '.ranch-resident:not([data-grounded]) .pet-spot'
+  const pets = [...box.querySelectorAll(query)].filter(awake)
   if (pets.length === 0) return null
 
   return pets.reduce((best, pet) => {
@@ -638,7 +598,7 @@ const useThingVisits = (box, count, paused, aim) => {
 
   // Resolves true when a pet went, false when it could not go now.
   const goTo = useRef(async (pickFrom) => {
-    const isBusy = () => pausedRef.current || document.hidden || isDialogOpen()
+    const isBusy = () => pausedRef.current || document.hidden || isDialogOpen() || quietMotion()
     if (going.current || isBusy() || !box.current) return false
 
     const things = [...box.current.querySelectorAll('[data-thing]')].filter(isOnScreen)
@@ -707,7 +667,7 @@ const greet = (node) => {
   const pet = nearestPetOf(node)
   if (!pet) return
 
-  pet.animate(HOP, { duration: 650, easing: 'ease-out' })
+  pet.animate(HOP, { duration: 650, easing: 'steps(12, end)' })
   popHeart(pet)
 }
 
@@ -834,136 +794,145 @@ const Thing = ({ thing, px, order, sparkle, style }) => {
 }
 
 const isGround = (thing) => HABITAT_THINGS[thing]?.place === 'ground'
-const isFront = (thing) => HABITAT_THINGS[thing]?.spot === 'front'
+const residentOf = (child, index) => {
+  const { bubble, life, state, stray, visitor, wear, walkIn } = child.props
+  const guest = stray?.state ?? (visitor?.pet ? drawnStateOf(visitor.pet) : null)
+  const pet = state ?? guest ?? {}
+  const behavior = life ?? lifeOf(pet)
+  const footprint = footprintOf(pet, wear)
+  const due = index * 480 + (behavior.action === 'bound' ? 0 : 1600)
 
-// The ground things dealt in turn to the strips under each row, so the first ones bought land
-// near the top of the habitat and every strip stays short. A thing that fits in no strip, as
-// `room` wide as a row of pets, gets a strip of its own after the last row.
-const stripsOf = (things, rows, px, room) => {
-  const strips = Array.from({ length: rows }, () => [])
-  const widthOf = (thing) => sizeOf(thing, px).width
-  const filled = (strip) => strip.reduce((sum, thing) => sum + widthOf(thing), 0)
+  const resident = Boolean(state)
+  const enter = Boolean(stray || walkIn)
 
-  things.forEach((thing, index) => {
-    const fits = (strip) => strip.length === 0 || filled(strip) + widthOf(thing) <= room
-    const turn = strips.map((_, step) => strips[(index + step) % strips.length])
-    const strip = turn.find(fits)
+  return {
+    ...behavior, resident, enter, footprint, stage: pet.stage, speaks: Boolean(bubble),
+    due, index, key: child.key
+  }
+}
 
-    if (strip) strip.push(thing)
-    else strips.push([thing])
+const DRESSED_SEAT = { speaks: true, footprint: { height: 40 } }
+
+const fieldSpace = (residents, toys) => {
+  const height = (width) => `${ ranchOf({ width, residents, toys }).height }px`
+
+  return {
+    '--narrow': height(320),
+    '--phone': height(390),
+    '--tablet': height(600),
+    '--four': height(678),
+    '--open': height(872)
+  }
+}
+
+const WarmSheets = ({ residents }) => {
+  const kinds = new Set(residents.map((resident) => resident.footprint.kind))
+
+  return [...kinds].map((kind) => {
+    const Sheet = LIBRARY[kind]
+
+    return <Sheet key={kind} preload />
   })
-
-  return strips
 }
 
-const standOf = (thing, px) => px * (isFront(thing) ? FRONT_LIFT : BACK_LIFT)
+export const ThingField = ({
+  owned, px, gift, fresh = null, newToday = [], paused, children
+}) => {
+  const [box, measured] = useWidthOf()
+  const width = Math.round(measured)
+  const spots = Children.toArray(children)
+  const residents = spots.map(residentOf)
+  const scale = width < 600 ? 2 : Math.min(3, px)
+  const toys = owned.filter(isGround).map((thing) => ({ thing, ...sizeOf(thing, scale) }))
 
-const stripHeightOf = (things, px) => {
-  const tallest = Math.max(...things.map((thing) => sizeOf(thing, px).height + standOf(thing, px)))
+  // Speech and age arrive after the wallet. Reserve a dressed adult seat for each,
+  // including the stray, and use the measured drawing only for taps and clearance.
+  const stray = spots.some((child) => child.props.stray)
+  const seats = Array(residents.length + Number(!stray)).fill(DRESSED_SEAT)
 
-  return tallest + px * STRIP_AIR
-}
+  const plan = ranchOf({ width, residents: seats, toys })
+  const { height, things, lanes } = plan
+  const stops = [...plan.stops, ...lanes]
+  const homes = plan.homes.slice(0, residents.length).map((home, index) => ({
+    ...home,
+    ...residents[index],
+    tall: residents[index].footprint.height * home.size / 44,
+    reach: residents[index].footprint.radius * home.size / 44
+  }))
 
-// One strip of things, a whole row wide, with even gaps between them. Back things stand a little
-// higher and behind the front ones.
-const Strip = ({ things, px, fresh, newToday, mirror }) => {
-  const shown = mirror ? [...things].reverse() : things
-  const lefts = leftsOf(shown.map((thing) => sizeOf(thing, px).width), mirror)
+  const aim = Array.isArray(fresh) ? fresh[0] : fresh
+  const clearing = lanes.length ? null : stops.find((stop) => stop.action === 'visit')
+  const park = clearing ? `${ clearing.x }px` : homes.length === 1 ? '30%' : '50%'
+  const serve = clearing?.y ?? lanes[0]?.y ?? height - 19
+
+  const dialog = useDialogOpen()
+  const resting = paused || dialog
+
+  useThingVisits(box, owned.length, resting, aim)
+  useRoam(box, { width, height, homes, stops, gift, ready: Boolean(measured) }, resting)
 
   return (
-    <li
-      aria-hidden='true'
-      className='pointer-events-none relative col-span-full'
-      style={{ height: stripHeightOf(things, px) }}
+    <ul
+      ref={box}
+      className='ranch-ground'
+      data-paused={resting ? '' : undefined}
+      style={width ? { height } : fieldSpace(seats, toys)}
     >
-      {shown.map((thing, index) => (
-        <Thing
-          key={thing}
-          thing={thing}
-          px={px}
-          order={orderIn(fresh, thing)}
-          sparkle={newToday.includes(thing)}
-          style={{
-            left: lefts[index],
-            bottom: standOf(thing, px),
-            zIndex: isFront(thing) ? 2 : 1
-          }}
-        />
+      <Meadow />
+      {!width && <WarmSheets residents={residents} />}
+      <li
+        className='farm-serve'
+        style={{ '--serve': `${ serve }px`, '--park': park }}
+      >
+        <button type='button' className='farm-ball' aria-label='Toss a ball for the pets'>
+          <HabitatThing thing='ball' scale={3} />
+        </button>
+      </li>
+      {width >= 790 && !things.length && homes.length < 3 && (
+        <PondCell y={height - 44} px={4} />
+      )}
+      <Verges width={width} height={height} homes={homes} stops={stops} />
+      {things.map(({ thing, x, y, height: tall }) => (
+        <li key={thing} aria-hidden='true' className='pointer-events-none'>
+          <Thing
+            thing={thing}
+            px={scale}
+            order={orderIn(fresh, thing)}
+            sparkle={newToday.includes(thing)}
+            style={{ left: x, top: y - tall, zIndex: y }}
+          />
+        </li>
       ))}
-    </li>
+      {width > 0 && spots.map((child, index) => {
+        const { x, y, size, action, walks, reach, tall } = homes[index]
+        const room = width < 600 ? Math.min(108, Math.floor(width / 2) - 5) : 146
+
+        return (
+          <li
+            key={child.key}
+            className='ranch-resident'
+            data-action={action}
+            data-grounded={!walks ? '' : undefined}
+            style={{
+              left: x - room / 2,
+              top: y - size,
+              '--reach': `${ reach }px`,
+              '--tall': `${ tall }px`,
+              '--size': `${ size }px`,
+              '--tag-space': `${ room }px`,
+              '--depth': y
+            }}
+          >
+            {cloneElement(child, { size })}
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
-/**
- * The pets' grid with the ground things in strips between its rows.
- * @param {{ owned: string[], px: number, fresh?: string|string[]|null, newToday?: string[],
- *   paused?: boolean, className: string, children: any }} props children: the pet spots.
- *   fresh: the keys just bought, which drop in and get a visit. newToday: the keys bought today,
- *   which sparkle. paused: a sheet or card is up, so no pet goes to a thing. filler: draws
- *   scenery in the free cells at the end of the last row, given how many there are. cells: how
- *   many spots really show, as a spot can draw nothing
- */
-export const ThingField = (props) => {
-  const { owned, px, fresh = null, newToday = [], paused = false, className, children } = props
-  const { filler = null, cells = null } = props
-  const box = useRef(null)
-  const columns = useColumns()
-  const spots = Children.toArray(children)
-  const rows = Math.max(1, Math.ceil(spots.length / columns))
-  const strips = stripsOf(owned.filter(isGround), rows, px, tightSizeOf(px) * columns)
-  const free = (columns - ((cells ?? spots.length) % columns)) % columns
-  const fill = filler && free > 0 ? [filler(free)] : []
-
-  const [aim = null] = [fresh ?? []].flat()
-
-  useThingVisits(box, owned.length, paused, aim)
-
-  const stripOf = (row) => (
-    <Strip
-      key={`things-${ row }`}
-      things={strips[row]}
-      px={px}
-      fresh={fresh}
-      newToday={newToday}
-      mirror={row % 2 === 1}
-    />
-  )
-
-  const items = spots.flatMap((spot, index) => {
-    const row = Math.floor(index / columns)
-    const isLast = index === spots.length - 1
-    const rowEnds = (index + 1) % columns === 0 || isLast
-    const after = isLast ? fill : []
-    if (!rowEnds || strips[row].length === 0) return [spot, ...after]
-
-    return [spot, ...after, stripOf(row)]
-  })
-
-  const extraRows = strips.slice(rows).map((_, index) => rows + index)
-
-  return <ul ref={box} className={className}>{items}{extraRows.map(stripOf)}</ul>
-}
-
-const RAINBOW_SHARE = 0.85
+const RAINBOW_SHARE = 0.48
 const SKY_TOP = 2
-
-// The rainbow is drawn as wide as fits, in whole screen pixels, up to twice the pets' grid.
-const useWidth = () => {
-  const box = useRef(null)
-  const [width, setWidth] = useState(0)
-
-  useEffect(() => {
-    const node = box.current
-    if (!node) return
-
-    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width))
-    observer.observe(node)
-
-    return () => observer.disconnect()
-  }, [])
-
-  return [box, width]
-}
 
 /**
  * The open sky above the field, `rows` grid pixels tall, or taller with the rainbow across it.
@@ -972,14 +941,13 @@ const useWidth = () => {
  *   newToday?: string[] }} props
  */
 export const SkyRoom = ({ owned, px, rows, fresh = null, newToday = [] }) => {
-  const [box, width] = useWidth()
+  const [box, width] = useWidthOf()
   const rainbow = owned.includes('rainbow') && width > 0
   const art = HABITAT_THINGS.rainbow
   const scale = Math.min(px * 2, Math.max(px, Math.floor((width * RAINBOW_SHARE) / art.width)))
-  const tall = rainbow ? art.height * scale + px * SKY_TOP : 0
 
   return (
-    <div ref={box} className='relative' style={{ height: Math.max(px * rows, tall) }}>
+    <div ref={box} className='relative' style={{ height: px * rows }}>
       {rainbow && (
         <span aria-hidden='true' className='pointer-events-none absolute inset-x-0 top-0'>
           <RainbowThing

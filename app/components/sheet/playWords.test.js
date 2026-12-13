@@ -129,7 +129,7 @@ describe('words', () => {
     const open = { gift: { ready: false, packed: false, treats: 6 } }
 
     expect(jarOf({ gift: { ready: true, packed: true, treats: 5 } }).state).toBe('ready')
-    expect(jarOf(sealed).text).toBe('Jar sealed. Opens tomorrow.')
+    expect(jarOf(sealed).text).toBe('5 treats tomorrow')
     expect(jarOf(open).text).toBe('Jar: 0 of 3 goals')
     expect(jarOf({ ...open, goals: { done: 2 } }).text).toBe('Jar: 2 of 3 goals')
   })

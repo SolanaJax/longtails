@@ -20,7 +20,7 @@
 //   treats: number               the wallet's treats
 //   goals: { learn, care, guess: boolean, done: 0 to 3 }   learn: a lesson, a practice, or a
 //                                quiz with 2 or more right. care: a pet's question or its
-//                                check-up question answered, right or wrong
+//                                check-up answered, right or wrong, or a paid walk catch
 //   next: { kind, mint, key, line } | null   the one best thing to do now (game/next.js).
 //                                kind, first match wins: 'collect' (a settled guess, or
 //                                key 'jar' for the treat jar), 'petQuiz' (the care goal),
@@ -82,19 +82,20 @@
 //                                friend. key: its id, card: the share card without the pet,
 //                                { kind: 'badge', badge } | { kind: 'month', month } |
 //                                { kind: 'weekTest', week, right, of }; add the pet
-//                                (sharePetOf) and open the share sheet. line: "New badge:
+//                                (sharePetOf) and open the share sheet. line: "New achievement:
 //                                Week of flame. Show a friend?", "You cleared month 3 of the
 //                                ladder. Show a friend?", "Week 2 test: 6 of 8 right. Show a
 //                                friend?". Call seeShare() once the sheet is opened or closed:
 //                                no more share steps today. laterStep() puts it off like any
 //                                step), 'done' (its line
-//                                says what waits tomorrow; never while a check-up or an open
-//                                lesson waits).
+//                                says what waits tomorrow; never while a check-up waits, or
+//                                a lesson Next still leads to today: 3 new ones a day).
 //                                line: "Next lesson: Average price. Up to 3 treats."
-//   tomorrow: [{ kind, mint, line }]   kind 'unit' (a unit opens), 'guess' (a guess settles),
+//   tomorrow: [{ kind, mint, line }]   kind 'guess' (a guess settles),
 //                                'jar' (it opens, or "2 goals to go: the jar opens
 //                                tomorrow."), 'meal' (a planned meal is due), 'thing' ("12
-//                                more treats: a campfire."; never a paused plan)
+//                                more treats: a campfire."; never a paused plan), 'lesson'
+//                                ("Your next lesson: Dips.", once today's 3 are taken)
 //   meals: {                     the meal plans of the pets on screen (the meal plan replaced
 //                                the practice plan: pretend in the sample and for a wallet
 //                                only looked at, real with a connected wallet)
@@ -149,7 +150,7 @@
 //                                order (share/badges.js badgesOf). Once earned, kept for good.
 //                                Badges pay nothing. card: { kind: 'badge', badge: key }
 //   newBadges: [the same rows]   badges earned and not announced yet, in the order earned:
-//                                show each once ("New badge: Week of flame"), then call
+//                                show each once ("New achievement: Week of flame"), then call
 //                                seeBadges()
 //   visitor: { code, from, pet, name, treats, seenAt, leavesAt } | null   a friend's pet
 //                                visiting (share/friends.js visitViewOf), shown for 24 hours
@@ -196,13 +197,10 @@
 //     next: number|null          the next milestone (3, 7, 14, 30, 60, 100), null after 100
 //   }
 //   school: {
-//     path: [{ unit, title, open, locked, done, look, lessons: [{ key, title, open, done,
-//              perfect, stars }] }]   units 1 and 2 both on day 1 (unit 2 opens the moment
-//                                unit 1 is done), then one unit a day: a unit opens on the
-//                                UTC day after the one before is done. locked: null,
-//                                'previous' (the unit before is not done) or 'tomorrow'.
-//                                Lessons inside an open unit in any order. stars 0 to 3:
-//                                done on 1, 3 and 10 different UTC days
+//     path: [{ unit, title, done, look, lessons: [{ key, title, done, perfect, stars }] }]
+//                                every unit is open from the start, lessons in any order.
+//                                Next leads round the units (school/path.js tourOf). stars 0
+//                                to 3: done on 1, 3 and 10 different UTC days
 //     rank: { name, done, next: { name, at } | null }   Rookie 0, Helper 3, Keeper 6,
 //                                Ranger 9, Expert 12, Master 15, Legend 18, Sage 21 lessons
 //                                done
@@ -319,7 +317,7 @@
 //     packed: boolean            all three goals were done and the gift waits
 //     opensAt: number|null       Unix ms, the start of the next UTC day after packing
 //     ready: boolean             packed and opensAt has passed: openGift() works
-//     treats: number             what the packed gift holds: JAR_TREATS (5), every time
+//     treats: number             what the packed gift holds: 5, or 7 every seventh jar
 //   }
 //   welcome: null | {            the welcome back card, until closeWelcome()
 //     since: number              Unix ms of the last visit
@@ -443,10 +441,10 @@
 //                        shopSeenDay; buyThing sets it too)
 //   luckyPat(mint)       { ok, treats: 0, bond: 1, levelBefore, levelAfter, look }
 //                        call it on every 10th pat of a combo; only the first each day counts
-//   finishWalk(mint, { treats, streak, crumbs, total })
+//   finishWalk(mint, { treats, streak, crumbs, total, active })
 //                        { ok, treats, paid, bond, levelBefore, levelAfter, look, best,
-//                        newBest, giftPacked: false, milestone: null }. The walk is a
-//                        bonus, not a goal. A paid walk (the pet's first today, within 2
+//                        newBest, giftPacked, milestone }. A paid catch on an active walk
+//                        counts for care. A paid walk (the pet's first today, within 2
 //                        paid plays a day) pays exactly the treats grabbed (0 to 5), and
 //                        gives the pet 2 bond only when a treat was grabbed
 //   answerWalk(mint, { right })
@@ -693,7 +691,7 @@
 //                        whoever won. Else counted false, treats 0, unpaid 'fed' (nothing
 //                        fed by hand), 'past' (an older month) or 'done' (already counted
 //                        today). reasons: unknown, notYet, result
-//   seeBadges()          { ok }   the new badges were shown: newBadges empties
+//   seeBadges()          { ok }   the new achievements were shown: newBadges empties
 //   countRested(result)  { ok, rested }   pass each LayToRest onDone result (burnResultOf):
 //                        only a confirmed one counts, each closed ghost once, each signature
 //                        once. Feeds the 'Rest in peace' badge. reasons: notConfirmed, counted
@@ -718,6 +716,7 @@
 //   `look` in a result is the look just unlocked (show the reveal), or null.
 //   `giftPacked` is true when the action finished today's third goal.
 //   `milestone` is a flame count just reached (3, 7, 14, 30, 60, 100), or null.
+//   Its extra treats are already in the wallet, separate from the action's own treats.
 // }
 
 export { useGame, useSampleDay } from '@/app/lib/game/useGame'

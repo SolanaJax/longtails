@@ -9,10 +9,12 @@ import { ShareButton } from '@/app/components/token/ShareButton'
 import { UnknownToken } from '@/app/components/token/UnknownToken'
 import { POLL_MS } from '@/app/components/habitat/useHabitat'
 import { isUnlistedCard } from '@/app/lib/care/book'
+import { SaveNotice } from '@/app/components/shell/SaveNotice'
 import { useLivePets } from '@/app/lib/care/useLivePets'
 import { keepCardPalette } from '@/app/lib/habitat/keep'
 import { plainMessage, readLines, serverError } from '@/app/lib/lines'
 import { useWallet } from '@/app/lib/solana/wallet'
+import { pollWhileVisible } from '@/app/lib/visiblePoll'
 import { useNow } from '@/app/lib/useNow'
 
 const CARE_SCOPE = 'tokens'
@@ -25,13 +27,11 @@ const useTokenView = (address, initial) => {
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    let stopped = false
-    let timer = null
     const controller = new AbortController()
 
     const onLine = (line) => {
       if (line.error) throw serverError(line.error)
-      if (stopped) return
+      if (controller.signal.aborted) return
 
       setView((previous) => ({ ...line, card: keepCardPalette(previous?.card, line.card) }))
     }
@@ -42,19 +42,16 @@ const useTokenView = (address, initial) => {
         if (!response.ok) throw new Error(LOAD_FAILED)
 
         await readLines(response, onLine)
-        setError(null)
+        if (!controller.signal.aborted) setError(null)
       } catch (problem) {
-        if (problem.name !== 'AbortError') setError(plainMessage(problem, LOAD_FAILED))
+        if (!controller.signal.aborted) setError(plainMessage(problem, LOAD_FAILED))
       }
-
-      if (!stopped) timer = setTimeout(load, POLL_MS)
     }
 
-    load()
+    const stop = pollWhileVisible(load, () => POLL_MS)
 
     return () => {
-      stopped = true
-      clearTimeout(timer)
+      stop()
       controller.abort()
     }
   }, [address])
@@ -83,9 +80,9 @@ export const TokenView = ({ address, initial }) => {
   const { state } = pet
 
   return (
-    <div className='mx-auto flex w-full max-w-xl flex-col gap-4 px-3 pt-5 lg:max-w-5xl'>
-      <div className='flex flex-wrap items-center justify-between gap-3 px-1'>
-        <p className='text-sm font-bold' style={{ color: 'var(--ink-soft)' }}>
+    <div className='token-page mx-auto flex w-full max-w-xl flex-col gap-3 px-3 pt-4 lg:max-w-5xl'>
+      <div className='token-rail flex items-center justify-between gap-3'>
+        <p className='text-sm font-bold'>
           One token on its own, no wallet needed.
         </p>
         <ShareButton
@@ -95,6 +92,8 @@ export const TokenView = ({ address, initial }) => {
           className='toy-button toy-button-primary'
         />
       </div>
+      <SaveNotice scope={CARE_SCOPE} />
+      {account && <SaveNotice scope={account.address} />}
       <div className='toy-card overflow-clip'>
         <PetDetails
           layout='page'

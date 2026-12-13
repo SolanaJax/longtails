@@ -6,12 +6,10 @@ import { useHabitat } from '@/app/components/habitat/useHabitat'
 import { useWears } from '@/app/components/habitat/useWears'
 import { PopEmpty, PopPet } from '@/app/components/popout/PopPet'
 import { useLivePets } from '@/app/lib/care/useLivePets'
-import { useNow } from '@/app/lib/useNow'
 
 // The popup version of the desktop pet, for browsers without Document Picture-in-Picture.
 export const PopWindow = ({ wallet, demo }) => {
-  const { habitat, error } = useHabitat(wallet, { demo })
-  const now = useNow()
+  const { habitat, error, now } = useHabitat(wallet, { demo })
   const wearOf = useWears(demo ? 'demo' : wallet)
   const cards = useMemo(() => habitat?.pets ?? [], [habitat])
   const { live } = useLivePets(demo ? 'demo' : wallet, cards, now, {

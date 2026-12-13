@@ -1,5 +1,6 @@
 import { createElement } from 'react'
-import { PetArt } from '@/app/components/pet/PetArt'
+import { Logo } from '@/app/components/shell/LogoPet'
+import { StaticPet } from '@/app/components/pet/sprite/StaticPet'
 import { healthOf, isGhost, skyOf } from '@/app/lib/attention'
 import { moodLabelOf } from '@/app/lib/pet/engine/mood'
 import { escapeText, renderNode } from '@/app/lib/share/markup'
@@ -20,8 +21,7 @@ import { STAGE_WORDS } from '@/app/lib/words'
 
 export const CARD_SIZE = { width: 1200, height: 630 }
 
-// The pet's box on the card. At 470 pixels one grid pixel is 16 screen pixels, and the world
-// behind it is drawn on that same grid.
+// Leave a 15px gutter around the 44 cells at 10 pixels per cell.
 const PET = { left: 60, top: 90, size: 470 }
 
 const TEXT_LEFT = 620
@@ -33,10 +33,9 @@ const HEADLINE_LINES = 4
 const CHIP_SIZE = 24
 
 const COLOURS = {
-  ink: '#2b2233',
+  ink: '#392137',
   inkSoft: '#5d5368',
-  paper: '#fffaf1',
-  accent: '#7142cf'
+  paper: '#fff2ce'
 }
 
 const healthWords = (state) => {
@@ -57,7 +56,7 @@ const text = (content, { x, y, size, weight = 700, fill = COLOURS.ink }) => {
 const chipWidth = (label) => 32 + Math.ceil(textWidth(label, CHIP_SIZE))
 
 const chip = (label, { x, y }) => {
-  return `<rect x="${ x }" y="${ y }" width="${ chipWidth(label) }" height="44" rx="22" ` +
+  return `<rect x="${ x }" y="${ y }" width="${ chipWidth(label) }" height="44" rx="4" ` +
     `fill="${ COLOURS.paper }" stroke="${ COLOURS.ink }" stroke-width="3"/>` +
     text(label, { x: x + 16, y: y + 30, size: CHIP_SIZE, weight: 800 })
 }
@@ -71,7 +70,7 @@ const background = (state) => {
 }
 
 const petMarkup = (state) => {
-  const art = renderNode(createElement(PetArt, { state, size: PET.size, withStyles: false }))
+  const art = renderNode(createElement(StaticPet, { state, size: PET.size, withStyles: false }))
 
   return `<g transform="translate(${ PET.left } ${ PET.top })">${ art }</g>`
 }
@@ -136,9 +135,9 @@ const panel = (state) => {
     return text(line, { x: TEXT_LEFT, y, size: HEADLINE_SIZE, weight: 600 })
   })
 
-  return '<rect x="580" y="40" width="570" height="550" rx="36" ' +
+  return '<rect x="580" y="40" width="570" height="550" rx="6" ' +
     `fill="${ COLOURS.paper }" stroke="${ COLOURS.ink }" stroke-width="4"/>` +
-    text('LONGTAILS', { x: TEXT_LEFT, y: 96, size: 26, weight: 800, fill: COLOURS.accent }) +
+    `<g transform="translate(618 48)">${ renderNode(createElement(Logo)) }</g>` +
     text(name, { x: TEXT_LEFT, y: 166, size: nameSize }) +
     text(symbol, { x: TEXT_LEFT, y: 210, size: SYMBOL_SIZE, fill: COLOURS.inkSoft }) +
     chipRow(chipLabelsOf(state), { x: TEXT_LEFT, y: 236 }) +

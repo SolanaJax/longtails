@@ -6,6 +6,7 @@ import { Pet } from '@/app/components/pet/Pet'
 import { StampIcon } from '@/app/components/pet/Icons'
 import { SendVisit } from '@/app/components/sheet/SendVisit'
 import { useOwnKeys } from '@/app/components/sheet/WalkOverlay'
+import { useOpenSound } from '@/app/components/shell/useSoundWhen'
 import { momentOf, visitLineOf } from '@/app/components/habitat/friendWords'
 import { drawnStateOf, drawnWearOf } from '@/app/lib/share/draw'
 
@@ -100,6 +101,7 @@ const Frame = ({ label, onClose, children }) => {
   const box = useRef(null)
 
   useOwnKeys(box, onClose)
+  useOpenSound('hello')
 
   return createPortal(
     <div
@@ -141,7 +143,6 @@ const VisitMoment = ({ visitor, onClose }) => {
           state={drawnStateOf(visitor.pet)}
           wear={drawnWearOf(visitor.pet)}
           size={112}
-          withStyles={false}
         />
       </span>
       <p className='font-display text-2xl font-bold'>{line}</p>

@@ -37,7 +37,7 @@ const reasonOf = (state) => state.appetite?.reason ?? ''
 const canSpend = ({ trade, demo }) => demo || trade?.isOwner === true
 
 const bowlWhy = (bowlUsd) => {
-  if (bowlUsd <= 0) return 'The bowl is empty. Trim a pet that is up, or add USDC.'
+  if (bowlUsd <= 0) return 'The bowl is empty. Real meals use USDC.'
 
   return `Only ${ formatUsd(bowlUsd) } in the bowl. Feeds start at $${ MIN_BOWL_USD }.`
 }

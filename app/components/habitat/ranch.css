@@ -1,0 +1,690 @@
+.ranch {
+  --shade: #13284900;
+  --cast: #2536344f;
+  isolation: isolate;
+  position: relative;
+  container-type: inline-size;
+  background: #bad94c;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ranch {
+    --cast: #00122f82;
+    background: #045a52;
+  }
+}
+
+.ranch[data-sky='cloudy'] { --shade: #273c651f }
+.ranch[data-sky='rainy'] { --shade: #1c285138 }
+.ranch[data-sky='stormy'] { --shade: #13153852 }
+
+.ranch[data-light='extreme_fear'] { --mist: #42539826 }
+.ranch[data-light='fear'] { --mist: #546da114 }
+.ranch[data-light='greed'] { --mist: #ffac1d14 }
+.ranch[data-light='extreme_greed'] { --mist: #ffa61529 }
+
+.ranch-sky, .ranch-grass {
+  --farm: url('/school-barn-day.webp');
+  --field: url('/field-small-day.webp');
+  --bank: url('/bank-day.webp');
+  --grove: url('/grove-day.webp');
+  --crop: -28px;
+  --wide: 600px;
+  --unit: 2px;
+  --horizon: calc(70 * var(--unit));
+  --stack: 312px;
+  image-rendering: pixelated;
+}
+@media (prefers-color-scheme: dark) {
+  .ranch-sky, .ranch-grass {
+    --farm: url('/school-barn-night.webp');
+    --field: url('/field-small-night.webp');
+    --bank: url('/bank-night.webp');
+    --grove: url('/grove-night.webp');
+  }
+}
+@container (width >= 375px) {
+  .ranch-grass { --crop: -22px }
+}
+@container (width >= 384px) {
+  .ranch-grass { --crop: -18px }
+}
+@container (width >= 600px) {
+  .ranch-sky, .ranch-grass {
+    --unit: 3px;
+    --crop: -24px;
+    --wide: 900px;
+    --stack: 468px;
+  }
+}
+@container (width >= 800px) {
+  .ranch-sky, .ranch-grass {
+    --field: url('/field-day.webp');
+    --crop: 0px;
+    --wide: 1260px;
+    --stack: 408px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .ranch-sky, .ranch-grass {
+      --field: url('/field-night.webp');
+    }
+  }
+}
+
+.ranch-sky {
+  position: relative;
+  height: var(--horizon);
+  background: linear-gradient(var(--mist, transparent), transparent 70%),
+    linear-gradient(var(--shade), var(--shade)), var(--farm) 70% top / auto 100%;
+}
+
+.ranch-sky > div { height: 100% !important }
+.ranch-sky button { z-index: 3001 }
+.ranch-rain, .ranch-grass {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ranch-rain { opacity: 0.42; z-index: 3000 }
+.ranch-grass {
+  background: linear-gradient(var(--shade), var(--shade)),
+    var(--bank) left var(--crop) top 0 / calc(39 * var(--unit)) auto repeat-y,
+    var(--grove) right var(--crop) top 0 / calc(41 * var(--unit)) auto repeat-y,
+    var(--field) 70% top / var(--wide) var(--stack) repeat-y;
+}
+
+.ranch-grass::before {
+  content: '';
+  position: absolute;
+  width: 8px;
+  top: 8px;
+  left: 2px;
+  height: 3px;
+  background: #e6ffff;
+  box-shadow: 6px 6px #ffffff90, 2px 136px #ffffffc0, 10px 255px #ffffffb0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ranch-grass::before { animation: river 2s step-end infinite }
+}
+
+@keyframes river {
+  0%, 80% { opacity: 0 }
+  20% { opacity: 1; translate: 3px 4px }
+  40% { opacity: 0.6; translate: 0 8px }
+  60% { opacity: 1; translate: 3px 12px }
+}
+
+.farm-jar {
+  position: absolute;
+  right: 1.5%;
+  top: 6px;
+  padding: 3px;
+  filter: drop-shadow(0 4px #19213980);
+}
+
+button.farm-jar {
+  background: #ffe478;
+  border: 2px solid var(--edge);
+  cursor: pointer;
+}
+
+.ranch-pen {
+  padding: clamp(14px, 3vw, 36px) 7% clamp(48px, 7vw, 82px);
+  background: #ceb662 url('/farm-pen-day.webp') center bottom / 456px auto repeat;
+  image-rendering: pixelated;
+}
+
+@container (width >= 600px) { .ranch-pen { background-size: 684px auto } }
+.ranch-graves { box-shadow: inset 0 7px #23193f50 }
+.ranch-pen li, .ranch-graves li { filter: drop-shadow(3px 4px #31203840) }
+
+@media (prefers-color-scheme: dark) {
+  .ranch-pen {
+    background-image: url('/farm-pen-night.webp');
+  }
+}
+
+.ranch-ground {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  min-height: 46cqw;
+  height: var(--narrow);
+}
+@container (width >= 352px) { .ranch-ground { height: var(--phone) } }
+@container (width >= 600px) { .ranch-ground { height: var(--tablet) } }
+@container (width >= 678px) { .ranch-ground { height: var(--four) } }
+@container (width >= 872px) { .ranch-ground { height: var(--open) } }
+
+.ranch:not(:has(.ranch-resident [data-sprite])):has(.ranch-ground) .ranch-sky::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 70%;
+  transform: translateX(-50%);
+  width: calc(36 * var(--unit));
+  height: calc(36 * var(--unit));
+  background:
+    linear-gradient(90deg, transparent 48%, #472136 48% 52%, transparent 52%),
+    linear-gradient(45deg, transparent 46%, #ffddaa 46% 52%, transparent 52%),
+    linear-gradient(-45deg, transparent 46%, #ffddaa 46% 52%, transparent 52%),
+    repeating-linear-gradient(90deg, #8b3730 0 3px, #b7573b 3px 12px);
+  border: var(--unit) solid #492039;
+  pointer-events: none;
+}
+.ranch-verge {
+  position: absolute;
+  width: max-content;
+  transform: translate(-50%, -100%);
+  line-height: 0;
+  pointer-events: none;
+}
+
+.ranch-resident { position: absolute; height: var(--size); width: var(--tag-space) }
+.ranch-resident .pet-spot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: visible;
+  z-index: var(--depth);
+  touch-action: manipulation;
+  outline-offset: 3px;
+}
+
+.ranch-resident .pet-art {
+  position: relative;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+}
+
+.ranch-verge::before, .ranch-ground [data-thing]::before {
+  content: '';
+  position: absolute;
+  background: var(--cast);
+  width: 70%;
+  left: 23%;
+  height: 12%;
+  bottom: 3%;
+  clip-path: polygon(0 24%,15% 24%,15% 0,85% 0,85% 24%,100% 24%,100% 76%,85% 76%,
+    85% 100%,15% 100%,15% 76%,0 76%);
+  z-index: -1;
+}
+
+.ranch-ground [data-thing]::before, .ranch-verge::before {
+  width: 110%;
+  height: 12px;
+  left: -3%;
+  bottom: -5px;
+}
+
+.ranch-resident .pet-tag {
+  position: absolute;
+  top: 100%;
+  margin-top: 1px;
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 800;
+  --pb-px: 2px;
+  padding: 1px 5px;
+  white-space: nowrap;
+  box-shadow: 0 3px #241b3266;
+}
+
+.ranch-resident .pet-tag > span:first-child { min-width: 0 }
+.ranch-resident .pet-tag > span + span { font-size: 11px; color: var(--ink-soft) }
+.ranch-talk {
+  position: absolute;
+  bottom: 100%;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+}
+
+.ranch-talk:empty { display: none }
+.ranch-resident .pet-spot:focus-visible { z-index: 3050 !important }
+.ranch-resident:has(.pet-spot:focus-visible) .pet-art {
+  outline: 3px dashed var(--paper);
+  background: var(--cast);
+}
+.ranch-smoke, .ranch-glint {
+  position: absolute;
+  pointer-events: none;
+}
+
+.ranch-smoke {
+  left: calc(70% - 99 * var(--unit));
+  bottom: 0;
+  width: 1.25%;
+  aspect-ratio: 1;
+  color: #fff7ce;
+  background: currentColor;
+  box-shadow: -4px 3px currentColor, 3px -3px currentColor;
+  opacity: 0;
+}
+
+.ranch-glint {
+  background: #ffec91;
+  width: 4px;
+  height: 4px;
+  bottom: calc(36 * var(--unit));
+  left: calc(70% + 27 * var(--unit));
+  box-shadow: 0 4px white, 0 -4px white, 4px 0 white, -4px 0 white;
+}
+
+@keyframes woodsmoke {
+  0%, 96% { opacity: 0 }
+  10% { opacity: 0.65 }
+  100% { transform: translate(22px, -38px); opacity: 0 }
+}
+
+@keyframes lantern {
+  0%, 85%, 100% { opacity: 0 }
+  89%, 96% { opacity: 1 }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ranch-smoke { animation: woodsmoke 3s steps(14) infinite }
+  .ranch-glint { animation: lantern 4s steps(3) infinite }
+}
+
+.ranch-resident[data-out] [data-sprite] *, .ranch-ground[data-paused] *,
+.ranch-ground[data-paused] *::after, .ranch-ground[data-paused] *::before {
+  animation-play-state: paused !important;
+}
+
+.ranch-resident [data-roaming] .ranch-talk,
+.ranch-resident [data-visiting] .ranch-talk { visibility: hidden }
+.ranch-resident .pet-spot[data-gait] .pet-art { transform: none }
+
+.ranch-resident [data-arriving='waiting'] { opacity: 0; pointer-events: none }
+.ranch-resident [data-arriving] :is(.ranch-talk, .pet-tag, .field-pulse) { visibility: hidden }
+/* Above the path only the aperture between the two door posts is open. */
+.ranch-resident [data-arriving='out'] {
+  --unit: calc(var(--size) / 44);
+  --post: calc(18 * var(--unit));
+  --gate: calc(50% + var(--offset));
+  --left: calc(var(--gate) - var(--post));
+  --right: calc(var(--gate) + var(--post));
+  --lintel: calc(var(--sill) - 36 * var(--unit));
+  clip-path: polygon(
+    0 var(--sill), var(--left) var(--sill), var(--left) var(--lintel),
+    var(--right) var(--lintel), var(--right) var(--sill), 100% var(--sill),
+    100% 100%, 0 100%
+  );
+}
+.ranch-resident [data-arriving='out'][data-between] {
+  clip-path: polygon(
+    var(--left) var(--lintel), var(--right) var(--lintel),
+    var(--right) 100%, var(--left) 100%
+  );
+}
+
+@keyframes high-five {
+  0%, 100% { translate: 0 }
+  18%, 83% { translate: 0 -3px }
+  35%, 65% { translate: 0 -12px }
+  50% { translate: 0 -17px }
+}
+
+@keyframes greeting {
+  0%, 70%, 100% { translate: 0 }
+  20%, 52% { translate: 0 -1px }
+  38% { translate: 0 -3px }
+}
+
+@keyframes crumbs {
+  0%, 86%, 100% { opacity: 0 }
+  18%, 68% { opacity: 1 }
+  76% { translate: 6px -14px }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-rest] .pet-art::after {
+    content: '';
+    position: absolute;
+    top: 72%;
+    right: 3%;
+    background: #ffdd6c;
+    width: 5px;
+    height: 5px;
+    box-shadow: -4px 5px #ffbd3c, 5px -5px white;
+    animation: crumbs 0.61s steps(5) infinite;
+  }
+  [data-rest='drink'] .pet-art::after {
+    left: 3%;
+    background: #8fe6ff;
+    box-shadow: -6px -6px #00b3dc, 2px -10px white;
+  }
+  [data-rest='shade'] .pet-art::after {
+    top: 18%;
+    width: 11px;
+    height: 11px;
+    background: #fbffff;
+    clip-path: polygon(0 0,100% 0,100% 33%,44% 72%,100% 72%,100% 100%,0 100%,0 71%,60% 30%,0 30%);
+  }
+}
+
+.barn-door {
+  position: absolute;
+  left: 70%;
+  bottom: 0;
+  transform: translateX(-50%);
+  height: calc(38 * var(--unit) + 32px);
+  width: calc(36 * var(--unit));
+  justify-items: center;
+  display: grid;
+  align-items: start;
+  cursor: pointer;
+  --trim: #fff3bd;
+}
+
+.barn-door::before {
+  content: '';
+  position: absolute;
+  inset: auto calc(-1 * var(--unit)) 0;
+  height: calc(37 * var(--unit));
+  border: var(--unit) solid var(--trim);
+  border-bottom: 0;
+  pointer-events: none;
+}
+
+.barn-door span {
+  position: relative;
+  font: 800 calc(8px + 3 * var(--unit))/1 var(--font-display-face);
+  color: #fff5d5;
+  background: #874528;
+  padding: var(--unit) calc(2 * var(--unit));
+  border: var(--unit) solid #351e27;
+  outline: var(--unit) solid var(--trim);
+  box-shadow: inset 0 var(--unit) #c47440;
+}
+
+.barn-door:is(:hover, :focus-visible) {
+  --trim: white;
+  outline: none;
+}
+
+.barn-door:is(:hover, :focus-visible) span {
+  translate: 0 calc(-1 * var(--unit));
+  background: #52223c;
+  box-shadow: 0 var(--unit) #351e27, 0 0 0 calc(2 * var(--unit)) #ffa52c;
+}
+
+.barn-door:active span { translate: 0 var(--unit) }
+
+@media (prefers-reduced-motion: no-preference) {
+  .barn-door [data-waiting]::after {
+    content: '';
+    position: absolute;
+    top: -6px;
+    right: -12px;
+    width: 14px;
+    height: 18px;
+    border: 2px solid #351e27;
+    background:
+      linear-gradient(#351e27 0 6px, transparent 6px 8px, #351e27 8px) center / 4px 10px no-repeat,
+      #ffce4d;
+    box-shadow: 0 0 0 2px var(--trim);
+    animation: book-call 9s step-end infinite;
+  }
+  @keyframes book-call {
+    92%, 96% { translate: 0 -2px }
+    94% { translate: 0 -4px }
+  }
+}
+
+.farm-ball svg, .mood-gauge svg, button.farm-jar {
+  --stroke: var(--unit, var(--scale, 2px));
+  --trim: #fff3bd;
+  filter:
+    drop-shadow(var(--stroke) 0 var(--trim))
+    drop-shadow(calc(-1 * var(--stroke)) 0 var(--trim))
+    drop-shadow(0 var(--stroke) var(--trim))
+    drop-shadow(0 calc(-1 * var(--stroke)) var(--trim))
+    drop-shadow(0 4px #17233854);
+}
+
+:is(.farm-ball, .mood-gauge):is(:hover, :focus-visible) svg,
+button.farm-jar:is(:hover, :focus-visible) {
+  --trim: white;
+  translate: 0 -2px;
+}
+
+:is(.farm-ball, .mood-gauge):active svg, button.farm-jar:active { translate: 0 2px }
+
+@container (width >= 600px) { .ranch-ground { --scale: 3px } }
+.farm-prop {
+  --prop: var(--scale, 2px);
+  pointer-events: none;
+  position: absolute;
+  transform: translate(-50%, -100%);
+  background: center bottom / contain no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(4px 5px #31203840);
+}
+
+.farm-prop[data-place='shade'] {
+  background-image: url('/farm-apple.webp');
+  width: calc(42 * var(--prop));
+  aspect-ratio: 1;
+}
+
+.farm-prop[data-place='pine'] {
+  background-image: url('/farm-evergreens.webp');
+  width: calc(40 * var(--prop));
+  aspect-ratio: 40 / 52;
+}
+
+.farm-prop[data-place='hay'] {
+  background-image: url('/farm-straw.webp');
+  width: calc(36 * var(--prop));
+  aspect-ratio: 2;
+}
+
+@media (prefers-color-scheme: dark) {
+  .farm-prop { filter: brightness(0.7) hue-rotate(27deg) drop-shadow(5px 5px #0f182980) }
+}
+
+.field-pulse {
+  --pulse: #4a4b64;
+  position: absolute;
+  top: -23px;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: white;
+  padding: 2px 4px;
+  font-size: 11px;
+  line-height: 13px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  background: var(--pulse);
+  outline: 2px solid #20172b;
+  box-shadow: inset 0 2px #ffffff42, 0 4px #241b3266;
+  pointer-events: none;
+}
+
+.field-pulse[data-kind='gain'] { --pulse: #00684d }
+.field-pulse[data-kind='loss'] { --pulse: #ad2943 }
+.field-pulse[data-kind='sleep'] { --pulse: #4445a1; font-size: 14px }
+.field-pulse:is([data-kind='gain'], [data-kind='loss'])::before {
+  content: '';
+  background: #99ffb1;
+  width: 9px;
+  height: 9px;
+  clip-path: polygon(0 60%,0 40%,20% 40%,20% 20%,40% 20%,40% 0,60% 0,60% 20%,80% 20%,
+    80% 40%,100% 40%,100% 60%,70% 60%,70% 100%,30% 100%,30% 60%);
+}
+
+.field-pulse[data-kind='loss']::before { transform: scaleY(-1); background: #ffd3b9 }
+.field-pulse:is([data-feel='ecstatic'], [data-feel='devastated']) {
+  font-size: 13px;
+  box-shadow: 0 0 0 4px #ffda7c;
+}
+
+.ranch-talk:has(~ .field-pulse) { margin-bottom: 27px }
+@media (prefers-reduced-motion: no-preference) {
+  [data-action='bound'] :not([data-gait]) > .field-pulse {
+    animation: trail-listen 2.4s step-end infinite;
+  }
+  .field-pulse[data-kind='sleep'] { animation: trail-breathe 3.2s step-end infinite }
+  .ranch-resident[data-out] .field-pulse { animation-play-state: paused }
+}
+
+.farm-serve { height: 0 }
+.farm-ball {
+  position: absolute;
+  top: calc(var(--serve) - 30px);
+  left: var(--park);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  z-index: 3;
+}
+.ranch-resident .pet-spot {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.ranch-ground .pet-spot:is([data-patted],[data-rest='catch']) .pet-art::after {
+  position: absolute;
+  top: 3%;
+  left: 16%;
+  height: 19px;
+  width: 21px;
+  background: #ff4866;
+  clip-path: polygon(0 15%,15% 15%,15% 0,40% 0,40% 15%,60% 15%,60% 0,85% 0,85% 15%,
+    100% 15%,100% 55%,88% 55%,88% 69%,75% 69%,75% 82%,60% 82%,60% 100%,40% 100%,
+    40% 82%,25% 82%,25% 69%,12% 69%,12% 55%,0 55%);
+}
+
+@keyframes paw-dust {
+  0% { opacity: 1 }
+  45% { opacity: 1; translate: 3px -4px }
+  85% { opacity: .6; translate: 7px -8px }
+  100% { opacity: 0 }
+}
+
+@keyframes bent-grass {
+  0% { scale: 1.5 .5 }
+  60% { scale: 1 1 }
+  100% { opacity: 0 }
+}
+
+@keyframes pat-heart {
+  0% { translate: 0 0 }
+  55% { translate: -5px -15px }
+  95%, 100% { translate: 1px -27px; opacity: 0 }
+}
+
+@keyframes squash-ball {
+  42%, 90% { scale: 1.25 .75 }
+  50%, 98% { scale: 1 1 }
+}
+
+@keyframes toss {
+  0% { translate: 0 -105px }
+  42% { translate: 0 0 }
+  64% { translate: 0 -29px }
+  90% { translate: 0 0 }
+}
+@keyframes return-toss {
+  0% { translate: 0 -86px }
+  48% { translate: 0 0 }
+  70% { translate: 0 -22px }
+  94% { translate: 0 0 }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pet-spot:is([data-beat='0'], [data-beat='4']):not([data-bound]) .pet-art::before,
+  .pet-spot[data-bound][data-beat='7'] .pet-art::before {
+    content: '';
+    position: absolute;
+    top: 87%;
+    left: 10%;
+    width: 5px;
+    height: 5px;
+    background: #ffe3a2;
+    box-shadow: -5px -4px #b98751, -10px 1px #ffedbe;
+    pointer-events: none;
+    animation: paw-dust 100ms step-end both;
+  }
+  .pet-spot[data-west][data-beat] .pet-art::before { left: 88% }
+  .pet-spot[data-bound][data-beat='7'] .pet-art::before {
+    background: #7bbc42;
+    box-shadow: 5px -4px #bde862, -6px -2px #4e8d30;
+    animation: bent-grass 100ms step-end both;
+  }
+  .farm-ball[data-toss] {
+    transform-origin: center bottom;
+    animation: squash-ball 600ms step-end;
+  }
+  .farm-ball svg { animation: high-five 2.7s step-end infinite }
+  .farm-ball[data-toss='0'] svg { animation: toss 0.6s steps(9) }
+  .farm-ball[data-toss='1'] svg { animation: return-toss 0.6s steps(9) }
+  .ranch-ground:has([data-rest='catch']) .farm-ball svg {
+    animation: high-five 0.6s step-end 3;
+  }
+  .pet-spot:is([data-rest='catch'],[data-patted]) .pet-art {
+    animation: high-five 0.6s step-end 2;
+  }
+  .ranch-ground .pet-spot:is([data-patted],[data-rest='catch']) .pet-art::after {
+    content: '';
+    animation: pat-heart 0.65s steps(6) 2;
+  }
+}
+
+.ranch-ground [data-rest='look'] .pet-art::after { display: none }
+.ranch-ground .farm-ball { max-width: 100% }
+
+.ranch-grass::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(23 * var(--unit));
+  height: calc(13 * var(--unit));
+  background: url('/farm-fence.webp') right top / calc(26 * var(--unit)) auto;
+  filter: drop-shadow(0 3px #241b3266);
+}
+
+.ranch-resident .pet-spot:not(:is([data-arriving], [data-roaming], [data-visiting])) {
+  width: var(--size);
+  height: max(44px, var(--tall));
+  margin: 0 auto;
+  top: calc(var(--size) - max(44px, var(--tall)));
+  justify-content: flex-end;
+}
+.ranch-resident .pet-tag, .ranch-talk {
+  max-width: var(--tag-space);
+  width: max-content;
+}
+.ranch-resident [data-roaming] :is(.field-pulse, .pet-tag),
+.ranch-resident [data-visiting] :is(.field-pulse, .pet-tag) { visibility: hidden }
+.ranch-resident [data-arriving] { pointer-events: none }
+.ranch-resident:not(:has([data-sprite])) .pet-spot { visibility: hidden }
+
+@container (width < 600px) {
+  .farm-jar { right: auto; left: 24%; top: 7px }
+}
+
+@media (height <= 700px) {
+  @container (width < 600px) {
+    .ranch-sky {
+      --horizon: 112px;
+      background-size: auto, auto, auto 140px;
+      background-position: center, center, 70% bottom;
+    }
+    .barn-door { height: 99px }
+    .ranch-smoke, .ranch-glint { display: none }
+  }
+}

@@ -1,5 +1,4 @@
 import { FIXED } from '@/app/components/pet/hero/ramp'
-import { CLOUD_SHAPES } from '@/app/components/world/sprites'
 
 // The walk's own pixel sprites, as rows of characters like app/components/world/sprites.js. The
 // crumb, the treat and the thorn are the pets' own (app/components/pet/sprites.js).
@@ -100,73 +99,3 @@ export const FLAG_ROWS = [
   'p.....',
   'pp....'
 ]
-
-// Specks and small stones in the dirt, one tile repeated: s a speck, o a stone, l its light top.
-export const DIRT_ROWS = [
-  '........................',
-  '..s.................s...',
-  '...........ll...........',
-  '..........oooo..........',
-  '.....s..................',
-  '..................s.....',
-  '........................',
-  '.ll............s........',
-  'oooo....................',
-  '...........s.......ll...',
-  '..................oooo..',
-  '....s...................',
-  '........................',
-  '..............s.........'
-]
-
-// The far hills behind the walk: one wide tile of soft rounded hills, h the hill and e its top.
-const HILLS_WIDTH = 160
-const HILLS_HEIGHT = 26
-
-const hillTopOf = (x) => {
-  const turn = (x / HILLS_WIDTH) * Math.PI * 2
-  const height = 13 + 7 * Math.sin(turn) + 4 * Math.sin(turn * 3 + 1) + 2 * Math.sin(turn * 5 + 2)
-
-  return Math.round(Math.max(2, Math.min(HILLS_HEIGHT - 1, height)))
-}
-
-const hillCellOf = (x, y) => {
-  const top = HILLS_HEIGHT - hillTopOf(x)
-  if (y < top) return '.'
-
-  return y === top ? 'e' : 'h'
-}
-
-export const HILLS_ROWS = Array.from({ length: HILLS_HEIGHT }, (_, y) => {
-  return Array.from({ length: HILLS_WIDTH }, (__, x) => hillCellOf(x, y)).join('')
-})
-
-// The clouds from the habitat's sky, spread over one wide tile: up to four of them.
-const CLOUDS_WIDTH = 220
-const CLOUDS_HEIGHT = 20
-
-const CLOUD_SPOTS = [
-  { x: 8, y: 2, shape: 0 },
-  { x: 120, y: 11, shape: 1 },
-  { x: 70, y: 6, shape: 1 },
-  { x: 170, y: 1, shape: 0 }
-]
-
-/**
- * The cloud tile with `count` clouds in it.
- * @param {number} count
- * @returns {string[]}
- */
-export const cloudRowsOf = (count) => {
-  const grid = Array.from({ length: CLOUDS_HEIGHT }, () => Array(CLOUDS_WIDTH).fill('.'))
-
-  CLOUD_SPOTS.slice(0, count).forEach(({ x, y, shape }) => {
-    CLOUD_SHAPES[shape].forEach((row, dy) => {
-      [...row].forEach((cell, dx) => {
-        if (cell !== '.') grid[y + dy][x + dx] = cell
-      })
-    })
-  })
-
-  return grid.map((row) => row.join(''))
-}

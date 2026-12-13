@@ -181,11 +181,12 @@ export const levelLineOf = ({ to, look }) => {
  * @returns {{ state: 'ready'|'sealed'|'open', text: string }}
  */
 export const jarOf = ({ gift, goals }) => {
-  if (gift.ready) return { state: 'ready', text: 'Open the jar' }
-  if (gift.packed) return { state: 'sealed', text: 'Jar sealed. Opens tomorrow.' }
+  if (gift.ready) return { state: 'ready', text: `Open jar · ${ gift.treats } treats` }
+  if (gift.packed) return { state: 'sealed', text: `${ gift.treats } treats tomorrow` }
 
-  // Before anything is done it promises nothing: it counts the goals that fill it.
-  return { state: 'open', text: `Jar: ${ goals?.done ?? 0 } of 3 goals` }
+  const label = gift.treats === 7 ? 'Big jar' : 'Jar'
+
+  return { state: 'open', text: `${ label }: ${ goals?.done ?? 0 } of 3 goals` }
 }
 
 const moodWordOf = (mood) => (MOOD_WORDS[mood] ?? mood).toLowerCase()

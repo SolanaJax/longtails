@@ -60,3 +60,18 @@ describe('createTokenCache', () => {
     expect((await cache.getMany(['a'], options)).get('a')).toBe('A')
   })
 })
+
+it('requests duplicate tokens only once and keeps its bound even for a large batch', async () => {
+  const cache = createTokenCache({ maxEntries: 2 })
+  const requested = []
+  const loadBatch = async (keys) => {
+    requested.push(...keys)
+
+    return new Map(keys.map((key) => [key, key]))
+  }
+
+  const found = await cache.getMany(['a', 'b', 'a', 'c'], { batchSize: 2, ttlMs: 1000, loadBatch })
+  expect([...found.keys()]).toEqual(['a', 'b', 'c'])
+  expect(requested).toEqual(['a', 'b', 'c'])
+  expect(cache.size()).toBe(2)
+})

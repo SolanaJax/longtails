@@ -1,5 +1,6 @@
 import sharp from 'sharp'
 import { rememberIn } from '@/app/lib/coingecko/cache'
+import { withDetail } from '@/app/lib/logoDetail'
 import { logoPixelsFromImage } from '@/app/lib/logoPixels'
 
 const SAMPLE_SIZE = 40
@@ -130,7 +131,12 @@ const markFailed = (imageUrl) => {
 // still gives its palette.
 const pixelsOf = async (buffer) => {
   try {
-    return await logoPixelsFromImage(buffer)
+    const logo = await logoPixelsFromImage(buffer)
+    if (!logo) return null
+
+    const detail = await logoPixelsFromImage(buffer, 32).catch(() => null)
+
+    return detail ? withDetail(logo, detail) : logo
   } catch {
     return null
   }

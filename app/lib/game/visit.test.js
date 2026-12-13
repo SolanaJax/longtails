@@ -377,3 +377,27 @@ describe('the welcome back card after "Let\'s play"', () => {
     expect(reloads(closed, sampleOn(2), clock, NOON).map(hasCard)).toEqual([false, false, false])
   })
 })
+
+describe('return after a week away', () => {
+  const pets = petsOf({ A: 'calm' })
+  const visit = (game, now, realNow) => {
+    return parseGameBook(JSON.stringify(visitIn({ game, care: {}, pets, now, realNow })))
+  }
+
+  it('offers one return round even on a quiet day and respects dismissal', () => {
+    const first = visit(newGameBook(), NOON)
+    expect(visit(first, NOON + 7 * DAY - 1).welcome.returning).toBeUndefined()
+    const back = visit(first, NOON + 7 * DAY)
+    expect(back.welcome).toMatchObject({ returning: true, quiet: true })
+    const closed = closeWelcomeIn({ game: back, care: {}, now: NOON + 7 * DAY }).game
+    expect(visit(closed, NOON + 7 * DAY + MINUTE).welcome).toBeNull()
+  })
+
+  it('uses real elapsed time when the sample ran ahead and then skipped a week', () => {
+    const first = visit(newGameBook(), NOON)
+    const advanced = visit(first, NOON + 8 * DAY, NOON)
+    expect(advanced.welcome.returning).toBeUndefined()
+    const back = visit(advanced, NOON + 9 * DAY, NOON + 7 * DAY)
+    expect(back.welcome.returning).toBe(true)
+  })
+})

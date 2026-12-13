@@ -1,3 +1,4 @@
+import { FLAME_MILESTONES, flamePrize } from '@/app/lib/game/flame'
 import { DAY, HOUR } from '@/app/lib/format'
 import { GUESS_CHOICES, petGameIn, todayIn, withPetGame } from '@/app/lib/game/book'
 import {
@@ -151,9 +152,9 @@ const bandOfGuess = (guess) => {
 export const MAX_OPEN_GUESSES = 3
 export const GUESS_RESOLVES_AFTER_MS = 20 * HOUR
 
-// The jar holds the same few treats every time: a small thank-you, not a growing prize.
+// Count jars opened, so a break never loses progress toward the bigger seventh jar.
 export const JAR_TREATS = 5
-export const GIFT_CYCLE = [JAR_TREATS]
+export const GIFT_CYCLE = [...Array(6).fill(JAR_TREATS), 7]
 export const TREAT_BOND = 1
 export const LUCKY_PAT_BOND = 1
 
@@ -238,10 +239,10 @@ export const seenIn = (game, mint, level) => {
 
 // The day flame: days with at least one goal done. It only goes up, and these counts are a
 // moment the screens play.
-export const FLAME_MILESTONES = [3, 7, 14, 30, 60, 100]
+export { FLAME_MILESTONES }
 
 const litOn = (flame, day) => {
-  if (flame.lastDay === day) return { flame, milestone: null }
+  if (flame.lastDay && day <= flame.lastDay) return { flame, milestone: null }
 
   const days = flame.days + 1
 
@@ -258,7 +259,7 @@ export const flameOf = (flame, day) => ({
 })
 
 // learn: a lesson, or a quiz with 2 or more right. care: one pet answered, its question or its
-// check-up question. guess: a guess about tomorrow. The walk is a bonus, not a goal.
+// check-up question. guess: a guess about tomorrow. A paid catch also counts for care.
 export const GOALS = ['learn', 'care', 'guess']
 
 /**
@@ -275,7 +276,9 @@ export const withGoal = (game, goal, day) => {
   // A goal makes the day a day of play, for the week in review and the week test.
   const played = withPlayedDayIn(game, day)
 
-  return { game: { ...played, today, gift, flame }, giftPacked: packs, milestone }
+  const treats = played.treats + flamePrize(milestone)
+
+  return { game: { ...played, today, gift, flame, treats }, giftPacked: packs, milestone }
 }
 
 const treatsTodayOf = (petGame, day) => (petGame.treatDay === day ? petGame.treatsToday : 0)
@@ -448,7 +451,7 @@ export const walkBondFor = (walk) => WALK_FINISH_BOND + (walk.treats > 0 ? WALK_
  * A finished walk: `treats` grabbed (0 to 5), the longest crumb `streak`, `crumbs` and `total`
  * on the level. The pet's first walk today pays the treats grabbed, 0 to 5, and gives it 2
  * bond when a treat was grabbed. An idle walk pays nothing. The best walk is kept either way.
- * A bonus, not a daily goal.
+ * A paid catch on a player-controlled walk also counts toward care.
  */
 export const finishWalkIn = (world, mint, result) => {
   const { game, now } = world
@@ -474,9 +477,13 @@ export const finishWalkIn = (world, mint, result) => {
   const levelled = level.levelAfter > level.levelBefore
   const today = todayIn(walked, day)
   const marked = { ...walked, today: { ...today, walk: true } }
+  const active = result?.active !== false && treats > 0 && takesTreats(world.pets.get(mint))
+  const goal = active
+    ? withGoal(marked, 'care', day)
+    : { game: marked, giftPacked: false, milestone: null }
 
   return {
-    game: levelled ? seenIn(marked, mint, level) : marked,
+    game: levelled ? seenIn(goal.game, mint, level) : goal.game,
     care,
     change: {
       ok: true,
@@ -486,8 +493,8 @@ export const finishWalkIn = (world, mint, result) => {
       ...level,
       best,
       newBest,
-      giftPacked: false,
-      milestone: null
+      giftPacked: goal.giftPacked,
+      milestone: goal.milestone
     }
   }
 }

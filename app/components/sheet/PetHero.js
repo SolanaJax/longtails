@@ -1,11 +1,11 @@
 'use client'
 
-import { Ground } from '@/app/components/habitat/Ground'
-import { Sky, skyBackground } from '@/app/components/habitat/Sky'
+import { Rain } from '@/app/components/habitat/Sky'
+import { RAIN_SKIES } from '@/app/components/world/sprites'
 import { Pet } from '@/app/components/pet/Pet'
 import { LevelSparks, LevelUp } from '@/app/components/sheet/LevelUp'
 import { PixelArt } from '@/app/components/world/PixelArt'
-import { pixelVars, tightSizeOf } from '@/app/components/world/pixels'
+import { pixelVars } from '@/app/components/world/pixels'
 import { appetiteLevelOf, isGhost, skyOf } from '@/app/lib/attention'
 import { formatDuration } from '@/app/lib/format'
 import { moodLabelOf } from '@/app/lib/pet/engine/mood'
@@ -19,11 +19,6 @@ import {
 // The hero's grid pixel. A pet at 7 fills the whole scene and looks blocky; a step or two
 // smaller leaves room for the world around it.
 const HERO_PX = 5
-
-// Grid pixels of sky above the ground line, and how far the pet stands up into it.
-const SKY_ROWS = 22
-const PET_INTO_SKY = 18
-const GRASS_BELOW = 3
 
 const HEARTS = [
   { left: '30%', delay: '0ms' },
@@ -172,26 +167,22 @@ export const PetHero = ({
   return (
     <div id='pet-hero' className='scroll-mt-16'>
       <div
-        className='relative overflow-hidden'
-        style={{ ...pixelVars(HERO_PX), background: skyBackground(sky) }}
+        className='portrait relative flex justify-center overflow-hidden'
+        style={pixelVars(HERO_PX)}
+        data-sky={sky}
       >
-        <Sky kind={sky} px={HERO_PX} />
-        <div style={{ height: HERO_PX * SKY_ROWS }} />
-        <Ground
-          grave={ghost}
-          px={HERO_PX}
-          className='flex justify-center'
-          style={{ paddingBottom: HERO_PX * GRASS_BELOW }}
-        >
+        <div className='farm-view absolute inset-0' data-ghost={ghost || undefined} />
+        {RAIN_SKIES.includes(sky) && <Rain px={2} />}
+        <div className='relative flex justify-center'>
           <span
             ref={petRef}
             className='hop inline-block'
-            style={{ ...hopStyle(cheer), marginTop: -HERO_PX * PET_INTO_SKY }}
+            style={hopStyle(cheer)}
           >
             <span className={levelUp ? 'animate-level-hop flex' : 'flex'}>
               <Pet
                 state={state}
-                size={tightSizeOf(HERO_PX)}
+                size={176}
                 sulking={sulking}
                 onPet={onPet}
                 meal={meal}
@@ -199,11 +190,10 @@ export const PetHero = ({
                 gift={gift}
                 wear={wear}
                 onLuckyPat={onLuckyPat}
-                withStyles={false}
               />
             </span>
           </span>
-        </Ground>
+        </div>
         <Burst cheer={cheer} />
         {levelUp && <LevelSparks key={levelUp.key} />}
       </div>

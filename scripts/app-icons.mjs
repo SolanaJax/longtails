@@ -1,10 +1,4 @@
-// Draws the app icons from the pixel logo pet: the pet standing on grass under a clear sky, the
-// same world as in the app. Every grid pixel is a whole number of screen pixels, so nothing is
-// blurred.
-//
-//   node scripts/app-icons.mjs
-//
-// Writes public/icons/*.png and app/favicon.ico. Run it again after the logo pet changes.
+// Regenerate the install icons and favicon with node scripts/app-icons.mjs.
 
 import { mkdir, writeFile } from 'node:fs/promises'
 import { createJiti } from 'jiti'
@@ -13,11 +7,6 @@ import sharp from 'sharp'
 const ROOT = new URL('../', import.meta.url)
 const ICONS = new URL('public/icons/', ROOT)
 const FAVICON = new URL('app/favicon.ico', ROOT)
-
-// The light theme's clear sky and grass, from app/globals.css.
-const SKY = '#a9dcff'
-const GRASS = '#a9d774'
-const GRASS_EDGE = '#6fa443'
 
 // petShare is how much of the icon the pet may fill. A maskable icon keeps the pet inside the
 // middle circle that every phone shape leaves visible.
@@ -44,15 +33,12 @@ const jiti = createJiti(import.meta.url, {
 })
 
 const { createElement } = await jiti.import('react')
-const { PetArt } = await jiti.import('@/app/components/pet/PetArt')
-const { GROUND, SCENE } = await jiti.import('@/app/components/pet/pixel/scale')
-const { LOGO_STATE } = await jiti.import('@/app/components/shell/LogoPet')
+const { LogoPet } = await jiti.import('@/app/components/shell/LogoPet')
 const { renderNode } = await jiti.import('@/app/lib/share/markup')
 
 // The pet drawn one screen pixel per grid pixel, so it can be enlarged without blur.
 const petSprite = async () => {
-  const state = { ...LOGO_STATE, imageUrl: null }
-  const markup = renderNode(createElement(PetArt, { state, size: SCENE, withStyles: false }))
+  const markup = renderNode(createElement(LogoPet))
 
   return sharp(Buffer.from(markup)).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
 }
@@ -95,8 +81,8 @@ const cornerInsetsOf = (radius) => Array.from({ length: radius }, (_, row) => {
   return Math.round(radius - Math.sqrt(radius * radius - fromMiddle * fromMiddle))
 }).filter((inset) => inset > 0)
 
-// The tile, with stepped corners in grid pixels when it is rounded, and grass from `ground` down.
-const tileSvg = ({ size, rounded }, scale, ground) => {
+// The tile, with stepped corners in grid pixels when it is rounded, in the non-maskable versions.
+const tileSvg = ({ size, rounded }, scale) => {
   const insets = rounded ? cornerInsetsOf(Math.round((size * CORNER_SHARE) / scale)) : []
   const band = insets.length * scale
   const rowOf = (inset, row) => {
@@ -114,9 +100,7 @@ const tileSvg = ({ size, rounded }, scale, ground) => {
     `<rect y="${ band }" width="${ size }" height="${ size - band * 2 }"/>` +
     insets.map(rowOf).join('') +
     '</clipPath></defs><g clip-path="url(#tile)">' +
-    `<rect width="${ size }" height="${ size }" fill="${ SKY }"/>` +
-    `<rect y="${ ground }" width="${ size }" height="${ size - ground }" fill="${ GRASS }"/>` +
-    `<rect y="${ ground }" width="${ size }" height="${ scale }" fill="${ GRASS_EDGE }"/>` +
+    `<rect width="${ size }" height="${ size }" fill="#ffb632"/>` +
     '</g></svg>'
 }
 
@@ -126,9 +110,8 @@ const pngOf = async (row, sprite, bounds) => {
   const pet = await petPngOf(sprite, bounds, scale)
   const left = Math.floor((row.size - bounds.width * scale) / 2)
   const top = Math.floor((row.size - bounds.height * scale) / 2)
-  const ground = top + (GROUND - bounds.top) * scale
 
-  return sharp(Buffer.from(tileSvg(row, scale, ground)))
+  return sharp(Buffer.from(tileSvg(row, scale)))
     .composite([{ input: pet, left, top }])
     .png()
     .toBuffer()

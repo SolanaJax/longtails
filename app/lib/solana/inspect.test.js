@@ -63,6 +63,13 @@ describe('layToRestTransactionProblem', () => {
     expect(layToRestTransactionProblem(transactionOf(burnsOf(accounts)), expected)).toBe(null)
   })
 
+  it('counts the last fraction of a lamport against the fee cap', () => {
+    const fee = { computeUnitLimit: 20_000, computeUnitPrice: 50_000_001n }
+    const tx = transactionOf(burnsOf(accounts), fee)
+
+    expect(layToRestTransactionProblem(tx, expected)).toContain('fee is too high')
+  })
+
   it('stops anything that differs from the list', () => {
     const extra = accountOf(13)
     const closeToStranger = getCloseAccountInstruction(

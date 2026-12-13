@@ -6,16 +6,17 @@ import { NEXT_WORDS, SHARE_WORDS, TOMORROW_WORDS } from '@/app/lib/game/words'
 import { utcDayOf } from '@/app/lib/pet/care'
 import { CONDITION, STAGE } from '@/app/lib/pet/engine/names'
 import { APPETITE_LIMITS, MOOD_LIMITS } from '@/app/lib/pet/engine/thresholds'
-import { LESSONS, lessonByKey, lessonOf } from '@/app/lib/school/lessons'
+import { LESSONS, lessonByKey, teachesWith } from '@/app/lib/school/lessons'
 import {
+  NEW_LESSONS_A_DAY,
   isPathDone,
   isPlayedYesterday,
-  nextStarOf,
-  unitOpeningTomorrowOf
+  newLessonsOn,
+  nextLessonOf,
+  nextStarOf
 } from '@/app/lib/school/path'
 import { LADDER, LADDER_TWO, ladderNumberOf, ladderOpenOf } from '@/app/lib/plan/ladder'
 import { LESSON_TREATS, QUIZ_TREATS, dayNumberOf } from '@/app/lib/school/rules'
-import { UNIT_TITLES } from '@/app/lib/school/words'
 import { badgeOf } from '@/app/lib/share/badges'
 
 // The one best thing to do now (`next`) and what tomorrow holds (`tomorrow`), from the screen's
@@ -90,12 +91,13 @@ const petAsking = (scene) => {
   return scene.pets.find((pet) => pet.address === askingPet) ?? null
 }
 
-const openLessonOf = ({ view }) => {
-  const lessons = view.school.path.flatMap((unit) => unit.lessons)
+const hasRoomForLesson = ({ game, day }) => newLessonsOn(game.school, day) < NEW_LESSONS_A_DAY
 
-  const isToDo = (lesson) => lesson.open && !lesson.done
-
-  return lessons.find(isToDo)?.key ?? null
+// The next lesson on the tour, while today has room for a new one (NEW_LESSONS_A_DAY). With no
+// locks a lesson is always open in the school, so without the room Next would never call the
+// day done.
+const openLessonOf = (scene) => {
+  return hasRoomForLesson(scene) ? nextLessonOf(scene.view.school.path) : null
 }
 
 const lessonDue = (scene) => (scene.view.goals.learn ? null : openLessonOf(scene))
@@ -172,20 +174,10 @@ const cuesIn = (lightPets) => {
  */
 export const newsTeacherKeyOf = (key, mint) => `${ key }|${ mint }`
 
-/**
- * The news lessons that can teach with the pet in the news, as a Set of newsTeacherKeyOf: each
- * one is built from the full pets, as the round Next opens is, and kept when its teacher is that
- * pet. useGame passes it to gameViewOf as `teachers`.
- * @param {Object[]} pets The full pets
- * @param {string} day The UTC day
- */
-export const newsTeachersOf = (pets, day) => {
-  const canTeach = ({ cue, pet }) => {
-    const lesson = lessonOf(cue.key, pets, day, 0, {}, { about: pet.address })
-
-    return lesson?.teacher?.mint === pet.address
-  }
-
+// Use the same teacher selection as a news lesson. Building all the questions and
+// retries for every candidate on every wallet update would throw them all away.
+export const newsTeachersOf = (pets) => {
+  const canTeach = ({ cue, pet }) => teachesWith(cue.key, pets, pet.address)
   const taught = cuesIn(pets.map(lightPetOf)).filter(canTeach)
 
   return new Set(taught.map(({ cue, pet }) => newsTeacherKeyOf(cue.key, pet.address)))
@@ -204,11 +196,11 @@ const lessonIn = (scene, key) => {
   return scene.view.school.path.flatMap((unit) => unit.lessons).find((row) => row.key === key)
 }
 
-// A cued lesson to take: open and not done, or done with a round today earning its next star
+// A cued lesson to take: not done, or done with a round today earning its next star
 // (nextStarOf inDays 0), while today's practice is not played and the lesson was not played
 // yesterday. So the news never leads to one lesson two days running, nor every day it is true.
 const cuedKindOf = (scene, lesson) => {
-  if (!lesson?.open) return null
+  if (!lesson) return null
   if (!lesson.done) return 'lesson'
 
   const { school } = scene.game
@@ -220,9 +212,10 @@ const cuedKindOf = (scene, lesson) => {
 }
 
 // The news lesson step: "MRKT's pools are draining. Today: Pools." Only while the learn goal
-// waits. None of these lessons is open on the first day, so the first lesson still leads then.
+// waits, and only once a first lesson is done: a new player starts on the tour.
 const cuedStep = (scene) => {
-  if (scene.view.goals.learn) return null
+  const isNewPlayer = scene.view.school.doneKeys.length === 0
+  if (scene.view.goals.learn || isNewPlayer) return null
 
   const cues = cuesIn(scene.pets).filter(isToldFor(scene)).filter(isTaughtFor(scene))
 
@@ -247,13 +240,16 @@ const quizDue = ({ view }) => {
   return !goals.learn && school.quiz.open && school.quiz.paysToday
 }
 
-// Practice is a daily step once nothing new is left today: no open lesson and the quiz played
-// (or not offered), until one round is done today, paid or not.
+// Practice is a daily step once the day's new learning is done: the learn goal, or no lesson
+// left and the quiz played (or not offered), until one round is done today, paid or not. Never
+// the lesson played today: its stars come from coming back another day.
 const practiceDue = (scene) => {
   const { practice } = scene.view.school
-  const isWaiting = openLessonOf(scene) !== null || quizDue(scene)
+  const isLessonWaiting = !scene.view.goals.learn && openLessonOf(scene) !== null
+  const isWaiting = isLessonWaiting || quizDue(scene)
+  if (!practice || practice.doneToday || isWaiting) return null
 
-  return !practice || practice.doneToday || isWaiting ? null : practice
+  return practice.nextStar?.playedToday ? null : practice
 }
 
 const quizStep = (scene) => {
@@ -279,9 +275,9 @@ const guesser = (scene) => {
 
 const isGoalsDone = ({ view }) => view.goals.done === GOALS.length
 
-// "Goals done" is only said when nothing else waits: no open check-up and no open lesson. The
-// walk can still come first, without those words (a tester read "Goals done. Bonus: walk"
-// while a check-up waited).
+// "Goals done" is only said when nothing else waits: no open check-up and no lesson Next still
+// leads to today. The walk can still come first, without those words (a tester read "Goals
+// done. Bonus: walk" while a check-up waited).
 const isAllCaredFor = (scene) => {
   const hasOpenCheckup = (pet) => viewOf(scene, pet)?.checkup?.open === true
 
@@ -513,8 +509,8 @@ const shareStep = (scene) => {
   return scene.game.share.items.filter(isFresh).reverse().map(stepOf).find(Boolean) ?? null
 }
 
-// An open lesson not done yet, after the learn goal: never "All done for today" while the path
-// still has one. A bonus once the goals are done, like the walk.
+// The next lesson on the tour, after the learn goal, while today has room for a new one: never
+// "All done for today" before that. A bonus once the goals are done, like the walk.
 const bonusLessonStep = (scene) => {
   const key = openLessonOf(scene)
   if (!key) return null
@@ -635,15 +631,6 @@ const symbolIn = (scene, mint) => {
   return scene.pets.find((pet) => pet.address === mint)?.symbol ?? 'it'
 }
 
-const unitItems = (scene) => {
-  const unit = unitOpeningTomorrowOf(scene.game.school, scene.day)
-  if (unit === null) return []
-
-  const title = UNIT_TITLES[unit - 1]
-
-  return [{ kind: 'unit', mint: null, ...TOMORROW_WORDS.unit({ unit, title }) }]
-}
-
 const guessItems = (scene) => {
   const isGuessing = (pet) => petGameIn(scene.game, pet.address).guess !== null
 
@@ -684,16 +671,27 @@ const thingItems = ({ view }) => {
   return [{ kind: 'thing', mint: null, ...TOMORROW_WORDS.thing(thing) }]
 }
 
-const TOMORROW_ROWS = [unitItems, guessItems, jarItems, mealItems, thingItems]
+// The next lesson on the tour, once today's new lessons are taken (NEW_LESSONS_A_DAY).
+const lessonItems = (scene) => {
+  const key = nextLessonOf(scene.view.school.path)
+  if (!key || hasRoomForLesson(scene)) return []
+
+  const words = TOMORROW_WORDS.lesson({ title: lessonByKey(key).words.title })
+
+  return [{ kind: 'lesson', mint: null, ...words }]
+}
+
+const TOMORROW_ROWS = [guessItems, jarItems, mealItems, thingItems, lessonItems]
 
 const tomorrowItemsOf = (scene) => TOMORROW_ROWS.flatMap((items) => items(scene))
 
 const withoutSoon = ({ soon, ...item }) => item
 
 /**
- * What tomorrow holds: [{ kind, mint, line }], kind 'unit' (a unit opens), 'guess' (a guess
+ * What tomorrow holds: [{ kind, mint, line }], kind 'guess' (a guess
  * settles), 'jar' (the jar opens, or how many goals until it is packed), 'meal' (a planned
- * meal is due) or 'thing' (the treats the next thing for the habitat still takes).
+ * meal is due), 'thing' (the treats the next thing for the habitat still takes) or 'lesson'
+ * (the next lesson on the tour, once today's three new lessons are taken).
  * @param {Object} scene { game, pets, day, view, meals, teachers }: `pets` the light pets in
  *   screen order, `view` the game view, `meals` mealsViewOf, `teachers` a Set of the news
  *   lessons that can teach with their pet (newsTeacherKeyOf), or null
@@ -708,9 +706,10 @@ export const tomorrowOf = (scene) => tomorrowItemsOf(scene).map(withoutSoon)
  * lesson), 'quiz', 'practice', 'treat' (a look the treats in hand reach, until the first treat
  * given today), 'guess', 'plan' (the day's round, once one was ever played),
  * 'thing' (`key` the thing the treats in hand buy), 'checkup' (a pet whose check-up is open),
- * 'walk' (a bonus once the goals are done, the pet walked longest ago), 'lesson' (an open lesson
- * not done yet, after the learn goal: "Goals done. Bonus: the Dips lesson." once the goals are
- * done), then 'done', which says what waits tomorrow. A news step is only cued when its
+ * 'walk' (a bonus once the goals are done, the pet walked longest ago), 'lesson' (the next
+ * lesson on the tour, after the learn goal: "Goals done. Bonus: the Dips lesson." once the goals
+ * are done, at most NEW_LESSONS_A_DAY new lessons a day), then 'done', which says what waits
+ * tomorrow. A news step is only cued when its
  * lesson's teacher is the pet in the news. 'meal' (`mint` a pet whose planned meal is due)
  * comes after the first plan round, then 'basket' (the basket's meal is due). 'frog' (the
  * market mood's question, until answered today) comes low, before the shop. 'share' (`key`
@@ -726,14 +725,22 @@ export const tomorrowOf = (scene) => tomorrowItemsOf(scene).map(withoutSoon)
  */
 export const nextOf = (scene) => {
   const later = todayIn(scene.game, scene.day).later
-  const steps = NEXT_ROWS.map((row) => row(scene)).filter(Boolean)
-  const isPutOff = (step) => later.includes(stepIdOf(step))
-  const fresh = steps.find((step) => !isPutOff(step))
-  if (fresh) return fresh
 
-  const stepOf = (id) => steps.find((step) => stepIdOf(step) === id)
-  const putOff = later.map(stepOf).find(Boolean)
-  if (putOff) return putOff
+  // Stop as soon as the highest-priority available action is known. When all are
+  // deferred, keep the first one in the player's Later order.
+  let deferred = null
+  let earliest = later.length
+  for (const row of NEXT_ROWS) {
+    const step = row(scene)
+    if (!step) continue
+    const index = later.indexOf(stepIdOf(step))
+    if (index === -1) return step
+    if (index < earliest) {
+      deferred = step
+      earliest = index
+    }
+  }
+  if (deferred) return deferred
 
   const soonest = tomorrowItemsOf(scene).find((item) => item.soon)
 

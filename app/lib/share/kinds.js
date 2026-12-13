@@ -170,9 +170,9 @@ const flameWords = ({ days }) => ({
   posts: [
     `${ days } day flame in Longtails: ${ days } days with at least one goal done. ` +
       'Coins are little pets here, and a few minutes a day teaches me to invest.',
-    `I kept my Longtails flame lit ${ days } days in a row. A lesson, a check-up or a ` +
+    `I lit my Longtails flame on ${ days } days. A lesson, a check-up or a ` +
       'guess each day, with coins as pets.',
-    `${ days } days in a row of Longtails. A few minutes a day with coins as little pets ` +
+    `${ days } days of Longtails. A few minutes a day with coins as little pets ` +
       'adds up.'
   ]
 })
@@ -437,16 +437,16 @@ const badgeWords = ({ badge: key }) => {
   const badge = badgeOf(key)
 
   return {
-    title: 'I earned a new badge',
+    title: 'I earned an achievement',
     stat: badge.name,
     line: badge.did,
     bigBadge: { badge: key },
     posts: [
-      `New badge in Longtails: ${ badge.name }. ${ badge.did } Coins are little pets here, and ` +
-        'I learn to invest by looking after them.',
-      `I earned the ${ badge.name } badge in Longtails. ${ badge.did }`,
-      `${ badge.did } That got me the ${ badge.name } badge in Longtails, where coins are ` +
-        'little pets.'
+      `New achievement in Longtails: ${ badge.name }. ${ badge.did } ` +
+        'Coins are little pets here, and I learn to invest by looking after them.',
+      `I earned the ${ badge.name } achievement in Longtails. ${ badge.did }`,
+      `${ badge.did } That got me the ${ badge.name } achievement in Longtails, where ` +
+        'coins are little pets.'
     ]
   }
 }

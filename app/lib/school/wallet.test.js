@@ -294,15 +294,19 @@ describe('own pets and example pets on a real wallet', () => {
 // A retry after a miss asks the same maker about another coin, and another own coin comes
 // first. Worked sums are asked as choices, which a few own coins can't build (their wrong
 // options read too close), and a round after another asks no question with its numbers again.
-// A pick asked again about the same coins in another order shows its answer on the miss
-// instead (27 here). So 133 retries go to own coins and 10 to example pets.
-const RETRIES = { ownToOwn: 133, ownToExample: 10, revealedAtMost: 27 }
+// A pick or an order asked again about the same coins in another order shows its answer on
+// the miss instead (29 here). So 131 retries go to own coins and 9 to example pets (133 and 10
+// before Mood, Dips and Swings each got a chart maker, which changed the order their makers are
+// drawn in; this wallet has no daily prices, so it is asked no chart question. Then 132 and 27
+// before Mood and Size each got an order maker: its two questions here show their answer).
+const RETRIES = { ownToOwn: 131, ownToExample: 9, revealedAtMost: 29 }
 
 describe('a retry on a real wallet', () => {
   const questions = LESSON_KEYS.flatMap((key) => questionsOf(key, [0, 1, 2, 3]))
   const owned = questions.filter((question) => kindOf(question) === 'own')
 
-  // A pick with no other coin to ask about shows its answer on a miss (reveal), with no retry.
+  // A pick or an order with no other coin to ask about shows its answer on a miss (reveal),
+  // with no retry.
   const retried = owned.filter((question) => question.retry !== null)
   const retryKinds = retried.map((question) => kindOf(question.retry))
 
@@ -315,8 +319,8 @@ describe('a retry on a real wallet', () => {
     expect(owned.length - retried.length).toBeLessThanOrEqual(RETRIES.revealedAtMost)
   })
 
-  it('never asks a missed pick again about the same coins in another order', () => {
-    const isPick = (question) => question.type === 'pick'
+  it('never asks a missed pick or order again about the same coins in another order', () => {
+    const isPick = (question) => ['pick', 'order'].includes(question.type)
     const mintsIn = (question) => (question.options ?? []).map((option) => option.mint).sort()
     const isSameCoins = (question) => {
       return question.retry !== null && mintsIn(question).join() === mintsIn(question.retry).join()

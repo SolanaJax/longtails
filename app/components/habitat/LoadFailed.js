@@ -1,10 +1,10 @@
 import Link from 'next/link'
-import { PetArt } from '@/app/components/pet/PetArt'
-import { SLEEPY_EGG } from '@/app/lib/demo'
+import { LivePet } from '@/app/components/pet/sprite/LivePet'
+import { SLEEPY_EGG } from '@/app/lib/pet/sleepyEgg'
 
 export const LoadFailed = ({ message, onRetry }) => (
-  <div className='mx-auto flex w-full max-w-xl flex-col items-start gap-4 px-4 pt-10'>
-    <PetArt state={SLEEPY_EGG} size={128} />
+  <div className='toy-card mx-auto mt-10 flex w-[calc(100%-2rem)] max-w-xl flex-col gap-4 p-6'>
+    <LivePet state={SLEEPY_EGG} size={128} />
     <h1 className='font-display text-2xl font-bold'>The pets are hiding</h1>
     <p style={{ color: 'var(--ink-soft)' }}>{message}</p>
     <div className='flex flex-wrap gap-3'>
@@ -14,6 +14,7 @@ export const LoadFailed = ({ message, onRetry }) => (
         </button>
       )}
       <Link href='/' className='toy-button'>Try another wallet</Link>
+      <Link href='/w/demo' prefetch={false} className='toy-button'>Play with sample pets</Link>
     </div>
   </div>
 )

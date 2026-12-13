@@ -5,7 +5,8 @@ import {
   endLinesOf,
   flameLineOf,
   guessValueText,
-  nextLessonOf,
+  keyPositionOf,
+  orderKeyPositionOf,
   planScoreText,
   prizeTextOf,
   questionTagOf,
@@ -90,18 +91,6 @@ describe('words', () => {
   })
 })
 
-describe('nextLessonOf', () => {
-  it('finds the first open lesson not done', () => {
-    const path = [
-      { lessons: [{ key: 'mood', open: true, done: true }, { key: 'energy', open: true, done: false }] },
-      { lessons: [{ key: 'pools', open: false, done: false }] }
-    ]
-
-    expect(nextLessonOf(path)).toBe('energy')
-    expect(nextLessonOf([{ lessons: [{ key: 'mood', open: true, done: true }] }])).toBe(null)
-  })
-})
-
 describe('endBeatsOf', () => {
   const first = { first: true, rankBefore: 'Rookie', rankAfter: 'Rookie' }
 
@@ -126,8 +115,8 @@ describe('endBeatsOf', () => {
       'All three goals done. The jar opens tomorrow.'
     ])
 
-    expect(endLinesOf(big, 'unit', { name: 'Helper' })).toEqual(['7 day flame!'])
-    expect(endLinesOf({ ...first, milestone: 3 }, 'done', null)).toEqual(['3 day flame!'])
+    expect(endLinesOf(big, 'unit', { name: 'Helper' })).toEqual(['7 day flame! +1 treat'])
+    expect(endLinesOf({ ...first, milestone: 3 }, 'done', null)).toEqual(['3 day flame! +1 treat'])
   })
 })
 
@@ -297,5 +286,21 @@ describe('guessValueText', () => {
   it('starts a slider at its start, else at the low end', () => {
     expect(sliderStartOf({ min: 0, max: 100, start: 20 })).toBe(20)
     expect(sliderStartOf({ min: 10, max: 100 })).toBe(10)
+  })
+})
+
+describe('the number keys', () => {
+  // A chart has 7 days and its label says keys 1 to 7: 5, 6 and 7 did nothing.
+  it('pick places 1 to 7, and nothing else', () => {
+    expect(['1', '4', '5', '6', '7'].map(keyPositionOf)).toEqual([0, 3, 4, 5, 6])
+    expect(['0', '8', '9', 'Enter', ' ', '', 'a', '1.5'].map(keyPositionOf))
+      .toEqual([null, null, null, null, null, null, null, null])
+  })
+
+  it('place a pet in an order question, but not while the "Leave?" check is up', () => {
+    expect(orderKeyPositionOf({ key: '2', count: 3, paused: false })).toBe(1)
+    expect(orderKeyPositionOf({ key: '2', count: 3, paused: true })).toBeNull()
+    expect(orderKeyPositionOf({ key: '4', count: 3, paused: false })).toBeNull()
+    expect(orderKeyPositionOf({ key: 'Enter', count: 3, paused: false })).toBeNull()
   })
 })

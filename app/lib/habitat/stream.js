@@ -5,16 +5,16 @@
  * of throwing.
  * @param {Request} request
  * @param {(value: unknown) => void} send
+ * @param {AbortSignal} cancelled Response reader closed without aborting the request
  */
-export const stopWhenGone = (request, send) => {
+export const stopWhenGone = (request, send, cancelled) => {
   const controller = new AbortController()
   const stop = () => controller.abort()
 
-  if (request.signal?.aborted) stop()
-  else request.signal?.addEventListener('abort', stop, { once: true })
+  const signal = AbortSignal.any([controller.signal, request.signal, cancelled].filter(Boolean))
 
   const sendWhileOpen = (value) => {
-    if (controller.signal.aborted) return
+    if (signal.aborted) return
 
     try {
       send(value)
@@ -23,5 +23,5 @@ export const stopWhenGone = (request, send) => {
     }
   }
 
-  return { signal: controller.signal, sendWhileOpen }
+  return { signal, sendWhileOpen }
 }

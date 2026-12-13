@@ -107,7 +107,7 @@ const Ball = ({ item, open, species, onPress }) => {
         aria-pressed={open}
         aria-label={labelOf(item)}
         className='flex min-w-0 flex-col items-center gap-1.5 active:translate-y-[2px]'
-        style={item.dim ? { opacity: 0.55 } : undefined}
+        style={item.dim ? { opacity: 0.8 } : undefined}
       >
         <span className={keyClassOf({ open })} style={keyLook({ wanted: ringed, open })}>
           {ringed && <KeyRing />}

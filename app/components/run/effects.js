@@ -303,17 +303,17 @@ export const tumble = (element, { px, inHole }) => {
   const frames = inHole
     ? [
       { transform: 'translateY(0) rotate(0deg)' },
-      { transform: `translateY(${ px * 2 }px) rotate(-90deg)`, offset: 0.35 },
-      { transform: `translateY(${ px * 2 }px) rotate(-90deg)`, offset: 0.7 },
+      { transform: `translateY(${ px * 2 }px) rotate(-90deg)`, offset: 0.25 },
+      { transform: `translateY(${ px * 2 }px) rotate(-90deg)`, offset: 0.75 },
       { transform: 'translateY(0) rotate(0deg)' }
     ]
     : [
       { transform: 'translateY(0) rotate(0deg)' },
-      { transform: `translateY(${ -px * 8 }px) rotate(-200deg)`, offset: 0.5 },
+      { transform: `translateY(${ -px * 8 }px) rotate(-180deg)`, offset: 0.5 },
       { transform: 'translateY(0) rotate(-360deg)' }
     ]
 
-  element.animate(frames, { duration: 420, easing: 'cubic-bezier(0.3, 0.6, 0.4, 1)' })
+  element.animate(frames, { duration: 420, easing: 'steps(4, end)' })
 }
 
 /**

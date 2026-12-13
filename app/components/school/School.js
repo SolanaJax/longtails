@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { WeekCard } from '@/app/components/habitat/WeekCard'
-import { Badges } from '@/app/components/school/Badges'
 import { LessonEnd, NotYet } from '@/app/components/school/LessonEnd'
 import { DailyStage } from '@/app/components/school/DailyStage'
 import { LadderBlocks, LadderStage } from '@/app/components/school/Ladder'
@@ -18,16 +17,18 @@ import {
   takeRoundNumber,
   writeRound
 } from '@/app/components/school/savedRound'
-import { endBeatsOf, nextLessonOf } from '@/app/components/school/schoolWords'
+import { endBeatsOf } from '@/app/components/school/schoolWords'
 import { useOwnKeys } from '@/app/components/sheet/WalkOverlay'
 import {
   gladSharePetIn,
   topPetStateOf,
   topSharePetOf
 } from '@/app/components/shell/sharePets'
+import { useOpenSound } from '@/app/components/shell/useSoundWhen'
 import { DAY } from '@/app/lib/format'
 import { ladderNumberOf } from '@/app/lib/plan/ladder'
 import { EXAMPLE_PETS, stateFinderOf } from '@/app/lib/school/numbers'
+import { nextLessonOf } from '@/app/lib/school/path'
 
 // The school opens over everything, like the walk: full screen on a phone, a centred column on a
 // wide screen. One screen at a time: the path, a lesson or the quiz, its end, the plan game.
@@ -60,7 +61,6 @@ const firstScreenOf = ({ entry, game, counts, scope }) => {
   if (entry?.kind === 'ladder') return { kind: 'pick', toLadder: true, direct: true }
   if (entry?.kind === 'quiz') return quizScreenOf(game) ?? { kind: 'path' }
   if (entry?.kind === 'weekTest') return weekTestScreenOf(game) ?? noTestScreenOf(game)
-  if (entry?.kind === 'badges') return { kind: 'path', fresh: entry.fresh ?? [] }
   if (entry?.kind === 'daily' && game.daily?.open) return { kind: 'daily', direct: true }
 
   const about = entry?.about ?? null
@@ -148,7 +148,7 @@ const roundOf = ({ game, key, scope }) => takeRoundNumber({ scope, key, day: day
 const lessonScreenOf = ({ game, key, counts, scope, about = null }) => {
   const lessons = game.school.path.flatMap((unit) => unit.lessons)
   const lesson = lessons.find(isLessonKey(key))
-  if (!lesson?.open) return { kind: 'path' }
+  if (!lesson) return { kind: 'path' }
 
   const saveId = roundIdOf({ scope, key, day: dayOf(game) })
   const saved = readRound(saveId)
@@ -207,7 +207,7 @@ const noTestScreenOf = (game) => {
 /**
  * @param {{ game: Object, pets: Object[], demo: boolean, ghosts?: number, coins?: number|null,
  *   pen?: Object[], entry: { kind: 'path'|'lesson'|'practice'|'quiz'|'weekTest'|'plan'|'ladder'
- *   |'badges'|'daily', key?: string, mint?: string, about?: string, fresh?: string[] }|null,
+ *   |'daily', key?: string, mint?: string, about?: string }|null,
  *   onClose: () => void }} props pets: the
  *   live pets in the habitat. ghosts: every ghost the wallet holds. coins: every coin it holds
  *   (pets, small tokens and ghosts). pen: habitat.pen, the coins it cannot sell ({ mint, symbol,
@@ -266,6 +266,7 @@ export const School = (props) => {
   const onBack = () => (leaving ? leave() : ESCAPES[screen.kind]())
 
   useOwnKeys(box, onEscape, onBack)
+  useOpenSound()
 
   // A round left on an earlier day of the game's clock never comes back.
   const today = dayOf(game)
@@ -362,7 +363,6 @@ export const School = (props) => {
         onWeek={() => setScreen({ kind: 'week' })}
         onWeekTest={startWeekTest}
         onClose={onClose}
-        after={<Badges badges={game.badges} fresh={screen.fresh ?? []} />}
       />
     ),
     week: () => (
@@ -377,7 +377,7 @@ export const School = (props) => {
     ),
     lesson: () => (
       <Player
-        lesson={{ key: screen.key, title: screen.title }}
+        lesson={{ key: screen.key, title: screen.title, unit: screen.built.unit }}
         teacher={screen.built.teacher}
         idea={screen.built.idea}
         questions={screen.built.questions}

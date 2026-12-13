@@ -114,74 +114,34 @@ const scaleCells = (known) => {
   return rows.flatMap((row) => SCALE_COLUMNS.map((x) => [x, row, colourAt(row)]))
 }
 
-// The frog, 11 by 10, its eyes on row 2 and its middle on row 4. Each mood has its own eyes and
-// mouth: wide eyes and an open mouth, droopy eyes and a frown, a flat mouth, a smile, sunglasses
-// and a grin.
-const FROGS = {
-  extreme_fear: [
-    '..kk...kk..',
-    '.kwwk.kwwk.',
-    '.knwkkkwnk.',
-    'kgggggggggk',
-    'kgggkkkgggk',
-    'kggkmmmkggk',
-    'kgggkkkgggk',
-    'kGgcccccgGk',
-    '.kGcccccGk.',
-    'kGGkkkkkGGk'
-  ],
-  fear: [
-    '..kk...kk..',
-    '.kkwk.kwkk.',
-    '.kwnkkknwk.',
-    'kgggggggggk',
-    'kgggggggggk',
-    'kggkkkkkggk',
-    'kgkgggggkgk',
-    'kGgcccccgGk',
-    '.kGcccccGk.',
-    'kGGkkkkkGGk'
-  ],
-  neutral: [
-    '..kk...kk..',
-    '.kwwk.kwwk.',
-    '.kwnkkknwk.',
-    'kgggggggggk',
-    'kgggggggggk',
-    'kggkkkkkggk',
-    'kgggggggggk',
-    'kGgcccccgGk',
-    '.kGcccccGk.',
-    'kGGkkkkkGGk'
-  ],
-  greed: [
-    '..kk...kk..',
-    '.kwwk.kwwk.',
-    '.kwnkkknwk.',
-    'kpgggggggpk',
-    'kgkgggggkgk',
-    'kggkkkkkggk',
-    'kgggggggggk',
-    'kGgcccccgGk',
-    '.kGcccccGk.',
-    'kGGkkkkkGGk'
-  ],
-  extreme_greed: [
-    '..kk...kk..',
-    '.kkkkkkkkk.',
-    'kknwnkknwnk',
-    'kgkkkgkkkgk',
-    'kpgggggggpk',
-    'kgkkkkkkkgk',
-    'kgkmtttmkgk',
-    'kggkkkkkggk',
-    '.kGcccccGk.',
-    'kGGkkkkkGGk'
-  ]
+const SMILES = {
+  extreme_fear: ['gggkkkggg', 'ggkmttkgg', 'gggkkkggg'],
+  fear: ['ggggggggg', 'gggkkkggg', 'ggkccckgg'],
+  neutral: ['ggggggggg', 'gggkkkggg', 'ggcccccgg'],
+  greed: ['ggggggggg', 'gkgggggkg', 'ggkkkkkgg'],
+  extreme_greed: ['gkkkkkkkg', 'ggkmmmkgg', 'gggtttggg']
 }
 
-const FROG_LEFT = 6
-const FROG_MIDDLE = 4
+const Climber = ({ mood, middle }) => {
+  const [a, b, c] = SMILES[mood]
+  const happy = mood === 'extreme_greed'
+  const cold = mood.endsWith('fear')
+  const rows = [
+    '..kkk...kkk..',
+    '.khhhkkkhhhk.',
+    happy ? '.kkkkkkkkkkk.' : '.kwgkgggkwgk.',
+    happy ? '.knnngggnnnk.' : '.kgkkgggkgkk.',
+    `kG${ a }Gk`,
+    `kp${ b }pk`,
+    `.k${ c }k.`,
+    '..kGcccccGk..',
+    '.kggkccckggk.',
+    '.kGggkkkggGk.',
+    '..kkk...kkk..'
+  ]
+
+  return <Layer cells={artOf(rows, LEGEND, 4, middle - 5)} className={cold ? 'wf-cold' : 'wf-up'} />
+}
 
 // A cold drop for the scared frog, gold sparkles for the happiest.
 const EXTRAS = {
@@ -190,12 +150,6 @@ const EXTRAS = {
 }
 
 const SPARKLE_TWO = { rows: ['y'], at: [4, -5] }
-
-const frogCells = (mood, middle) => {
-  const top = middle - FROG_MIDDLE
-
-  return artOf(FROGS[mood], LEGEND, FROG_LEFT, top)
-}
 
 const extraCells = (mood, middle) => {
   const extra = EXTRAS[mood]
@@ -218,29 +172,16 @@ const Layer = ({ cells, className }) => (
   </g>
 )
 
-// Whole grid pixels only: the frog bobs one pixel, the scared one shivers, the sparkles blink.
-// None of it plays with reduced motion.
 const MOTION = `
-.wf-bob { animation: wf-bob 1.6s steps(1, end) infinite }
-.wf-shiver { animation: wf-shiver 2.4s steps(1, end) infinite }
-.wf-blink { animation: wf-blink 1.2s steps(1, end) infinite }
-@keyframes wf-bob { 0% { transform: translateY(0) } 50% { transform: translateY(-1px) } }
-@keyframes wf-shiver {
-  0% { transform: translateX(0) }
-  5% { transform: translateX(1px) }
-  10% { transform: translateX(0) }
-  15% { transform: translateX(-1px) }
-  20% { transform: translateX(0) }
-}
-@keyframes wf-blink { 0% { opacity: 1 } 50% { opacity: 0 } }
-@media (prefers-reduced-motion: reduce) {
-  .wf-bob, .wf-shiver, .wf-blink { animation: none }
+@media (prefers-reduced-motion: no-preference) {
+  .wf-cold { animation: wf-cold 1.8s steps(1, end) infinite }
+  .wf-up { animation: wf-up 1.6s steps(1, end) infinite }
+  @keyframes wf-cold { 12%, 30% { transform: translateX(-1px) } 21%, 39% { transform: none } }
+  @keyframes wf-up { 65% { transform: translateY(-1px) } 86% { transform: none } }
+  .wf-blink { animation: wf-blink 1.2s steps(1, end) infinite }
+  @keyframes wf-blink { 0% { opacity: 1 } 50% { opacity: 0 } }
 }
 `
-
-const MOVES = {
-  extreme_fear: 'wf-shiver'
-}
 
 const labelOf = (value, mood) => (mood
   ? `Fear and Greed index ${ Math.round(value) }: ${ mood.replace('_', ' ') }`
@@ -274,7 +215,7 @@ export const WeatherFrog = ({ value, size = 160, className = '' }) => {
       <Layer cells={[...artOf(JAR, LEGEND), ...scaleCells(Boolean(mood))]} />
       {mood && (
         <>
-          <Layer cells={frogCells(mood, middle)} className={MOVES[mood] ?? 'wf-bob'} />
+          <Climber mood={mood} middle={middle} />
           <Layer cells={extraCells(mood, middle)} className='wf-blink' />
         </>
       )}

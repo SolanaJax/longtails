@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { VERDICT_TONES } from '@/app/components/sheet/Checkup'
+import { AnswerMark } from '@/app/components/world/AnswerMark'
 import { play } from '@/app/lib/sound'
 import { VERDICT_WORDS } from '@/app/lib/words'
 
@@ -84,18 +85,18 @@ export const CheckupQuestion = ({ symbol, question, onAnswer }) => {
   const verdicts = verdictsOf(question)
   const showVerdicts = Boolean(picked) || question.hideVerdicts === false
 
-  const pick = (key) => {
+  const pick = (key, from) => {
     if (picked) return
 
     const right = key === question.answer
     play(right ? 'right' : 'wrong')
     setPicked(key)
-    setResult({ right, bond: onAnswer(right)?.bond ?? 0 })
+    setResult({ right, bond: onAnswer(right, from)?.bond ?? 0 })
   }
 
   return (
     <div className={BOX_CLASS} style={BOX_STYLE}>
-      <p className='text-xs font-extrabold uppercase tracking-wide opacity-60'>{symbol} asks</p>
+      <p className='text-xs font-extrabold uppercase tracking-wide opacity-80'>{symbol} asks</p>
       <p className='font-display -mt-2 text-xl font-bold leading-snug'>{question.prompt}</p>
       <ul className='flex flex-col gap-2' aria-label='Choose one'>
         {question.options.map((option) => (
@@ -105,7 +106,7 @@ export const CheckupQuestion = ({ symbol, question, onAnswer }) => {
               disabled={Boolean(picked)}
               className={OPTION_CLASS}
               style={lookOf({ key: option.key, picked, answer: question.answer })}
-              onClick={() => pick(option.key)}
+              onClick={(event) => pick(option.key, event.currentTarget)}
             >
               <span className='flex w-full items-center justify-between gap-2'>
                 <span className='text-base font-extrabold'>{option.text}</span>
@@ -123,9 +124,10 @@ export const CheckupQuestion = ({ symbol, question, onAnswer }) => {
       {result && (
         <div role='status' className='animate-fade flex flex-col gap-1'>
           <p
-            className='font-display text-lg font-bold'
+            className='font-display flex items-center gap-2 text-lg font-bold'
             style={{ color: result.right ? 'var(--good)' : 'var(--bad)' }}
           >
+            <AnswerMark right={result.right} />
             {resultHeadOf(result)}
           </p>
           <p className='text-sm font-bold leading-snug'>{question.why}</p>

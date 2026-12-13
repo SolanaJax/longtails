@@ -4,12 +4,13 @@ import {
   getTransactionDecoder
 } from '@solana/kit'
 import { associatedTokenAddress } from '@/app/lib/solana/accounts'
-import { centsText, toUiAmount, USDC_PER_CENT, usdCentsOf } from '@/app/lib/solana/amounts'
+import {
+  centsText, priorityFeeLamports, toUiAmount, USDC_PER_CENT, usdCentsOf
+} from '@/app/lib/solana/amounts'
 import {
   COMPUTE_BUDGET_ACTION,
   FEE_LIMITS,
   FEED_LIMITS,
-  MICRO_LAMPORTS_PER_LAMPORT,
   MINTS,
   PROGRAMS,
   SELL_LIMITS,
@@ -94,7 +95,7 @@ const priorityFeeOf = (message) => {
 
   const price = priceBytes ? readU64(priceBytes, 1) : 0n
 
-  return limit * price / MICRO_LAMPORTS_PER_LAMPORT
+  return priorityFeeLamports(limit, price)
 }
 
 const COMMON_CHECKS = [
