@@ -36,7 +36,7 @@ export const MONEY_NEEDS = [
 export const NEED_PROMPTS = {
   [NEED.GREET]: 'gm. Got a sec?',
   [NEED.COMFORT]: 'Rough day. Stay a minute?',
-  [NEED.CELEBRATE]: 'I\'m pumping today. Look at me go.',
+  [NEED.CELEBRATE]: 'What a day. I feel a bit dizzy.',
   [NEED.CHECKUP]: 'Something looks off with me. Check me over?',
   [NEED.READ]: 'There\'s news about me.',
   [NEED.REST]: 'Hardly anyone trades me. Nap time.',

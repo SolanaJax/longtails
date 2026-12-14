@@ -11,6 +11,7 @@ const { LESSON_KEYS } = await import('@/app/lib/school/lessons')
 
 const PORT = 3197
 const BASE = `http://127.0.0.1:${ PORT }`
+const SAMPLE = `${ BASE }/w/demo`
 const GAME = 'longtails:game:demo'
 const errors = []
 
@@ -42,11 +43,16 @@ const pageOf = async (browser, width) => {
 const checkFirstRound = async (browser, width) => {
   const page = await pageOf(browser, width)
   await page.goto(BASE)
-  const play = page.getByRole('link', { name: 'Play with sample pets', exact: true })
-  await play.waitFor()
-  const box = await play.boundingBox()
+
+  // The start page has two buttons and one example link, all in view without scrolling.
+  const example = page.getByRole('link', { name: 'See a live example wallet' })
+  await example.waitFor()
+  await page.getByRole('button', { name: 'Enter wallet address' }).waitFor()
+  await page.getByRole('button', { name: 'Connect wallet' }).waitFor()
+  const box = await example.boundingBox()
   assert.ok(box.y + box.height <= page.viewportSize().height)
-  await play.click()
+  assert.equal(await page.getByRole('link', { name: /Play with sample pets/ }).count(), 0)
+  await page.goto(SAMPLE)
   await page.getByRole('button', { name: 'Try one question' }).click()
   const quiz = page.getByRole('dialog', { name: / asks$/ })
   const faces = quiz.locator('.school-pick svg[data-expression]')
@@ -59,6 +65,10 @@ const checkFirstRound = async (browser, width) => {
   await quiz.getByRole('button').nth(1).click()
   await quiz.getByRole('button', { name: 'Continue' }).click()
   await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key))?.today?.care, GAME)
+
+  // A closing sheet steps back in history a moment later, and a reload during that step is
+  // dropped.
+  await page.waitForFunction(() => !window.history.state?.backClose)
   await page.reload()
   await page.getByText('Day 1', { exact: true }).first().waitFor()
   assert.equal(await page.getByRole('button', { name: 'Try one question' }).count(), 0)
@@ -91,8 +101,7 @@ const checkLiveFallback = async (browser) => {
 
 const checkReturn = async (browser, width, finished = false) => {
   const page = await pageOf(browser, width)
-  await page.goto(BASE)
-  await page.getByRole('link', { name: /Play with sample pets/ }).click()
+  await page.goto(SAMPLE)
   await page.getByText(/These pets use made-up prices/).waitFor()
   await page.getByRole('button', { name: 'Explore the farm' }).click()
   await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key))?.lastVisit, GAME)
@@ -113,7 +122,7 @@ const checkReturn = async (browser, width, finished = false) => {
     localStorage.setItem(key, JSON.stringify(game))
   }, { key: GAME, lessons: finished ? LESSON_KEYS : [] })
 
-  await page.getByRole('button', { name: 'Continue last habitat' }).click()
+  await page.goto(SAMPLE)
   await page.getByRole('heading', { name: 'Welcome back', exact: true }).waitFor()
   const resume = page.getByRole('button', { name: finished ? /^Practice ·/ : /^Learn ·/ })
   await resume.waitFor()
@@ -169,8 +178,7 @@ const checkBlocked = async (browser) => {
     })
   })
 
-  await page.goto(BASE)
-  await page.getByRole('link', { name: /Play with sample pets/ }).click()
+  await page.goto(SAMPLE)
 
   // The intro is skipped automatically when storage cannot be read.
   await page.getByText('Day 1', { exact: true }).first().waitFor()
@@ -184,9 +192,12 @@ const checkBlocked = async (browser) => {
 const checkAddress = async (browser) => {
   const page = await pageOf(browser, 390)
   await page.goto(`${ BASE }/w/invalid`)
-  await page.getByText(/does not look like a Solana wallet/).waitFor()
+
+  // While the page streams in, the message can be in the document twice for a moment.
+  await page.getByText(/does not look like a Solana wallet/).first().waitFor()
   await page.getByRole('link', { name: 'Try another wallet' }).click()
-  await page.getByRole('link', { name: /Play with sample pets/ }).waitFor()
+  await page.getByRole('button', { name: 'Enter wallet address' }).waitFor()
+  assert.equal(await page.getByRole('link', { name: /Play with sample pets/ }).count(), 0)
   assert.equal(await page.getByRole('button', { name: 'Continue last habitat' }).count(), 0)
   await page.close()
   console.log('Invalid address recovery passed')

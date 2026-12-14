@@ -11,7 +11,7 @@ const HOW_IT_WORKS = [
   {
     state: sample('moonToken'),
     title: 'Read their faces',
-    text: 'A face shows the day’s move. A nap means no trading.'
+    text: 'A face shows the day’s move. A nap means little or no trading.'
   },
   {
     state: sample('newsToken', { conditions: [] }),

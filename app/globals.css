@@ -820,6 +820,8 @@ button[aria-pressed='true']:is(.rounded-2xl, .rounded-xl, .rounded-full) {
   background-color: var(--paper-2) !important;
 }
 
+.game-sheet:has([data-walking]) button[aria-label='Close'] { visibility: hidden }
+
 .sheet-rail {
   background: var(--rail);
   border-bottom: 3px solid var(--edge);
@@ -1193,7 +1195,7 @@ button[aria-pressed='true']:is(.rounded-2xl, .rounded-xl, .rounded-full) {
   filter: drop-shadow(0 4px #13202670);
 }
 .tour h2 { line-height: 1.1 }
-.tour .toy-link { min-height: 40px }
+.tour .toy-link { min-height: 44px; min-width: 44px }
 .tour .toy-button { min-width: 70% }
 
 .post-office .farm-banner { background-position: 70% 11% }

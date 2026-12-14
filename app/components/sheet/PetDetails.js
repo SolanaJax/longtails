@@ -129,7 +129,7 @@ const layToRestWhy = ({ demo, canLayToRest }) => {
   return null
 }
 
-const MorePanel = ({ state, demo, ghost, revived, canLayToRest, onLayToRest }) => {
+const MorePanel = ({ state, game, demo, ghost, revived, canLayToRest, onLayToRest }) => {
   const [why, setWhy] = useState(null)
   const restWhy = layToRestWhy({ demo, canLayToRest })
 
@@ -151,23 +151,15 @@ const MorePanel = ({ state, demo, ghost, revived, canLayToRest, onLayToRest }) =
         {restable && (
           <button type='button' className='toy-button' onClick={layToRest}>Lay to rest</button>
         )}
-        {demo
-          ? (
-            <button
-              type='button'
-              className='toy-button'
-              onClick={() => setWhy('Sample pets can\'t be shared.')}
-            >
-              Share
-            </button>
-          )
-          : (
-            <ShareButton
-              path={`/t/${ state.address }`}
-              title={`${ state.name } on Longtails`}
-              text={state.headline}
-            />
-          )}
+        {demo && (ghost || isEgg(state)) && <p>Only a living, hatched pet can visit.</p>}
+        {demo && !ghost && !isEgg(state) && <SendVisit game={game} state={state} />}
+        {!demo && (
+          <ShareButton
+            path={`/t/${ state.address }`}
+            title={`${ state.name } on Longtails`}
+            text={state.headline}
+          />
+        )}
       </div>
       {why && (
         <p className='animate-fade text-sm font-bold' style={{ color: 'var(--ink-soft)' }}>{why}</p>
@@ -292,7 +284,7 @@ const LAYOUTS = {
   },
   page: {
     root: 'flex flex-col gap-5 pb-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-0 lg:pb-0',
-    side: 'flex flex-col gap-5 lg:pb-6',
+    side: 'flex flex-col gap-5 lg:[@media(min-height:600px)]:sticky lg:top-20 lg:pb-6',
     main: 'flex flex-col gap-5 lg:border-l-2 lg:pb-8',
     title: 'lg:pt-5',
     titleStyle: {}
@@ -509,6 +501,9 @@ export const PetDetails = ({
   const ghost = isGhost(state)
   const revived = Boolean(card.revived)
   const resting = ghost && !revived
+
+  // The token route has no wallet holdings. A connection alone cannot prove ownership.
+  const unheld = layout === 'page' && !(state.holding?.amount > 0)
   const needs = revived ? care.needs.filter(isNotFarewell) : care.needs
   const [need = null] = needs
   const [moment, setMoment] = useState(null)
@@ -859,7 +854,7 @@ export const PetDetails = ({
 
   // A paused plan (a ghost, or a pet that does not eat) still shows, with why it is paused.
   const paused = Boolean(planView?.paused)
-  const showPlan = paused || (canPlanHere && canShowPlan)
+  const showPlan = !unheld && (paused || (canPlanHere && canShowPlan))
 
   // The plan card says why it is paused, and before the first meal it says when one is due, so
   // the summary under the dock does not say "No planned meal yet" above it.
@@ -879,7 +874,10 @@ export const PetDetails = ({
   const planAsks = Boolean(planAsk) && !planView
   const askKind = askKindOf({ checkupWaits, revived, need, quizAsks, planAsks })
   const newsAsk = askKind === 'need' && need.kind === 'read'
-  const money = moneyRowsOf({ resting, eats: eatsOf(state) })
+  const money = unheld
+    ? { shown: [], tucked: [] }
+    : moneyRowsOf({ resting, eats: eatsOf(state) })
+
   const mealFacts = { planUsd, pretendPlan, demo, pretendBags }
   const age = ageText({ state, ageStatus: card.acquiredAtStatus, now, pretend: pretendBags })
 
@@ -955,6 +953,7 @@ export const PetDetails = ({
       {panel?.key === 'more' && (
         <InView key='more'>
           <MorePanel
+            game={game}
             state={state}
             demo={demo}
             ghost={ghost}
@@ -1003,7 +1002,7 @@ export const PetDetails = ({
 
   return (
     <FoldsProvider reveal={folds.reveal}>
-      <div className={look.root}>
+      <div className={look.root} data-walking={walking || undefined}>
         <div className={look.side}>
           {cantSellNote && <CantSellNote cantSell={cantSellNote} />}
           <PetHero
@@ -1019,6 +1018,7 @@ export const PetDetails = ({
             onLuckyPat={luckyPat}
             levelUp={null}
             petRef={heroPet}
+            factsOnly={unheld}
             headline={heroLineOf({ checkupWaits, askPointsDown, newsAsk })}
             under={(
               <>
@@ -1029,21 +1029,23 @@ export const PetDetails = ({
             withAge={false}
           />
           {checkupAsks && checkupCard(false)}
-          <div ref={askBox} hidden={askKind === 'checkup'}>
-            <Needs
-              need={need}
-              ask={ask}
-              record={care.record}
-              moment={moment}
-              symbol={state.symbol}
-              species={species}
-              reason={checkupWaits ? null : state.appetite?.reason ?? null}
-              calmLine={calmLine}
-              canLayToRest={canLayToRest}
-              onAct={() => ASK_ACTS[ask.act]()}
-              onAnyway={() => toggle('feed', { anyway: true })}
-            />
-          </div>
+          {!unheld && (
+            <div ref={askBox} hidden={askKind === 'checkup'}>
+              <Needs
+                need={need}
+                ask={ask}
+                record={care.record}
+                moment={moment}
+                symbol={state.symbol}
+                species={species}
+                reason={checkupWaits ? null : state.appetite?.reason ?? null}
+                calmLine={calmLine}
+                canLayToRest={canLayToRest}
+                onAct={() => ASK_ACTS[ask.act]()}
+                onAnyway={() => toggle('feed', { anyway: true })}
+              />
+            </div>
+          )}
           {askKind === 'quiz' && quizAsk}
           {askKind === 'plan' && planAskCard}
           {fun && panel?.key === 'guess' && <GuessPanel state={state} pet={fun} game={game} />}
@@ -1062,7 +1064,7 @@ export const PetDetails = ({
           )}
           {money.shown.length > 0 && moneyDock(money.shown)}
           <MealSummary planLine={planLine} record={mealRecord} priceUsd={mealPriceUsd} />
-          {panel?.key === 'feed' && (
+          {!unheld && panel?.key === 'feed' && (
             <InView key='feed'>
               {feedOpen
                 ? (
@@ -1097,7 +1099,7 @@ export const PetDetails = ({
                     onPlans={() => onSchool({ kind: 'lesson', key: 'plans' })}
                   />
                 )}
-                {dressable && (
+                {dressable && !demo && (
                   <div className='flex px-5'>
                     <SendVisit game={game} state={state} />
                   </div>
@@ -1213,7 +1215,7 @@ export const PetDetails = ({
               record={care.record}
               bagSale={card.bagSale ?? null}
               waiting={isWaiting(card)}
-              bond={!fun}
+              bond={!fun && !unheld}
               level={game?.pets?.[mint]?.level ?? null}
               veiled={checkupWaits}
             />

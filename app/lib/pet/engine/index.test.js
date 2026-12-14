@@ -358,8 +358,8 @@ describe('energy', () => {
 
     expect(pet.energy).toBe(58)
     expect(pet.energyText).toBe(
-      'No usual day known yet, so this is guessed from its pools. It traded about 30% of the ' +
-        'money in them in 24 hours.'
+      'Without a typical day to compare, energy is an estimate. In 24 hours, trading totaled ' +
+        'about 30% of the money available for swaps.'
     )
   })
 
@@ -373,8 +373,17 @@ describe('energy', () => {
     const { energyText } = derivePetState({ snapshot, now })
     const shown = Number(energyText.match(/about (\d+)%/)?.[1] ?? 0)
 
-    expect(energyText).toContain(`It traded ${ words } of the money in them`)
+    expect(energyText).toContain(`trading totaled ${ words } of the money available for swaps`)
     expect(Math.abs(shown - volume / pools * 100)).toBeLessThanOrEqual(0.5)
+  })
+
+  it('explains why high trading activity stops at 90 without a usual day', () => {
+    const snapshot = makeSnapshot({ volumeUsd: { h24: 49_300_000 }, liquidityUsd: 1_000_000 })
+    const pet = derivePetState({ snapshot, now })
+
+    expect(pet.energy).toBe(90)
+    expect(pet.energyText).toContain('49.3 times the money available for swaps')
+    expect(pet.energyText).toContain('maximum of 90')
   })
 
   it('says how little traded for an asleep coin, never a ratio', () => {

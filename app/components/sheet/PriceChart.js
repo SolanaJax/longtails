@@ -60,9 +60,12 @@ const shownRangesOf = (range, drawable) => {
   return CHART_RANGES.filter(isShown)
 }
 
-// A stand-in pool's prices moved to meet this pool's own, said plainly under the chart.
-const SCALED_LINE = 'This coin\'s own pool is too new, so these are another pool\'s prices, ' +
-  'moved to meet its price now.'
+// Only the earlier prices are adjusted, at the point where the histories meet.
+const scaledLineOf = (from) => {
+  const source = from === 'coin' ? 'the coin’s price chart' : 'another market for this coin'
+
+  return `Earlier prices come from ${ source }. They’re adjusted where the two charts meet.`
+}
 
 const RangeSwitch = ({ range, drawable, onChange }) => (
   <div className='flex gap-1' role='group' aria-label='Chart range'>
@@ -75,7 +78,7 @@ const RangeSwitch = ({ range, drawable, onChange }) => (
           type='button'
           aria-pressed={active}
           onClick={() => onChange(item.key)}
-          className='min-h-9 min-w-10 rounded-xl border-2 px-2 text-xs font-extrabold'
+          className='min-h-11 min-w-11 rounded-xl border-2 px-2 text-xs font-extrabold'
           style={{
             borderColor: 'var(--edge)',
             background: active ? 'var(--accent)' : 'var(--paper)',
@@ -161,7 +164,9 @@ export const PriceChart = ({ card, demo, plan = null, titled = true }) => {
     : endingAt(result.points, card.state.priceUsd)
 
   const chart = loading || failed || few ? null : chartOf(points, { width: WIDTH, height: HEIGHT })
-  const fromLine = result.scaled ? SCALED_LINE : CHART_FROM_WORDS[result.from] ?? null
+  const fromLine = result.scaled
+    ? scaledLineOf(result.from)
+    : CHART_FROM_WORDS[result.from] ?? null
 
   return (
     <section className='flex flex-col gap-2 px-5' aria-label='Price chart'>

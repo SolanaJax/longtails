@@ -58,7 +58,7 @@ export default function Page() {
           <div className='flex flex-col items-center gap-4 px-4 py-5 text-center sm:px-8'>
             <p className='text-balance text-base sm:text-lg'>
               Learn to read price moves from your Solana pets’ faces.
-              Try one question without a wallet.
+              No wallet? Explore a live example.
             </p>
             <div className='w-full max-w-xl'>
               <StartWallet />

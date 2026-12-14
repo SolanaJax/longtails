@@ -10,7 +10,7 @@ const PET_SIZE = 192
 
 // A habitat card's other pets stand smaller around its main one: up to 3 in a back row, the
 // rest beside it in front, so the group fits a phone.
-const GROUP = { main: 128, other: 64, back: 3 }
+const GROUP = { main: 96, other: 88, back: 3 }
 
 // A result's big words in its own colour, so a win, a loss and a tie look different.
 const TONE_COLOURS = {
@@ -53,7 +53,7 @@ const Group = ({ view }) => {
 
   return (
     <div className='flex flex-col items-center'>
-      <div className='-mb-6 flex items-end justify-center'>
+      <div className='flex items-end justify-center'>
         <Others others={back} />
       </div>
       <div className='flex items-end justify-center'>

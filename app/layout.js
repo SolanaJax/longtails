@@ -21,12 +21,18 @@ const body = Geist_Pixel({
 
 const siteBase = metadataBaseOf(process.env.SITE_URL)
 
+const TITLE = 'Longtails'
+const DESCRIPTION = 'Your Solana coins as little pets, their moods set by live CoinGecko data. ' +
+  'Play a few minutes a day and learn to invest.'
+
+// The link preview's picture is app/opengraph-image.png. A share or token page sets its own.
 export const metadata = {
   ...(siteBase && { metadataBase: siteBase }),
-  title: 'Longtails',
-  description: 'Your Solana coins as little pets, their moods set by live CoinGecko data. Play ' +
-    'a few minutes a day and learn to invest.',
-  applicationName: 'Longtails',
+  title: TITLE,
+  description: DESCRIPTION,
+  applicationName: TITLE,
+  openGraph: { title: TITLE, description: DESCRIPTION, type: 'website', siteName: TITLE },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
   appleWebApp: {
     capable: true,
     title: 'Longtails',

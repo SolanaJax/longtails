@@ -1,4 +1,5 @@
 import { LOGO_STATE } from '@/app/lib/share/logoState'
+import { seedOf } from '@/app/lib/pet/engine/seed'
 import { drawnStateOf, drawnWearOf } from '@/app/lib/share/draw'
 import { postTextOf, wordsOf } from '@/app/lib/share/links'
 import { cardOfCode } from '@/app/lib/share/payload'
@@ -36,12 +37,27 @@ const altOf = ({ title, stat, line, points }) => {
   return `${ title }. ${ stat }. ${ words }`
 }
 
-// Known mints can carry local pixel art without putting an image or ticker in the link.
+// A habitat's smaller pets carry the mint's seed instead of its address.
+const bySeed = new Map(Object.entries(logos).map(([mint, art]) => [seedOf(mint), art]))
+
+const GENERIC_COIN = {
+  size: 8,
+  colours: ['#ffcc42', '#803c22'],
+  rows: [
+    '..0000..', '.000000.', '00011000', '00111100',
+    '00111100', '00011000', '.000000.', '..0000..'
+  ]
+}
+
 const cardStateOf = (pet) => {
   const state = drawnStateOf(pet)
-  const logo = logos[pet.mint]
+  if (pet.sample) return state
 
-  return logo ? { ...state, logoPixels: logo } : state
+  const logo = pet.mint ? logos[pet.mint] : bySeed.get(pet.seed)
+  if (logo) return { ...state, logoPixels: logo }
+  if (!pet.letter && !pet.species) return { ...state, logoPixels: GENERIC_COIN }
+
+  return state
 }
 
 // The card's pet, or for a card with none the game's own pet. A badge card draws its badge large

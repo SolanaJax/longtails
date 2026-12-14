@@ -100,27 +100,26 @@ const usualDayText = ({ ratio, basis }) => {
 
 // Energy means one thing everywhere: how busy trading is next to a usual day. Without a usual
 // day it is guessed from the pools, and the sentence says so.
-const GUESSED = 'No usual day known yet, so this is guessed from its pools.'
+export const ENERGY_ESTIMATE = 'Without a typical day to compare, energy is an estimate.'
 
 const turnoverText = (turnover) => {
   if (turnover === null) return 'Couldn\'t see how much it traded yet.'
-  if (turnover >= 1) {
-    return `${ GUESSED } It traded ${ timesWords(turnover, 1) } the money in them in 24 hours.`
-  }
 
   // Whole percents: SUSD's 360K against 4.2M is 8.6%, which read "about 10%" in tens.
   const share = Math.round(turnover * 100)
-  const amount = share === 0 ? 'under 1%' : `about ${ share }%`
+  const percent = share === 0 ? 'under 1%' : `about ${ share }%`
+  const amount = turnover > 1.05 ? timesWords(turnover, 1) : `${ percent } of`
 
-  return `${ GUESSED } It traded ${ amount } of the money in them in 24 hours.`
+  return `${ ENERGY_ESTIMATE } In 24 hours, trading totaled ${ amount } the money available ` +
+    'for swaps.'
 }
 
 // The score stops at 10 and 90, so a day far off the usual one says where it stopped: "about 10%
 // of its usual day" next to a 10 would read as a sum that does not come out. "90 / 100 ...
 // Energy stops at 90, the highest score" read oddly, so it says the scale runs out instead.
 const CLAMP_WORDS = [
-  { score: ENERGY.low, words: `That is off the scale, so energy shows its least, ${ ENERGY.low }.` },
-  { score: ENERGY.high, words: `That is off the scale, so energy shows its most, ${ ENERGY.high }.` }
+  { score: ENERGY.low, words: `Energy is at its minimum of ${ ENERGY.low }.` },
+  { score: ENERGY.high, words: `Energy is at its maximum of ${ ENERGY.high }.` }
 ]
 
 const withClamp = (text, energy) => {

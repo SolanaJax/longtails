@@ -2,6 +2,7 @@ import { DAY, roundSignificant } from '@/app/lib/format'
 import { bagSaleOf, isCantSell } from '@/app/lib/habitat/copycats'
 import { MAX_GHOSTS_SENT } from '@/app/lib/habitat/summary'
 import { CHECKUP_HEALTH_BELOW } from '@/app/lib/pet/care'
+import { ENERGY_ESTIMATE } from '@/app/lib/pet/engine/energy'
 import { scaleFactorOf } from '@/app/lib/pet/engine/signals'
 import { SIZE_BANDS, isScaledSize, sizeOf } from '@/app/lib/pet/engine/size'
 import { APPETITE_LIMITS, HEALTH_LIMITS } from '@/app/lib/pet/engine/thresholds'
@@ -714,7 +715,12 @@ const hasOrdinaryDay = (pet) => {
 const moodTeacher = (pets, examples = EXAMPLE_PETS) => {
   const ordinary = teacherBy('move24h', 'most', both(isLive, hasOrdinaryDay))
 
-  return ordinary(pets, []) ?? teacherBy('move24h', 'most')(pets, examples)
+  const plain = pets.filter((pet) => /^[a-z]+$/i.test(pet.symbol ?? ''))
+  const awake = (pet) => !pet.conditions?.includes('asleep')
+
+  return ordinary(plain.filter(awake), []) ?? ordinary(pets.filter(awake), []) ??
+    ordinary(pets, []) ??
+    teacherBy('move24h', 'most')(pets, examples)
 }
 
 const MOOD_LESSON = {
@@ -872,7 +878,7 @@ const poolTurnsMaker = (pets, day, { rng }) => {
     usd: usd(volume),
     pools: usd(pools),
     turns: String(turns),
-    guessed: (pet.energyText ?? '').includes('No usual day known yet')
+    guessed: (pet.energyText ?? '').startsWith(ENERGY_ESTIMATE)
   }
 
   return choiceQuestion({

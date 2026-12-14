@@ -35,7 +35,7 @@ const TopBar = ({ game, onClose, flameRef }) => {
         <button
           type='button'
           aria-label='Close the school'
-          className='toy-button !min-h-10 !px-3 text-lg'
+          className='toy-button !min-h-11 !min-w-11 !px-3 text-lg'
           onClick={onClose}
         >
           ×

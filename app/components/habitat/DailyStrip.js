@@ -236,25 +236,23 @@ const useSteadyStep = (step) => {
   return holds ? held : step
 }
 
-/**
- * The reminders on the daily board.
- * @param {{ lines: string[], title?: string, className?: string }} props
- */
-export const TomorrowList = ({ lines, title = 'Tomorrow', className = '' }) => {
+const TomorrowList = ({ lines, standalone }) => {
   if (lines.length === 0) return null
 
   return (
-    <section aria-label={title} className={`flex flex-col gap-1 ${ className }`}>
-      <h3
-        className='text-[11px] font-extrabold uppercase tracking-wide'
-        style={{ color: 'var(--muted)' }}
-      >
-        {title}
-      </h3>
+    <div className={standalone ? 'mt-1' : 'day-notes flex flex-col gap-1'}>
+      {!standalone && (
+        <h3
+          className='text-[11px] font-extrabold uppercase tracking-wide'
+          style={{ color: 'var(--muted)' }}
+        >
+          Tomorrow
+        </h3>
+      )}
       <ul className='flex flex-col gap-0.5 text-sm font-bold'>
         {lines.map((line) => <li key={line}>{line}</li>)}
       </ul>
-    </section>
+    </div>
   )
 }
 
@@ -415,8 +413,10 @@ export const DailyStrip = (props) => {
 
   const saving = isShown('treats') && game.things?.next?.toGo > 0
   const done = step.kind === 'done'
-  const details = done || showGoals || saving || showNextDay || tomorrow.length || props.children
-  const label = showGoals ? `Goals ${ goals.length - openGoals }/${ goals.length }` : 'Today'
+  const today = done || showGoals || saving || showNextDay
+  const details = today || tomorrow.length || props.children
+  const heading = !today && tomorrow.length ? 'Tomorrow' : 'Today'
+  const label = showGoals ? `Goals ${ goals.length - openGoals }/${ goals.length }` : heading
 
   return (
     <section aria-label='Today' className={STRIP_CLASS}>
@@ -434,9 +434,9 @@ export const DailyStrip = (props) => {
       )}
       {Boolean(details) && (
         <DailyDetails label={done ? 'All done for today' : label}>
-          <div className='day-page'>
+          <div className='day-page' hidden={!today && !tomorrow.length}>
             <div className='day-heading'>
-              <h2 className='font-display'>Today</h2>
+              <h2 className='font-display'>{heading}</h2>
               {showNextDay && (
                 <div className={nextDayPop}>
                   <NextDayButton sample={game.sample} openGoals={openGoals} onDay={focusNext} />
@@ -464,7 +464,7 @@ export const DailyStrip = (props) => {
                 </span>
               </div>
             )}
-            <TomorrowList lines={tomorrow} className='day-notes' />
+            <TomorrowList lines={tomorrow} standalone={!today} />
             {saving && <SavingFor next={game.things.next} onShop={onShop} />}
           </div>
           {props.children}

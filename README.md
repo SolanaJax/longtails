@@ -8,19 +8,21 @@ Which coin had a better day? A casual holder can answer by comparing two faces, 
 
 ## Try it in a minute
 
-1. Choose **Play with sample pets** and **Try one question**. Pick the face that had the better day. The game reveals both moves and explains the answer. These prices are made up.
-2. Choose **See a live example wallet** on the home page. Tap a pet, open its check-up and choose **Show the data**. The public address opens in view-only mode. Holdings and prices change over time.
-3. For a longer round, open **School → Games & review → Beat the plan**. Watch the pet’s face follow each day’s price change. Spend ten pretend dollars over a past month and compare your average cost per coin with a hen that spends a dollar every third day.
+1. Choose **See a live example wallet** on [Longtails](https://longtails-five.vercel.app/). Finish or skip the three cards. This public wallet opens in view-only mode.
+2. Tap **Bonk** or another pet. Open **Check-up → Show the data**. Look for the CoinGecko call behind each reading. Expand **Health** to see how the points add up.
+3. Open **School → Games & review → Beat the plan**. Pick a pet and spend ten pretend dollars over a past month. Compare your average cost per coin with a hen that spends a dollar every third day. Who wins a month is mostly luck.
 
-No account, signature or funds are required for these steps. If a data provider is slow, use the sample route. Return on the same browser to continue your last habitat.
+No account, signature or funds are required for these steps. Progress stays in this browser. Reopen the same address to continue.
+
+**Slow connection?** Open [the sample farm](https://longtails-five.vercel.app/w/demo) for made-up prices. If you start there in a fresh browser, choose **Try one question** to compare two faces. If you’ve already seen the tour, the farm opens directly.
 
 ![A selection of pets from a public Solana wallet, with daily price changes](docs/screenshots/judges/habitat.png)
 
 | See the source | Read a week of prices | Play a month |
 | --- | --- | --- |
-| ![CoinGecko data behind a check-up](docs/screenshots/judges/check-up.png) | ![Find the biggest jump in a week of JUP prices](docs/screenshots/judges/lesson.png) | ![BONK racing the hen on the mountain trail](docs/screenshots/judges/beat-the-plan.png) |
+| ![CoinGecko data behind a check-up](docs/screenshots/judges/check-up.png) | ![Find the biggest jump in a week of JUP prices](docs/screenshots/judges/lesson.png) | ![Day 23 of a BONK round comparing two average costs per coin](docs/screenshots/judges/beat-the-plan.png) |
 
-Screenshots use recorded market data. [Data by CoinGecko API](https://www.coingecko.com/en/api/). Longtails calculates the moods, scores and explanations.
+Screenshots show selected pets and recorded data from 12 December 2026. Holdings and readings change. [Data by CoinGecko API](https://www.coingecko.com/en/api/). Longtails calculates the moods, scores and explanations.
 
 ## Run locally
 
@@ -40,7 +42,8 @@ For the full data experience, copy [`.env.example`](.env.example) to `.env.local
 | Market input | What the player sees |
 | --- | --- |
 | 24-hour price change | A face to compare with another pet, then the numbers that explain it |
-| Trading volume, transactions and pool liquidity | Energy, sleep and check-up warnings with source details |
+| 24-hour volume compared with a typical day, or with money available for swaps | Energy shows how busy trading is. Very little trading can put a pet to sleep. |
+| Market capitalization, GT Score and holder concentration | Health deductions you can trace to the check-up. In the example above, Bonk lost 15 points for size and 10 for GT Score, leaving 75 out of 100. |
 | Historical prices and pool candles | Questions about a real week, a walk along a price chart and a playable month |
 
 The server batches requests, shares cached results and streams pets as data arrives. Unknown readings stay unknown. [Full endpoint map and plan coverage](docs/GUIDE.md#how-coingecko-api-is-used).

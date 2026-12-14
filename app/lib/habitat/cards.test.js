@@ -102,7 +102,7 @@ describe('cardOf', () => {
     expect(poolless.chart).toEqual({
       can: false,
       why: 'noPool',
-      line: 'No pool trades it, so there is no price line to draw.'
+      line: 'No chart data is available for this coin right now.'
     })
   })
 

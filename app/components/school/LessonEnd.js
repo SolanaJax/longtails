@@ -449,7 +449,9 @@ export const NotYet = ({ line, teacherState, wearOf, onAgain, onLater }) => (
         <button type='button' autoFocus className={BUTTON_CLASS} onClick={onAgain}>
           Try again
         </button>
-        <button type='button' className='toy-link text-base' onClick={onLater}>Later</button>
+        <button type='button' className='toy-link min-h-11 min-w-11 text-base' onClick={onLater}>
+          Later
+        </button>
       </Beat>
     </div>
   </div>

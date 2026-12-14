@@ -22,14 +22,15 @@ const CARD_CLASS = 'toy-card animate-fade flex w-full max-w-xs flex-col items-ce
 // the card scrolls here, not the whole walk.
 const PLACE_CLASS = 'absolute inset-0 z-20 flex items-start justify-center overflow-y-auto p-4 pt-32'
 
-// Cards sit under the header and, on a wide box, off to the right, so the pet stays in view.
+// Keep the runner in view before and during play. Centre the result once the walk ends.
 // Keyboard focus stays in the card until it goes.
-const Card = ({ children, label }) => {
+const Card = ({ children, label, centered = false }) => {
+  const place = centered ? PLACE_CLASS : `${ PLACE_CLASS } @2xl:justify-end @2xl:pr-16`
   const box = useRef(null)
   useFocusTrap(box)
 
   return (
-    <div className={`${ PLACE_CLASS } @2xl:justify-end @2xl:pr-16`}>
+    <div className={place}>
       <div
         ref={box}
         className={`${ CARD_CLASS } text-center`}
@@ -460,7 +461,7 @@ export const EndCard = (props) => {
   const bonded = grabbed && Number.isFinite(bond) && bond > 0
 
   return (
-    <Card label='Walk done'>
+    <Card label='Walk done' centered>
       <p
         className={`font-display text-xl font-bold ${ perfect ? 'animate-grow' : '' }`}
         style={perfect ? { color: 'var(--watch)' } : undefined}

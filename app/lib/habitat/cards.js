@@ -84,7 +84,7 @@ const withSaleValue = (state, bagSale) => {
   return withValueKind({ ...state, holding })
 }
 
-export const NO_POOL_CHART_LINE = 'No pool trades it, so there is no price line to draw.'
+export const NO_POOL_CHART_LINE = 'No chart data is available for this coin right now.'
 
 // The pet sheet's chart comes from the token's top pool. With no pool there are no candles, so
 // the sheet can skip the call and print `line` in the Price row instead of a tap that opens

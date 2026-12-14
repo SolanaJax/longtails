@@ -419,9 +419,8 @@ html:has(.farm-dock) { scroll-padding-bottom: 10px }
   .farm-layout { gap: clamp(14px, 1.3vw, 22px) }
   .farm-hud {
     top: min(76px, calc(100dvh - var(--panel-height, 0px) - 16px));
-    min-height: min(100%, calc(100dvh - 94px));
     border: 3px solid var(--edge);
-    background: var(--timber);
+    background: var(--plank);
     box-shadow: inset 0 0 0 3px var(--grain), 0 4px var(--edge), 0 8px var(--shadow);
     gap: 14px;
     padding: 12px;
@@ -433,16 +432,12 @@ html:has(.farm-dock) { scroll-padding-bottom: 10px }
     padding: 0;
   }
   .farm-hud .farm-dock, .farm-hud .daily-board, .farm-hud .daily-progress { gap: 14px }
-  .farm-hud .farm-dock { flex: 1 0 auto; justify-content: space-between }
-  .farm-hud .daily-board { flex: 1; justify-content: space-evenly }
-  .farm-hud .daily-details { flex: 1; display: grid }
-  .farm-hud .daily-progress { justify-content: space-evenly }
   .farm-hud .habitat-head > div { gap: 5px; padding: 10px 14px }
   .farm-hud .wallet-summary { gap: 3px }
   .farm-hud .habitat-head button { min-height: 36px }
   .farm-hud .habitat-head h1 { font-size: clamp(19px, 1.58vw, 25px) }
   .farm-hud .status-chip { font-size: 14px; padding: 4px 7px }
-  .farm-hud .daily-step { gap: 10px; padding-bottom: 4px }
+  .farm-hud .daily-step { gap: 10px }
   .farm-hud .daily-step .toy-button { min-height: 78px; padding: 10px }
   .farm-hud .daily-step .toy-button-primary { gap: 12px }
   .farm-hud .daily-step .toy-button-primary .text-base { font-size: 19px }
@@ -518,7 +513,6 @@ html:has(.farm-dock) { scroll-padding-bottom: 10px }
 }
 
 @media (width >= 960px) and (height <= 960px) {
-  .farm-hud, .farm-hud .farm-dock, .farm-hud .daily-board, .farm-hud .daily-progress { gap: 12px }
   .farm-hud .habitat-head > div { padding: 6px 10px; gap: 2px }
   .farm-hud .wallet-summary > div { row-gap: 3px }
   .farm-hud .status-chip { font-size: 13px; padding: 2px 5px }

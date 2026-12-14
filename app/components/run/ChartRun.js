@@ -9,6 +9,7 @@ import {
   useState,
   useSyncExternalStore
 } from 'react'
+import { formatChange } from '@/app/lib/format'
 import { skyBackground } from '@/app/components/habitat/Sky'
 import { stepAt, stopSteps } from '@/app/components/pet/sprite/drive'
 import { Runner } from '@/app/components/run/Runner'
@@ -168,13 +169,12 @@ const snapOf = () => {
 // "SOL today: +9.1%", and "SOL: +9.1%" when the box is narrow.
 const ChangeLine = ({ symbol, change }) => {
   const known = Number.isFinite(change)
-  const sign = change > 0 ? '+' : ''
 
   return (
     <>
       {symbol}
       <span className='hidden @sm:inline'> today</span>
-      {known && `: ${ sign }${ change.toFixed(1) }%`}
+      {known && `: ${ formatChange(change) }`}
     </>
   )
 }

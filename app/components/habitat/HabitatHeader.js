@@ -69,7 +69,7 @@ const STATUS_ROWS = [
     isMatch: (facts) => facts.pets.some(isPetWaiting) && waitedLong(facts)
   },
   {
-    text: () => 'Pets are here. Still loading their full check-ups…',
+    text: () => 'Tap a pet now. Check-ups fill in as CoinGecko replies.',
     isMatch: ({ pets }) => pets.some(isPetWaiting)
   },
   { text: () => 'Checking for fresh numbers…', isMatch: ({ loading }) => loading },

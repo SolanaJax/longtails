@@ -23,9 +23,11 @@ export const Performer = (props) => {
 
   if (props.svg) return <PetArt {...props} actor={actor} />
 
+  // A parade can command the server's span (data-command) before this component hydrates.
   return (
     <span
       ref={slot}
+      suppressHydrationWarning
       data-performer={actor.kind}
       data-stage={actor.pose.stage}
       data-young={['baby', 'kid'].includes(actor.pose.stage)}

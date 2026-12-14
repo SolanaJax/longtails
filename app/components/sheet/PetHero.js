@@ -157,6 +157,7 @@ export const PetHero = ({
   petRef,
   under = null,
   pretend = false,
+  factsOnly = false,
   withAge = true
 }) => {
   const ghost = isGhost(state)
@@ -204,12 +205,12 @@ export const PetHero = ({
           {state.symbol !== state.name && <Chip>{state.symbol}</Chip>}
           <TokenizedChip state={state} />
           <Chip tone='var(--accent-soft)'>{STAGE_WORDS[state.stage]}</Chip>
-          {!ghost && <Chip>{moodLabelOf(state)}</Chip>}
-          <AppetiteChip state={state} />
+          {!ghost && !factsOnly && <Chip>{moodLabelOf(state)}</Chip>}
+          {!factsOnly && <AppetiteChip state={state} />}
           {sulking && <Chip tone='var(--watch-soft)'>Sulking</Chip>}
         </div>
         {under}
-        {line && <p className='text-base font-bold leading-snug'>{line}</p>}
+        {!factsOnly && line && <p className='text-base font-bold leading-snug'>{line}</p>}
         {age && (
           <p className='text-xs font-bold' style={{ color: 'var(--muted)' }}>
             {age}

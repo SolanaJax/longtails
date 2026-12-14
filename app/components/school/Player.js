@@ -102,7 +102,7 @@ const TopBar = ({ share, misses = null, count = null, onClose }) => (
     <button
       type='button'
       aria-label='Leave the lesson'
-      className='toy-button !min-h-10 !px-3 text-lg'
+      className='toy-button !min-h-11 !min-w-11 !px-3 text-lg'
       onClick={onClose}
     >
       ×
@@ -141,7 +141,10 @@ const TAIL_CLASS = 'pixel-tail left-1/2'
 const TAIL_STYLE = { '--tail-bg': 'var(--ask-bg)', '--tail-edge': 'var(--ask-edge)' }
 
 const Idea = ({ lesson, teacher, idea, stateOf, wearOf, onGotIt }) => {
-  const state = teacher ? stateOf(teacher.mint) : null
+  const pet = teacher ? stateOf(teacher.mint) : null
+  const state = pet && lesson?.key === 'mood'
+    ? { ...pet, conditions: [], appetite: null }
+    : pet
 
   return (
     <div className='school-idea'>
